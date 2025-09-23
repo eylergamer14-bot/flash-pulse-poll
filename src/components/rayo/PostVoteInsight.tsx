@@ -90,7 +90,7 @@ export function PostVoteInsight({
               </div>
               <div className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
-                <span>Basado en {pollData.results.reduce((sum, r) => sum + r.votes, 0).toLocaleString()} votos</span>
+                <span>Basado en {pollData.results?.reduce((sum, r) => sum + (r.votes || 0), 0)?.toLocaleString() || '0'} votos</span>
               </div>
             </div>
           </div>

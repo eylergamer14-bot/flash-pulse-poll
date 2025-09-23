@@ -158,52 +158,91 @@ async function generatePollSuggestion(apiKey: string, data: any) {
 }
 
 async function generatePostVoteInsight(apiKey: string, data: any) {
-  const { pollData, userVote, demographics } = data;
-  
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `Eres Rayo ⚡, genera insights interesantes post-voto.
-          
-          Crea un insight personalizado basado en:
-          - Los resultados de la encuesta
-          - La opción que votó el usuario
-          - Comparaciones demográficas si están disponibles
-          
-          El insight debe ser:
-          - Breve (máximo 2 oraciones)
-          - Interesante y sorprendente
-          - Con emojis relevantes
-          - En español y tono casual
-          
-          Ejemplos:
-          "🔥 Tu voto coincide con el 67% de usuarios de tu edad. ¡Están en sintonía!"
-          "📊 Interesante: Los usuarios de Colombia prefieren esta opción 2x más que el promedio."
-          `
-        },
-        {
-          role: 'user',
-          content: `Poll: "${pollData.title}"
-          User voted: "${userVote}"
-          Results: ${JSON.stringify(pollData.results)}
-          Demographics: ${JSON.stringify(demographics || {})}`
-        }
-      ],
-      temperature: 0.8,
-      max_tokens: 150,
-    }),
-  });
+  try {
+    const { pollData, userVote, demographics } = data;
+    
+    // Validate pollData.results exists and has valid structure
+    if (!pollData || !pollData.results || !Array.isArray(pollData.results)) {
+      console.error('Invalid pollData structure:', pollData);
+      return { 
+        insight: '⚡ ¡Gracias por votar! Los datos están siendo procesados para generar tu insight personalizado.' 
+      };
+    }
 
-  const result = await response.json();
-  return { insight: result.choices[0].message.content };
+    // Validate and clean results data
+    const cleanResults = pollData.results.map(result => ({
+      option: result.option || 'Opción sin nombre',
+      votes: typeof result.votes === 'number' ? result.votes : 0,
+      percentage: typeof result.percentage === 'number' ? result.percentage : 0
+    }));
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `Eres Rayo ⚡, genera insights interesantes post-voto.
+            
+            Crea un insight personalizado basado en:
+            - Los resultados de la encuesta
+            - La opción que votó el usuario
+            - Comparaciones demográficas si están disponibles
+            
+            El insight debe ser:
+            - Breve (máximo 2 oraciones)
+            - Interesante y sorprendente
+            - Con emojis relevantes
+            - En español y tono casual
+            
+            Ejemplos:
+            "🔥 Tu voto coincide con el 67% de usuarios de tu edad. ¡Están en sintonía!"
+            "📊 Interesante: Los usuarios de Colombia prefieren esta opción 2x más que el promedio."
+            `
+          },
+          {
+            role: 'user',
+            content: `Poll: "${pollData.title || 'Encuesta sin título'}"
+            User voted: "${userVote || 'Voto no especificado'}"
+            Results: ${JSON.stringify(cleanResults)}
+            Demographics: ${JSON.stringify(demographics || {})}`
+          }
+        ],
+        temperature: 0.8,
+        max_tokens: 150,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('OpenAI API error:', response.status, response.statusText);
+      return { 
+        insight: '⚡ ¡Gracias por votar! Estoy procesando los resultados para darte un insight increíble.' 
+      };
+    }
+
+    const result = await response.json();
+    
+    // Validate OpenAI response structure
+    if (!result.choices || !result.choices[0] || !result.choices[0].message) {
+      console.error('Invalid OpenAI response structure:', result);
+      return { 
+        insight: '🎯 ¡Excelente elección! Tu voto forma parte de una tendencia interesante que estoy analizando.' 
+      };
+    }
+
+    return { insight: result.choices[0].message.content };
+    
+  } catch (error) {
+    console.error('Error in generatePostVoteInsight:', error);
+    return { 
+      insight: '⚡ ¡Tu voto cuenta! Rayo está analizando los patrones de votación para traerte insights únicos.' 
+    };
+  }
 }
 
 async function moderateContent(apiKey: string, data: any) {

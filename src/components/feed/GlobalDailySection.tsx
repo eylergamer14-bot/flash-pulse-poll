@@ -208,7 +208,7 @@ export function GlobalDailySection({
                 title: poll.title,
                 results: poll.options.map(option => ({
                   option: option.text,
-                  votes: option.votes_count,
+                  votes: option.votes_count || 0,
                   percentage: getVotePercentage(option.votes_count)
                 }))
               }}

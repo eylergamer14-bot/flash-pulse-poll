@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
@@ -20,6 +20,8 @@ import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
 import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { LegalFooter } from '@/components/legal/LegalFooter';
+import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import {
   SidebarProvider,
   Sidebar,
@@ -261,11 +263,55 @@ function HomeContent() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass-card">
-          <CardContent className="p-8">
-            <p>Contenido del perfil de usuario aquí</p>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          <Card className="glass-card">
+            <CardContent className="p-8">
+              <p>Contenido del perfil de usuario aquí</p>
+            </CardContent>
+          </Card>
+          
+          {/* Privacy Section */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                Privacidad y Datos
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => exportUserData('json')}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Exportar mis datos (JSON)
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => exportUserData('csv')}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Exportar mis datos (CSV)
+              </Button>
+              
+              <Button
+                variant="destructive"
+                className="w-full justify-start"
+                onClick={async () => {
+                  if (confirm('¿Estás seguro? Esta acción no se puede deshacer.')) {
+                    await requestAccountDeletion();
+                  }
+                }}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Eliminar mi cuenta
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );
@@ -316,7 +362,8 @@ function HomeContent() {
   };
 
   return (
-    <SidebarProvider>
+    <>
+      <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
         {/* Left Sidebar - Desktop Only */}
         <Sidebar className="hidden lg:flex w-64" collapsible="icon">
@@ -466,6 +513,9 @@ function HomeContent() {
         />
       </div>
     </SidebarProvider>
+    
+    <LegalFooter />
+    </>
   );
 }
 

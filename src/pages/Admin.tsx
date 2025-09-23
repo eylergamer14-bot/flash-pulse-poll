@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Globe, BarChart3, Shield, Plus, Users, TrendingUp, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { LegalFooter } from "@/components/legal/LegalFooter";
 
 export default function Admin() {
   const [isLoading, setIsLoading] = useState(false);
@@ -343,6 +344,8 @@ export default function Admin() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      <LegalFooter />
     </div>
   );
 }

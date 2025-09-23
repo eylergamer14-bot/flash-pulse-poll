@@ -4,10 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff, Mail, Lock, User, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { LEGAL_CONFIG } from '@/config/legal';
+import { Link } from 'react-router-dom';
 
 interface UnifiedAuthModalProps {
   isOpen: boolean;
@@ -19,6 +22,7 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
   const [activeTab, setActiveTab] = useState<string>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const { signIn, signUp, sendMagicLink } = useAuth();
   const { toast } = useToast();
 
@@ -65,6 +69,15 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!termsAccepted) {
+      toast({
+        title: "Error",
+        description: "Debes aceptar los términos y la política de privacidad",
+        variant: "destructive"
+      });
+      return;
+    }
     
     if (formData.password !== formData.confirmPassword) {
       toast({
@@ -286,10 +299,40 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
                 </div>
               </div>
 
+              {/* Terms and Privacy Consent */}
+              <div className="flex items-start space-x-3 p-3 bg-muted/30 rounded-lg">
+                <Checkbox
+                  id="terms-consent"
+                  checked={termsAccepted}
+                  onCheckedChange={(checked) => setTermsAccepted(checked as boolean)}
+                />
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  <Label htmlFor="terms-consent" className="cursor-pointer">
+                    Al continuar, acepto los{' '}
+                    <Link 
+                      to={LEGAL_CONFIG.urls.terms} 
+                      className="text-primary hover:underline"
+                      target="_blank"
+                    >
+                      Términos del servicio
+                    </Link>
+                    {' '}y la{' '}
+                    <Link 
+                      to={LEGAL_CONFIG.urls.privacy} 
+                      className="text-primary hover:underline"
+                      target="_blank"
+                    >
+                      Política de privacidad
+                    </Link>
+                    {' '}de FlashPolls.
+                  </Label>
+                </div>
+              </div>
+
               <Button 
                 type="submit" 
                 className="w-full gradient-accent text-white"
-                disabled={isLoading}
+                disabled={isLoading || !termsAccepted}
               >
                 {isLoading ? "Creando cuenta..." : "Crear Cuenta"}
               </Button>
@@ -347,6 +390,17 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
           <p className="text-center text-xs text-muted-foreground">
             Como invitado puedes votar hasta 10 veces por día
           </p>
+          
+          <div className="text-center text-xs text-muted-foreground border-t border-border/50 pt-3">
+            Al usar FlashPolls, aceptas nuestros{' '}
+            <Link to={LEGAL_CONFIG.urls.terms} className="text-primary hover:underline">
+              Términos
+            </Link>
+            {' '}y{' '}
+            <Link to={LEGAL_CONFIG.urls.privacy} className="text-primary hover:underline">
+              Privacidad
+            </Link>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -6,6 +6,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import NewHome from "./pages/NewHome";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import Terminos from "./pages/legal/Terminos";
+import Privacidad from "./pages/legal/Privacidad";
+import Licencia from "./pages/legal/Licencia";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +21,12 @@ const App = () => (
         <Routes>
           <Route path="/" element={<NewHome />} />
           <Route path="/admin" element={<Admin />} />
+          
+          {/* Legal Pages */}
+          <Route path="/legal/terminos" element={<Terminos />} />
+          <Route path="/legal/privacidad" element={<Privacidad />} />
+          <Route path="/legal/licencia" element={<Licencia />} />
+          
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

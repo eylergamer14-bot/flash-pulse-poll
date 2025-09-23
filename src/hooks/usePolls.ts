@@ -49,23 +49,55 @@ export function usePolls() {
         .select(`
           *,
           options:poll_options(*),
-          user:profiles!user_id(username, display_name, avatar_url, is_verified),
-          user_vote:votes!left(option_id),
-          user_like:likes!left(id)
+          profiles!polls_user_id_fkey(username, display_name, avatar_url, is_verified)
         `)
         .eq('is_global', true)
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
         throw error;
       }
 
-      setGlobalDaily(data);
+      if (data) {
+        // Get user vote if authenticated
+        let userVote = null;
+        let userLike = null;
+        
+        if (user) {
+          const [voteResult, likeResult] = await Promise.all([
+            supabase
+              .from('votes')
+              .select('option_id')
+              .eq('poll_id', data.id)
+              .eq('user_id', user.id)
+              .maybeSingle(),
+            supabase
+              .from('likes')
+              .select('id')
+              .eq('poll_id', data.id)
+              .eq('user_id', user.id)
+              .maybeSingle()
+          ]);
+          
+          userVote = voteResult.data;
+          userLike = likeResult.data;
+        }
+
+        setGlobalDaily({
+          ...data,
+          user: data.profiles,
+          user_vote: userVote,
+          user_like: userLike
+        });
+      } else {
+        setGlobalDaily(null);
+      }
     } catch (err: any) {
       console.error('Error fetching global daily:', err);
+      setGlobalDaily(null);
     }
   };
 
@@ -78,9 +110,7 @@ export function usePolls() {
         .select(`
           *,
           options:poll_options(*),
-          user:profiles!user_id(username, display_name, avatar_url, is_verified),
-          user_vote:votes!left(option_id),
-          user_like:likes!left(id)
+          profiles!polls_user_id_fkey(username, display_name, avatar_url, is_verified)
         `)
         .eq('is_global', false)
         .eq('is_active', true)
@@ -89,10 +119,46 @@ export function usePolls() {
 
       if (error) throw error;
 
-      setPolls(data || []);
+      // Process polls to add user vote/like data if authenticated
+      const processedPolls = await Promise.all((data || []).map(async (poll) => {
+        let userVote = null;
+        let userLike = null;
+        
+        if (user) {
+          const [voteResult, likeResult] = await Promise.all([
+            supabase
+              .from('votes')
+              .select('option_id')
+              .eq('poll_id', poll.id)
+              .eq('user_id', user.id)
+              .maybeSingle(),
+            supabase
+              .from('likes')
+              .select('id')
+              .eq('poll_id', poll.id)
+              .eq('user_id', user.id)
+              .maybeSingle()
+          ]);
+          
+          userVote = voteResult.data;
+          userLike = likeResult.data;
+        }
+
+        return {
+          ...poll,
+          user: poll.profiles,
+          user_vote: userVote,
+          user_like: userLike
+        };
+      }));
+
+      setPolls(processedPolls);
+      setError(null);
     } catch (err: any) {
+      console.error('Error fetching polls:', err);
       setError(err.message);
       toast.error('Error cargando encuestas');
+      setPolls([]);
     } finally {
       setLoading(false);
     }

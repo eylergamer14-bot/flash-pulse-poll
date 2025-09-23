@@ -12,9 +12,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from '@/components/ui/sidebar';
 
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -284,44 +295,156 @@ function HomeContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Desktop & Mobile Navigation */}
-      <div>
-        <DesktopTopbar 
-          activeTab={activeTab} 
-          onTabChange={setActiveTab} 
-          onSearch={handleSearch}
-          onCreateClick={handleCreateClick}
-          onAuthClick={() => setShowAuthModal(true)}
-        />
-
-        <MobileNavigation 
-          activeTab={activeTab} 
-          onTabChange={setActiveTab}
-          onCreateClick={handleCreateClick}
-          onAuthClick={() => setShowAuthModal(true)}
-        />
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-background">
+        {/* Left Sidebar - Desktop Only */}
+        <Sidebar className="hidden lg:flex w-64" collapsible="icon">
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Navegación</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('categories')}>
+                      <Tag className="w-4 h-4" />
+                      <span>Categorías</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('history')}>
+                      <Clock className="w-4 h-4" />
+                      <span>Mi Historial</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('rewards')}>
+                      <Trophy className="w-4 h-4" />
+                      <span>Recompensas</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('leaderboard')}>
+                      <BarChart3 className="w-4 h-4" />
+                      <span>Leaderboard</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
 
         {/* Main Content */}
-        <main className="container mx-auto px-4 py-6 pt-24 md:pt-24 pb-24 md:pb-6">
-          <div className="max-w-2xl mx-auto">
-            {renderMainContent()}
-          </div>
-        </main>
-      </div>
+        <div className="flex-1 flex flex-col">
+          <DesktopTopbar 
+            activeTab={activeTab} 
+            onTabChange={setActiveTab} 
+            onSearch={handleSearch}
+            onCreateClick={handleCreateClick}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
 
-      {/* Modals */}
-      <UnifiedAuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onGuestContinue={handleGuestContinue}
-      />
-      
-      <CreateContentModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-      />
-    </div>
+          <MobileNavigation 
+            activeTab={activeTab} 
+            onTabChange={setActiveTab}
+            onCreateClick={handleCreateClick}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
+
+          <main className="flex-1 flex">
+            {/* Central Content */}
+            <div className="flex-1 container mx-auto px-4 py-6 pt-24 md:pt-24 pb-24 md:pb-6">
+              <div className="max-w-2xl mx-auto">
+                {renderMainContent()}
+              </div>
+            </div>
+
+            {/* Right Sidebar - Desktop Only */}
+            <div className="hidden xl:block w-80 p-6 pt-24">
+              <div className="space-y-6">
+                {/* Tendencias Widget */}
+                <Card className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5 text-primary" />
+                      Tendencias
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {polls.slice(0, 3).map((poll, index) => (
+                        <div key={poll.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 cursor-pointer">
+                          <Badge variant="secondary" className="text-xs">#{index + 1}</Badge>
+                          <span className="text-sm truncate">{poll.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Versus del Día */}
+                <Card className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Shield className="w-5 h-5 text-accent" />
+                      Versus del Día
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground">
+                        Próximamente: Batalla épica del día
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Estadísticas Globales */}
+                <Card className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Activity className="w-5 h-5 text-green-500" />
+                      Estadísticas
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Usuarios activos</span>
+                        <Badge className="gradient-brand text-white">1,247</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Votos del día</span>
+                        <Badge variant="secondary">8,392</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Países conectados</span>
+                        <Badge variant="outline">
+                          <Globe className="w-3 h-3 mr-1" />
+                          47
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        {/* Modals */}
+        <UnifiedAuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          onGuestContinue={handleGuestContinue}
+        />
+        
+        <CreateContentModal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+        />
+      </div>
+    </SidebarProvider>
   );
 }
 

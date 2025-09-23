@@ -11,8 +11,10 @@ import {
   Bell, 
   Settings, 
   Plus,
-  Shield
+  Shield,
+  MessageCircle
 } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -60,8 +62,9 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
         <div className="glass-nav bg-background/95 backdrop-blur-md border-b border-border">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between h-16">
-              {/* Logo */}
+              {/* Sidebar Trigger + Logo */}
               <div className="flex items-center space-x-3">
+                <SidebarTrigger className="hidden lg:flex" />
                 <img src="/logo.png" alt="FlashPolls" className="w-10 h-10" />
                 <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                   FlashPolls
@@ -124,6 +127,9 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   <div className="flex items-center space-x-2">
                     <Button variant="ghost" size="sm">
                       <Bell className="w-5 h-5" />
+                    </Button>
+                    <Button variant="ghost" size="sm">
+                      <MessageCircle className="w-5 h-5" />
                     </Button>
                     
                     <DropdownMenu>

@@ -1,21 +1,13 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 interface UnifiedAuthModalProps {
   isOpen: boolean;
@@ -24,247 +16,336 @@ interface UnifiedAuthModalProps {
 }
 
 export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAuthModalProps) => {
-  const [activeTab, setActiveTab] = useState<'signin' | 'signup' | 'magic'>('signin');
+  const [activeTab, setActiveTab] = useState<string>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { signIn, signUp, sendMagicLink } = useAuth();
+  const { toast } = useToast();
 
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    username: '',
+    confirmPassword: '',
+    username: ''
   });
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // TODO: Implement auth logic with Supabase
-    console.log('Auth attempt:', { activeTab, formData });
-    
-    // Simulate loading
-    setTimeout(() => {
+    try {
+      const { error } = await signIn(formData.email, formData.password);
+      if (error) {
+        toast({
+          title: "Error de inicio de sesión",
+          description: error.message,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "¡Bienvenido de vuelta!",
+          description: "Has iniciado sesión correctamente"
+        });
+        onClose();
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Ha ocurrido un error inesperado",
+        variant: "destructive"
+      });
+    } finally {
       setIsLoading(false);
-      onClose();
-    }, 1000);
+    }
   };
 
-  const handleMagicLink = async () => {
-    if (!formData.email) return;
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
     
+    if (formData.password !== formData.confirmPassword) {
+      toast({
+        title: "Error",
+        description: "Las contraseñas no coinciden",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      toast({
+        title: "Error",
+        description: "La contraseña debe tener al menos 6 caracteres",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
-    // TODO: Implement magic link with Supabase
-    console.log('Magic link for:', formData.email);
     
-    setTimeout(() => {
+    try {
+      const { error } = await signUp(formData.email, formData.password, formData.username);
+      if (error) {
+        toast({
+          title: "Error de registro",
+          description: error.message,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "¡Cuenta creada!",
+          description: "Revisa tu email para verificar tu cuenta"
+        });
+        onClose();
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Ha ocurrido un error inesperado",
+        variant: "destructive"
+      });
+    } finally {
       setIsLoading(false);
-      onClose();
-    }, 1000);
+    }
+  };
+
+  const handleMagicLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      const { error } = await sendMagicLink(formData.email);
+      if (error) {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "¡Link mágico enviado!",
+          description: "Revisa tu email para acceder sin contraseña"
+        });
+        onClose();
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Ha ocurrido un error inesperado",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md glass-card border-border/50">
-        <DialogHeader className="text-center">
-          <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-            Welcome to FlashPolls
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center justify-center gap-3 text-2xl">
+            <img src="/logo.png" alt="FlashPolls" className="w-8 h-8" />
+            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              FlashPolls
+            </span>
           </DialogTitle>
-          <DialogDescription>
-            Join the conversation and share your voice
-          </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={(tab) => setActiveTab(tab as any)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-secondary/50">
-            <TabsTrigger value="signin" className="text-xs">Sign In</TabsTrigger>
-            <TabsTrigger value="signup" className="text-xs">Sign Up</TabsTrigger>
-            <TabsTrigger value="magic" className="text-xs">Magic Link</TabsTrigger>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="signin">Iniciar</TabsTrigger>
+            <TabsTrigger value="signup">Crear Cuenta</TabsTrigger>
+            <TabsTrigger value="magic">Link Mágico</TabsTrigger>
           </TabsList>
 
+          {/* Sign In Tab */}
           <TabsContent value="signin" className="space-y-4 mt-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signin-email">Email</Label>
+                <Label htmlFor="email-signin">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="signin-email"
+                    id="email-signin"
                     type="email"
-                    placeholder="your@email.com"
-                    className="pl-10"
+                    placeholder="tu@email.com"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="signin-password">Password</Label>
+                <Label htmlFor="password-signin">Contraseña</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="signin-password"
+                    id="password-signin"
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
-                    className="pl-10 pr-10"
                     value={formData.password}
                     onChange={(e) => handleInputChange('password', e.target.value)}
+                    className="pl-10 pr-10"
                     required
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0 h-full px-3"
                     onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </Button>
+                  </button>
                 </div>
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-primary to-primary-glow"
+                className="w-full gradient-primary text-white"
                 disabled={isLoading}
               >
-                {isLoading ? "Signing in..." : "Sign In"}
+                {isLoading ? "Iniciando..." : "Iniciar Sesión"}
               </Button>
             </form>
-
-            <div className="text-center">
-              <Button 
-                variant="link" 
-                className="text-sm text-muted-foreground"
-                onClick={() => setActiveTab('magic')}
-              >
-                Forgot password? Try magic link
-              </Button>
-            </div>
           </TabsContent>
 
+          {/* Sign Up Tab */}
           <TabsContent value="signup" className="space-y-4 mt-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSignUp} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signup-username">Username</Label>
+                <Label htmlFor="username-signup">Nombre de usuario</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="signup-username"
+                    id="username-signup"
                     type="text"
-                    placeholder="cooluser123"
-                    className="pl-10"
+                    placeholder="tu_usuario"
                     value={formData.username}
                     onChange={(e) => handleInputChange('username', e.target.value)}
-                    required
+                    className="pl-10"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="signup-email">Email</Label>
+                <Label htmlFor="email-signup">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="signup-email"
+                    id="email-signup"
                     type="email"
-                    placeholder="your@email.com"
-                    className="pl-10"
+                    placeholder="tu@email.com"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="signup-password">Password</Label>
+                <Label htmlFor="password-signup">Contraseña</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="signup-password"
+                    id="password-signup"
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
-                    className="pl-10 pr-10"
                     value={formData.password}
                     onChange={(e) => handleInputChange('password', e.target.value)}
+                    className="pl-10 pr-10"
                     required
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0 h-full px-3"
                     onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </Button>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirmar contraseña</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                  <Input
+                    id="confirm-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={formData.confirmPassword}
+                    onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                    className="pl-10"
+                    required
+                  />
                 </div>
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-primary to-primary-glow"
+                className="w-full gradient-accent text-white"
                 disabled={isLoading}
               >
-                {isLoading ? "Creating account..." : "Create Account"}
+                {isLoading ? "Creando cuenta..." : "Crear Cuenta"}
               </Button>
             </form>
           </TabsContent>
 
+          {/* Magic Link Tab */}
           <TabsContent value="magic" className="space-y-4 mt-6">
-            <div className="space-y-4">
+            <form onSubmit={handleMagicLink} className="space-y-4">
               <div className="text-center space-y-2">
-                <h3 className="text-lg font-semibold">Magic Link</h3>
+                <Zap className="w-8 h-8 text-accent mx-auto" />
                 <p className="text-sm text-muted-foreground">
-                  We'll send you a secure link to sign in instantly
+                  Te enviaremos un link mágico para acceder sin contraseña
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="magic-email">Email</Label>
+                <Label htmlFor="email-magic">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    id="magic-email"
+                    id="email-magic"
                     type="email"
-                    placeholder="your@email.com"
-                    className="pl-10"
+                    placeholder="tu@email.com"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
               <Button 
-                onClick={handleMagicLink}
-                className="w-full bg-gradient-to-r from-primary to-primary-glow"
-                disabled={isLoading || !formData.email}
+                type="submit" 
+                className="w-full gradient-brand text-white"
+                disabled={isLoading}
               >
-                {isLoading ? "Sending link..." : "Send Magic Link"}
+                {isLoading ? "Enviando..." : "Enviar Link Mágico"}
               </Button>
-            </div>
+            </form>
           </TabsContent>
         </Tabs>
 
-        <div className="space-y-4">
-          <Separator />
-          
-          <Button 
-            variant="outline" 
-            className="w-full border-primary/30 text-primary hover:bg-primary/10"
+        <Separator className="my-6" />
+
+        <div className="space-y-3">
+          <Button
+            variant="outline"
+            className="w-full"
             onClick={onGuestContinue}
           >
-            Continue as Guest
+            Continuar como Invitado
           </Button>
           
-          <p className="text-xs text-muted-foreground text-center">
-            As a guest, you can view all content and vote on the daily global question
+          <p className="text-center text-xs text-muted-foreground">
+            Como invitado puedes votar hasta 10 veces por día
           </p>
         </div>
       </DialogContent>

@@ -39,7 +39,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
 
   const handleCreateClick = () => {
     if (isGuest) {
-      // TODO: Open auth modal
+      // TODO: Open auth modal - will be implemented
       return;
     }
     setIsCreateModalOpen(true);

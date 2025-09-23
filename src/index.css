@@ -239,7 +239,13 @@
   
   /* FAB Styles */
   .fab-brand {
-    @apply gradient-brand text-white shadow-lg hover:shadow-xl transform hover:scale-105;
-    @apply transition-all duration-200 active:scale-95;
+    @apply bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:bg-primary/90;
+    @apply transition-all duration-200 active:scale-95 hover:scale-105;
+    box-shadow: 0 4px 20px -4px hsl(var(--primary) / 0.4);
+  }
+  
+  .glass-nav {
+    @apply bg-background/95 backdrop-blur-md border-t border-border;
+    box-shadow: 0 -2px 20px -8px rgba(0, 0, 0, 0.1);
   }
 }

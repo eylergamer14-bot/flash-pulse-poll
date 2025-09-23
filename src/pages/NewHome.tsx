@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
-import { TrendingUp, Users, Building2, Shield, Loader2 } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 
@@ -238,6 +238,26 @@ function HomeContent() {
     </div>
   );
 
+  const renderMap = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <MapPin className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Explora por Región</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Descubre qué está votando la gente en tu zona.
+            ¡Conecta con tu comunidad local!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   const renderAdmin = () => {
     return <AdminPanel />;
   };
@@ -251,7 +271,7 @@ function HomeContent() {
       case 'versus':
         return renderTrending(); // Reuse trending for now
       case 'map':
-        return renderBrands(); // Placeholder
+        return renderMap();
       case 'brands':
         return renderBrands();
       case 'profile':

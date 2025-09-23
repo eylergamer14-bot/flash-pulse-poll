@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Versus } from "@/types/feedTypes";
+import { PostVoteInsight } from "@/components/rayo/PostVoteInsight";
 
 interface VersusCardProps {
   versus: Versus;
@@ -196,6 +197,30 @@ export const VersusCard = ({
                 </span>
               </div>
             </div>
+          )}
+
+          {/* Rayo ⚡ AI Insight - Show after voting */}
+          {hasVoted && (
+            <PostVoteInsight 
+              pollData={{
+                id: versus.id,
+                title: versus.title,
+                results: [
+                  { 
+                    option: optionA.text, 
+                    votes: optionA.votes_count || 0,
+                    percentage: percentageA
+                  },
+                  { 
+                    option: optionB.text, 
+                    votes: optionB.votes_count || 0,
+                    percentage: percentageB
+                  }
+                ]
+              }}
+              userVote={versus.options.find(opt => opt.id === selectedOption)?.text || ''}
+              className="mt-4"
+            />
           )}
         </div>
 

@@ -7,9 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, Globe, BarChart3, Shield, Plus, Users, TrendingUp, MessageSquare } from "lucide-react";
+import { AlertTriangle, Globe, BarChart3, Shield, Plus, Users, TrendingUp, MessageSquare, Zap, Bot, Award } from "lucide-react";
 import { toast } from "sonner";
 import { LegalFooter } from "@/components/legal/LegalFooter";
+import { RayoAdminDashboard } from "@/components/admin/RayoAdminDashboard";
+import { RayoAutoGenerator } from "@/components/rayo/RayoAutoGenerator";
+import { RayoRewards } from "@/components/rayo/RayoRewards";
 
 export default function Admin() {
   const [isLoading, setIsLoading] = useState(false);
@@ -94,10 +97,18 @@ export default function Admin() {
 
       <div className="container mx-auto px-6 py-8">
         <Tabs defaultValue="system" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="system" className="flex items-center space-x-2">
               <Globe className="w-4 h-4" />
               <span>System</span>
+            </TabsTrigger>
+            <TabsTrigger value="rayo" className="flex items-center space-x-2">
+              <TrendingUp className="w-4 h-4" />
+              <span>Rayo ⚡</span>
+            </TabsTrigger>
+            <TabsTrigger value="auto-gen" className="flex items-center space-x-2">
+              <Plus className="w-4 h-4" />
+              <span>Auto-Gen</span>
             </TabsTrigger>
             <TabsTrigger value="moderation" className="flex items-center space-x-2">
               <AlertTriangle className="w-4 h-4" />
@@ -106,6 +117,10 @@ export default function Admin() {
             <TabsTrigger value="analytics" className="flex items-center space-x-2">
               <BarChart3 className="w-4 h-4" />
               <span>Analytics</span>
+            </TabsTrigger>
+            <TabsTrigger value="rewards" className="flex items-center space-x-2">
+              <Shield className="w-4 h-4" />
+              <span>Rewards</span>
             </TabsTrigger>
           </TabsList>
 
@@ -245,6 +260,16 @@ export default function Admin() {
             </div>
           </TabsContent>
 
+          {/* Rayo AI Tab */}
+          <TabsContent value="rayo" className="space-y-6">
+            <RayoAdminDashboard />
+          </TabsContent>
+
+          {/* Auto Generator Tab */}
+          <TabsContent value="auto-gen" className="space-y-6">
+            <RayoAutoGenerator />
+          </TabsContent>
+
           {/* Moderation Tab */}
           <TabsContent value="moderation" className="space-y-6">
             <Card className="glass-card">
@@ -341,6 +366,11 @@ export default function Admin() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Rewards Tab */}
+          <TabsContent value="rewards" className="space-y-6">
+            <RayoRewards />
           </TabsContent>
         </Tabs>
       </div>

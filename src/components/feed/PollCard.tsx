@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Share2, MoreHorizontal, Clock } from "lucide-react";
+import { Heart, MessageCircle, Share2, MoreHorizontal, Clock, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Poll, PollOption } from "@/types/feedTypes";
+import { PostVoteInsight } from "@/components/rayo/PostVoteInsight";
 
 interface PollCardProps {
   poll: Poll;
@@ -154,6 +155,23 @@ export const PollCard = ({
               <strong>Sign up to vote!</strong> Guests can only vote on the daily global question.
             </p>
           </div>
+        )}
+
+        {/* Rayo ⚡ AI Insight - Show after voting */}
+        {hasVoted && (
+          <PostVoteInsight 
+            pollData={{
+              id: poll.id,
+              title: poll.title,
+              results: poll.options.map(opt => ({
+                option: opt.text,
+                votes: opt.votes_count || 0,
+                percentage: totalVotes > 0 ? Math.round((opt.votes_count || 0) / totalVotes * 100) : 0
+              }))
+            }}
+            userVote={poll.options.find(opt => opt.id === selectedOption)?.text || ''}
+            className="mb-4"
+          />
         )}
 
         {/* Action Bar */}

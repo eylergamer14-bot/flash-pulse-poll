@@ -6,9 +6,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart3, Zap, Plus, X, Upload, Eye } from 'lucide-react';
+import { BarChart3, Zap, Plus, X, Upload, Eye, Sparkles, Crown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { RayoSuggestionModal } from '@/components/rayo/RayoSuggestionModal';
+import { useSubscription } from '@/hooks/useSubscription';
 
 interface CreateContentModalProps {
   isOpen: boolean;
@@ -25,7 +27,9 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
   const [contentType, setContentType] = useState<'poll' | 'versus'>('poll');
   const [isLoading, setIsLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showRayoModal, setShowRayoModal] = useState(false);
   const { toast } = useToast();
+  const { isPro } = useSubscription();
 
   const [pollData, setPollData] = useState({
     title: '',
@@ -203,6 +207,28 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
     });
     
     setShowPreview(false);
+    setShowRayoModal(false);
+  };
+
+  const handleApplyRayoSuggestion = (suggestion: any) => {
+    if (contentType === 'poll') {
+      setPollData({
+        title: suggestion.title,
+        description: suggestion.description || '',
+        category: suggestion.category || 'general',
+        imageUrl: '',
+        options: suggestion.options.map((text: string, index: number) => ({
+          id: String(index + 1),
+          text,
+          imageUrl: ''
+        }))
+      });
+    }
+    
+    toast({
+      title: "⚡ Sugerencia aplicada",
+      description: "Rayo ⚡ ha optimizado tu encuesta. ¡Revisa y ajusta si es necesario!",
+    });
   };
 
   const PreviewPoll = () => (
@@ -426,13 +452,30 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
                   ))}
                 </div>
 
-                <Button
-                  onClick={handleCreatePoll}
-                  className="w-full gradient-primary text-white"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Creando encuesta..." : "Crear Encuesta"}
-                </Button>
+                <div className="flex items-center justify-between">
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowRayoModal(true)}
+                      className="flex items-center gap-2 bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700"
+                      disabled={!isPro}
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Sugerir con Rayo ⚡
+                      {isPro && <Crown className="w-3 h-3 text-yellow-500" />}
+                    </Button>
+                  </div>
+                  
+                  <Button
+                    onClick={handleCreatePoll}
+                    className="gradient-primary text-white"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Creando encuesta..." : "Crear Encuesta"}
+                  </Button>
+                </div>
               </TabsContent>
 
               {/* Versus Form */}
@@ -544,6 +587,13 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
           )}
         </div>
       </DialogContent>
+      
+      {/* Rayo ⚡ Suggestion Modal */}
+      <RayoSuggestionModal
+        isOpen={showRayoModal}
+        onClose={() => setShowRayoModal(false)}
+        onApplySuggestion={handleApplyRayoSuggestion}
+      />
     </Dialog>
   );
 };

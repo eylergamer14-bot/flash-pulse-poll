@@ -244,8 +244,16 @@
     box-shadow: 0 4px 20px -4px hsl(var(--primary) / 0.4);
   }
   
-  .glass-nav {
-    @apply bg-background/95 backdrop-blur-md border-t border-border;
-    box-shadow: 0 -2px 20px -8px rgba(0, 0, 0, 0.1);
+  /* Rayo ⚡ Brand Colors */
+  .rayo-blue {
+    color: #007BFF;
+  }
+  
+  .rayo-yellow {
+    color: #FFD600;
+  }
+  
+  .rayo-gradient {
+    background: linear-gradient(135deg, #007BFF 0%, #FFD600 100%);
   }
 }

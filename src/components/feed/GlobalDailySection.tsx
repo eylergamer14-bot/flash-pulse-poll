@@ -15,6 +15,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { RayoBrand } from '@/components/rayo/RayoBrand';
+import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 
 interface GlobalDailySectionProps {
   poll: Poll;
@@ -93,6 +95,14 @@ export function GlobalDailySection({
               {poll.description}
             </p>
           )}
+          
+          {/* Rayo ⚡ Branding */}
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm opacity-90">
+              <span>Powered by</span>
+              <RayoBrand variant="compact" size="sm" className="text-white" />
+            </div>
+          </div>
         </div>
 
         <CardContent className="p-6">
@@ -188,6 +198,28 @@ export function GlobalDailySection({
             </Button>
           </div>
         </CardContent>
+
+        {/* Post-Vote Insight from Rayo ⚡ */}
+        {hasVoted && (
+          <div className="px-6 pb-6">
+            <PostVoteInsight 
+              pollData={{
+                id: poll.id,
+                title: poll.title,
+                results: poll.options.map(option => ({
+                  option: option.text,
+                  votes: option.votes_count,
+                  percentage: getVotePercentage(option.votes_count)
+                }))
+              }}
+              userVote={poll.options.find(opt => opt.id === selectedOption)?.text || ''}
+              demographics={{
+                country: 'Colombia', // TODO: Get from user location
+                age_group: '18-24' // TODO: Get from user profile
+              }}
+            />
+          </div>
+        )}
       </Card>
     </section>
   );

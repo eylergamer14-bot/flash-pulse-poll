@@ -14,7 +14,232 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      likes: {
+        Row: {
+          created_at: string
+          id: string
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          poll_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poll_options: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string | null
+          order_index: number
+          poll_id: string
+          text: string
+          votes_count: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          order_index?: number
+          poll_id: string
+          text: string
+          votes_count?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          order_index?: number
+          poll_id?: string
+          text?: string
+          votes_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_options_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polls: {
+        Row: {
+          category: Database["public"]["Enums"]["poll_category"]
+          comments_count: number
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          is_global: boolean
+          is_sponsored: boolean
+          likes_count: number
+          shares_count: number
+          title: string
+          trending_score: number
+          type: Database["public"]["Enums"]["poll_type"]
+          updated_at: string
+          user_id: string
+          votes_count: number
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["poll_category"]
+          comments_count?: number
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          is_global?: boolean
+          is_sponsored?: boolean
+          likes_count?: number
+          shares_count?: number
+          title: string
+          trending_score?: number
+          type?: Database["public"]["Enums"]["poll_type"]
+          updated_at?: string
+          user_id: string
+          votes_count?: number
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["poll_category"]
+          comments_count?: number
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          is_global?: boolean
+          is_sponsored?: boolean
+          likes_count?: number
+          shares_count?: number
+          title?: string
+          trending_score?: number
+          type?: Database["public"]["Enums"]["poll_type"]
+          updated_at?: string
+          user_id?: string
+          votes_count?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string | null
+          followers_count: number
+          following_count: number
+          id: string
+          is_admin: boolean
+          is_verified: boolean
+          polls_count: number
+          updated_at: string
+          user_id: string
+          username: string
+          votes_count: number
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          followers_count?: number
+          following_count?: number
+          id?: string
+          is_admin?: boolean
+          is_verified?: boolean
+          polls_count?: number
+          updated_at?: string
+          user_id: string
+          username: string
+          votes_count?: number
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          followers_count?: number
+          following_count?: number
+          id?: string
+          is_admin?: boolean
+          is_verified?: boolean
+          polls_count?: number
+          updated_at?: string
+          user_id?: string
+          username?: string
+          votes_count?: number
+        }
+        Relationships: []
+      }
+      votes: {
+        Row: {
+          created_at: string
+          device_id: string | null
+          id: string
+          ip_address: unknown | null
+          option_id: string
+          poll_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: unknown | null
+          option_id: string
+          poll_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          ip_address?: unknown | null
+          option_id?: string
+          poll_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -218,7 +443,15 @@ export type Database = {
       app_role: "admin" | "user"
       badge_type: "bronze" | "silver" | "gold" | "platinum"
       notification_type: "vote" | "comment" | "like" | "badge" | "security"
-      poll_type: "global" | "sponsored" | "trending" | "community"
+      poll_category:
+        | "general"
+        | "entertainment"
+        | "sports"
+        | "tech"
+        | "lifestyle"
+        | "politics"
+        | "brands"
+      poll_type: "poll" | "versus"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -349,7 +582,16 @@ export const Constants = {
       app_role: ["admin", "user"],
       badge_type: ["bronze", "silver", "gold", "platinum"],
       notification_type: ["vote", "comment", "like", "badge", "security"],
-      poll_type: ["global", "sponsored", "trending", "community"],
+      poll_category: [
+        "general",
+        "entertainment",
+        "sports",
+        "tech",
+        "lifestyle",
+        "politics",
+        "brands",
+      ],
+      poll_type: ["poll", "versus"],
     },
   },
 } as const

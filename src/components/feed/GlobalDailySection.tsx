@@ -1,0 +1,194 @@
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Globe, 
+  Clock, 
+  Users, 
+  Sparkles, 
+  Heart, 
+  MessageCircle, 
+  Share2 
+} from 'lucide-react';
+import { Poll } from '@/hooks/usePolls';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+
+interface GlobalDailySectionProps {
+  poll: Poll;
+  onVote: (optionId: string) => void;
+  onLike: () => void;
+  onComment: () => void;
+  onShare: () => void;
+}
+
+export function GlobalDailySection({ 
+  poll, 
+  onVote, 
+  onLike, 
+  onComment, 
+  onShare 
+}: GlobalDailySectionProps) {
+  const [selectedOption, setSelectedOption] = useState<string | null>(
+    poll.user_vote?.option_id || null
+  );
+  const { isGuest } = useAuth();
+  
+  const hasVoted = selectedOption !== null;
+  const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
+  
+  const handleVote = (optionId: string) => {
+    if (hasVoted) return;
+    setSelectedOption(optionId);
+    onVote(optionId);
+  };
+
+  const getVotePercentage = (votes: number) => {
+    return totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    return formatDistanceToNow(new Date(dateString), { 
+      addSuffix: true, 
+      locale: es 
+    });
+  };
+
+  return (
+    <section className="mb-6">
+      <div className="flex items-center space-x-2 mb-4">
+        <Globe className="w-5 h-5 text-primary" />
+        <h2 className="text-lg font-bold">Pregunta Global del Día</h2>
+        <Badge className="gradient-brand text-white">
+          <Sparkles className="w-3 h-3 mr-1" />
+          Global
+        </Badge>
+      </div>
+
+      <Card className="glass-card overflow-hidden">
+        {/* Global Header with Gradient */}
+        <div className="global-gradient p-6 text-white">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Users className="w-5 h-5" />
+                <span className="font-semibold">
+                  {totalVotes.toLocaleString()} participantes
+                </span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm opacity-90">
+                <Clock className="w-4 h-4" />
+                <span>{formatTimeAgo(poll.created_at)}</span>
+              </div>
+            </div>
+          </div>
+          
+          <h3 className="text-2xl font-bold leading-tight mb-2">
+            {poll.title}
+          </h3>
+          {poll.description && (
+            <p className="text-lg opacity-90 leading-relaxed">
+              {poll.description}
+            </p>
+          )}
+        </div>
+
+        <CardContent className="p-6">
+          {/* Guest Message */}
+          {isGuest && !hasVoted && (
+            <div className="mb-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
+              <p className="text-sm text-primary font-medium">
+                ✨ Como invitado, puedes participar en la pregunta global del día
+              </p>
+            </div>
+          )}
+
+          {/* Options */}
+          <div className="space-y-4 mb-6">
+            {poll.options.map((option) => {
+              const percentage = getVotePercentage(option.votes_count);
+              const isSelected = selectedOption === option.id;
+              const showPercentage = hasVoted;
+
+              return (
+                <div
+                  key={option.id}
+                  className={`vote-option ${isSelected ? 'selected' : ''} ${
+                    hasVoted ? 'results' : ''
+                  }`}
+                  onClick={() => !hasVoted && handleVote(option.id)}
+                >
+                  {showPercentage && (
+                    <div
+                      className="vote-progress bg-gradient-to-r from-primary/30 to-transparent"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  )}
+                  
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-semibold text-lg">{option.text}</span>
+                    {showPercentage && (
+                      <div className="flex items-center space-x-3">
+                        <span className="text-xl font-bold text-primary">
+                          {percentage}%
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          ({option.votes_count.toLocaleString()})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center justify-between pt-4 border-t border-border">
+            <div className="flex items-center space-x-6">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onLike}
+                disabled={isGuest}
+                className={`${
+                  poll.user_like 
+                    ? 'text-red-500 hover:text-red-600' 
+                    : 'text-muted-foreground hover:text-red-500'
+                } ${isGuest ? 'opacity-50' : ''}`}
+              >
+                <Heart className={`w-5 h-5 mr-2 ${poll.user_like ? 'fill-current' : ''}`} />
+                <span className="font-medium">{poll.likes_count}</span>
+              </Button>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onComment}
+                disabled={isGuest}
+                className={`text-muted-foreground hover:text-primary ${
+                  isGuest ? 'opacity-50' : ''
+                }`}
+              >
+                <MessageCircle className="w-5 h-5 mr-2" />
+                <span className="font-medium">{poll.comments_count}</span>
+              </Button>
+            </div>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onShare}
+              className="text-muted-foreground hover:text-primary"
+            >
+              <Share2 className="w-5 h-5 mr-2" />
+              Compartir
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}

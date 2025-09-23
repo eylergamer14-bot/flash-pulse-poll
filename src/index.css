@@ -6,68 +6,65 @@
 
 @layer base {
   :root {
-    /* Base colors */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --surface: 240 10% 3.9%;
+    --background: 0 0% 100%;
+    --foreground: 224 71.4% 4.1%;
+    --surface: 0 0% 98%;
     
-    /* Card system */
-    --card: 240 10% 7%;
-    --card-foreground: 0 0% 98%;
-    --card-border: 240 3.7% 15.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4.1%;
+    --card-border: 220 13% 91%;
     
-    /* Interactive elements */
-    --popover: 240 10% 7%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
     
-    /* Brand colors - FlashPolls identity */
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 98%;
-    --primary-glow: 262 100% 75%;
+    /* FlashPolls Brand Colors */
+    --primary: 213 100% 50%; /* Electric Blue #007BFF */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 213 100% 65%;
     
-    /* Poll type colors */
-    --poll-gradient-from: 250 84% 60%;
-    --poll-gradient-to: 280 100% 70%;
-    --versus-gradient-from: 15 78% 60%;
-    --versus-gradient-to: 35 100% 55%;
-    --global-gradient-from: 160 84% 45%;
-    --global-gradient-to: 180 100% 50%;
+    --accent: 17 100% 50%; /* Vibrant Orange #FF5C00 */
+    --accent-foreground: 0 0% 100%;
+    --accent-glow: 17 100% 65%;
     
-    /* Semantic colors */
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
     
-    /* Status colors */
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 98%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 210 40% 98%;
     
-    /* Interactive states */
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 262 83% 58%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 213 100% 50%;
     
-    /* Glass effect */
-    --glass-bg: 240 10% 7% / 0.8;
-    --glass-border: 0 0% 100% / 0.1;
+    --success: 142 76% 36%;
+    --success-foreground: 355.7 100% 97.3%;
     
-    /* Gradients */
-    --gradient-poll: linear-gradient(135deg, hsl(var(--poll-gradient-from)), hsl(var(--poll-gradient-to)));
-    --gradient-versus: linear-gradient(135deg, hsl(var(--versus-gradient-from)), hsl(var(--versus-gradient-to)));
-    --gradient-global: linear-gradient(135deg, hsl(var(--global-gradient-from)), hsl(var(--global-gradient-to)));
+    --warning: 38 92% 50%;
+    --warning-foreground: 48 96% 89%;
+    
+    /* FlashPolls Gradients */
+    --gradient-brand: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-accent: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-glow)));
     
-    /* Shadows */
-    --shadow-poll: 0 10px 30px -10px hsl(var(--poll-gradient-from) / 0.3);
-    --shadow-versus: 0 10px 30px -10px hsl(var(--versus-gradient-from) / 0.3);
-    --shadow-global: 0 10px 30px -10px hsl(var(--global-gradient-from) / 0.3);
+    /* Poll type gradients */
+    --poll-gradient-from: 213 100% 50%;
+    --poll-gradient-to: 213 100% 65%;
+    
+    --versus-gradient-from: 213 100% 50%;
+    --versus-gradient-to: 17 100% 50%;
+    
+    --global-gradient-from: 142 76% 36%;
+    --global-gradient-to: 142 86% 28%;
+    
+    --radius: 1rem;
+    --shadow-soft: 0 2px 8px -2px rgba(0, 0, 0, 0.1);
+    --shadow-glow: 0 0 20px rgba(0, 123, 255, 0.3);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
     --shadow-elegant: 0 10px 30px -10px hsl(0 0% 0% / 0.3);
     
     /* Layout */

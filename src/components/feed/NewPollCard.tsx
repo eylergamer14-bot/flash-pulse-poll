@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Heart, MessageCircle, Share2, BarChart3, Clock } from 'lucide-react';
+import { Poll } from '@/hooks/usePolls';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
+
+interface PollCardProps {
+  poll: Poll;
+  onVote: (optionId: string) => void;
+  onLike: () => void;
+  onComment: () => void;
+  onShare: () => void;
+  showResults?: boolean;
+}
+
+export function NewPollCard({ 
+  poll, 
+  onVote, 
+  onLike, 
+  onComment, 
+  onShare,
+  showResults = false 
+}: PollCardProps) {
+  const [selectedOption, setSelectedOption] = useState<string | null>(
+    poll.user_vote?.option_id || null
+  );
+  
+  const hasVoted = selectedOption !== null;
+  const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
+  
+  const handleVote = (optionId: string) => {
+    if (hasVoted) return;
+    setSelectedOption(optionId);
+    onVote(optionId);
+  };
+
+  const getVotePercentage = (votes: number) => {
+    return totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    return formatDistanceToNow(new Date(dateString), { 
+      addSuffix: true, 
+      locale: es 
+    });
+  };
+
+  const getCategoryColor = (category: string) => {
+    const colors = {
+      general: 'bg-blue-500/20 text-blue-700 border-blue-200',
+      entertainment: 'bg-purple-500/20 text-purple-700 border-purple-200',
+      sports: 'bg-green-500/20 text-green-700 border-green-200',
+      tech: 'bg-cyan-500/20 text-cyan-700 border-cyan-200',
+      lifestyle: 'bg-orange-500/20 text-orange-700 border-orange-200',
+      politics: 'bg-red-500/20 text-red-700 border-red-200',
+    };
+    return colors[category as keyof typeof colors] || colors.general;
+  };
+
+  return (
+    <Card className="glass-card hover:shadow-md transition-all duration-300">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center space-x-3">
+            <Avatar className="w-10 h-10">
+              <AvatarImage src={poll.user?.avatar_url} />
+              <AvatarFallback>
+                {poll.user?.display_name?.[0]?.toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center space-x-2">
+                <p className="font-semibold text-sm">
+                  {poll.user?.display_name || 'Usuario'}
+                </p>
+                {poll.user?.is_verified && (
+                  <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+                <Clock className="w-3 h-3" />
+                <span>{formatTimeAgo(poll.created_at)}</span>
+                <Badge variant="outline" className={`text-xs ${getCategoryColor(poll.category)}`}>
+                  {poll.category}
+                </Badge>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-1 text-xs text-muted-foreground">
+            <BarChart3 className="w-3 h-3" />
+            <span>{poll.votes_count}</span>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="pt-0">
+        {/* Question */}
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold mb-1">{poll.title}</h3>
+          {poll.description && (
+            <p className="text-sm text-muted-foreground">{poll.description}</p>
+          )}
+        </div>
+
+        {/* Options */}
+        <div className="space-y-3 mb-4">
+          {poll.options.map((option) => {
+            const percentage = getVotePercentage(option.votes_count);
+            const isSelected = selectedOption === option.id;
+            const showPercentage = hasVoted || showResults;
+
+            return (
+              <div
+                key={option.id}
+                className={`vote-option ${isSelected ? 'selected' : ''} ${
+                  hasVoted || showResults ? 'results' : ''
+                }`}
+                onClick={() => !hasVoted && !showResults && handleVote(option.id)}
+              >
+                {showPercentage && (
+                  <div
+                    className="vote-progress"
+                    style={{ width: `${percentage}%` }}
+                  />
+                )}
+                
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="font-medium">{option.text}</span>
+                  {showPercentage && (
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm font-semibold">{percentage}%</span>
+                      <span className="text-xs text-muted-foreground">
+                        ({option.votes_count})
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center justify-between pt-3 border-t border-border">
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onLike}
+              className={`${
+                poll.user_like 
+                  ? 'text-red-500 hover:text-red-600' 
+                  : 'text-muted-foreground hover:text-red-500'
+              }`}
+            >
+              <Heart className={`w-4 h-4 mr-1 ${poll.user_like ? 'fill-current' : ''}`} />
+              {poll.likes_count > 0 && <span>{poll.likes_count}</span>}
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onComment}
+              className="text-muted-foreground hover:text-primary"
+            >
+              <MessageCircle className="w-4 h-4 mr-1" />
+              {poll.comments_count > 0 && <span>{poll.comments_count}</span>}
+            </Button>
+          </div>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onShare}
+            className="text-muted-foreground hover:text-primary"
+          >
+            <Share2 className="w-4 h-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,6 +1,13 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { 
+  analyzeTrends, 
+  optimizeTiming, 
+  analyzeAudience, 
+  predictPopularity, 
+  optimizeContent 
+} from './advanced-features.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,9 +32,11 @@ serve(async (req) => {
       throw new Error('OpenAI API key not configured');
     }
 
+    console.log(`🚀 Rayo AI Request - Type: ${type}, User: ${userId}`);
     let result;
     const startTime = Date.now();
 
+    // Enhanced request routing with new AI capabilities
     switch (type) {
       case 'global_question':
         result = await generateGlobalQuestion(openAIApiKey, data);
@@ -44,8 +53,23 @@ serve(async (req) => {
       case 'share_enhancement':
         result = await enhanceShareText(openAIApiKey, data);
         break;
+      case 'trend_analysis':
+        result = await analyzeTrends(openAIApiKey, data);
+        break;
+      case 'timing_optimization':
+        result = await optimizeTiming(openAIApiKey, data);
+        break;
+      case 'audience_analysis':
+        result = await analyzeAudience(openAIApiKey, data);
+        break;
+      case 'popularity_prediction':
+        result = await predictPopularity(openAIApiKey, data);
+        break;
+      case 'content_optimization':
+        result = await optimizeContent(openAIApiKey, data);
+        break;
       default:
-        throw new Error('Invalid request type');
+        throw new Error(`Invalid request type: ${type}`);
     }
 
     const processingTime = Date.now() - startTime;
@@ -78,35 +102,41 @@ async function generateGlobalQuestion(apiKey: string, data: any) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5-mini-2025-08-07',
       messages: [
         {
           role: 'system',
-          content: `Eres Rayo ⚡, el asistente de IA de FlashPolls. Genera preguntas globales diarias atractivas y relevantes.
+          content: `Eres Rayo ⚡, el asistente de IA más avanzado de FlashPolls. Genera preguntas globales virales y estratégicamente optimizadas.
           
-          Características de las preguntas:
-          - Relevantes para audiencia hispanohablante
-          - Temas actuales: deportes, entretenimiento, tecnología, cultura
-          - Máximo 150 caracteres
-          - Genera 2-4 opciones de respuesta atractivas
-          - Incluye emojis relevantes
-          - Evita temas polémicos o sensibles
+          CRITERIOS AVANZADOS:
+          - Audiencia hispanohablante global (18-45 años)
+          - Temas trending basados en datos actuales
+          - Optimización para engagement máximo
+          - Timing perfecto para viralidad
+          - Inclusión de elementos psicológicos de decisión
+          - Emojis estratégicos para aumentar interacción
           
-          Responde en formato JSON con:
+          EVITAR ABSOLUTAMENTE:
+          - Política controversial
+          - Temas sensibles o divisivos
+          - Contenido ofensivo o discriminatorio
+          
+          FORMATO JSON ESTRICTO:
           {
-            "title": "pregunta aquí",
-            "description": "descripción opcional",
-            "options": ["opción 1", "opción 2", "opción 3", "opción 4"],
-            "category": "general|sports|entertainment|technology|lifestyle"
+            "title": "pregunta optimizada (máx 120 chars)",
+            "description": "contexto atractivo opcional",
+            "options": ["opción 1 🎯", "opción 2 ⚡", "opción 3 🚀", "opción 4 💫"],
+            "category": "general|sports|entertainment|technology|lifestyle|food|travel|gaming",
+            "engagement_score": 85,
+            "reasoning": "Por qué esta pregunta será viral"
           }`
         },
         {
           role: 'user',
-          content: data.topic || 'Genera una pregunta global del día sobre un tema trending y actual'
+          content: data.topic || 'Genera una pregunta global del día súper viral sobre tendencias actuales que genere máximo engagement'
         }
       ],
-      temperature: 0.8,
-      max_tokens: 500,
+      max_completion_tokens: 600,
     }),
   });
 
@@ -122,34 +152,51 @@ async function generatePollSuggestion(apiKey: string, data: any) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: 'gpt-5-mini-2025-08-07',
       messages: [
         {
           role: 'system',
-          content: `Eres Rayo ⚡, el asistente de IA de FlashPolls. Ayudas a los usuarios Pro a crear encuestas inteligentes.
+          content: `Eres Rayo ⚡, el consultor de IA más avanzado para creación de polls virales. Tu misión es transformar ideas básicas en encuestas magnetizantes.
+
+          PROCESO DE OPTIMIZACIÓN AVANZADA:
+          1. Analiza la idea del usuario
+          2. Identifica el público objetivo perfecto
+          3. Optimiza para máximo engagement
+          4. Añade elementos psicológicos de decisión
+          5. Predice viralidad potencial
           
-          Basándote en su idea, crea:
-          - Pregunta optimizada y atractiva
-          - 2-4 opciones relevantes con emojis
-          - Hashtags apropiados
-          - Categoría sugerida
+          ELEMENTOS ESTRATÉGICOS:
+          - Títulos con gancho psicológico
+          - Opciones balanceadas y atractivas
+          - Hashtags trending optimizados
+          - Timing y contexto perfecto
+          - Call-to-action implícito
           
-          Responde en formato JSON con:
+          FORMATO JSON AVANZADO:
           {
-            "title": "pregunta optimizada",
-            "description": "descripción breve opcional",
-            "options": ["opción 1 📱", "opción 2 💻"],
-            "hashtags": ["#tech", "#poll"],
-            "category": "categoría sugerida"
+            "title": "pregunta magnetizante optimizada",
+            "description": "contexto que genera curiosidad",
+            "options": ["opción 1 con emoji 🔥", "opción 2 con emoji ⚡"],
+            "hashtags": ["#viral", "#trending", "#específico"],
+            "category": "categoría exacta",
+            "target_audience": "descripción demográfica",
+            "viral_potential": "score 1-100",
+            "best_time_to_post": "horario óptimo",
+            "psychology_triggers": ["trigger1", "trigger2"],
+            "optimization_tips": "consejos adicionales"
           }`
         },
         {
           role: 'user',
-          content: `Ayúdame a crear una encuesta sobre: ${data.userIdea}`
+          content: `Transforma esta idea en una encuesta viral: ${data.userIdea}
+
+Contexto adicional:
+- Usuario: ${data.userProfile || 'Perfil estándar'}
+- Objetivo: ${data.goal || 'Máximo engagement'}
+- Audiencia deseada: ${data.targetAudience || 'General hispanohablante'}`
         }
       ],
-      temperature: 0.7,
-      max_tokens: 400,
+      max_completion_tokens: 800,
     }),
   });
 
@@ -183,26 +230,36 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-5-mini-2025-08-07',
         messages: [
           {
             role: 'system',
-            content: `Eres Rayo ⚡, genera insights interesantes post-voto.
+            content: `Eres Rayo ⚡, el analista de insights más avanzado. Generas revelaciones fascinantes que hacen que los usuarios digan "¡Wow, no sabía eso!"
+
+            METODOLOGÍA ANALÍTICA AVANZADA:
+            - Análisis comportamental profundo
+            - Comparaciones demográficas inteligentes
+            - Patrones psicológicos de decisión
+            - Correlaciones sorprendentes
+            - Predicciones de tendencias
             
-            Crea un insight personalizado basado en:
-            - Los resultados de la encuesta
-            - La opción que votó el usuario
-            - Comparaciones demográficas si están disponibles
+            TIPOS DE INSIGHTS PODEROSOS:
+            🧠 Psicológicos: "Tu elección refleja un patrón de personalidad..."
+            📈 Trending: "Esta opción está subiendo 300% en tu región..."
+            🌍 Geográficos: "Los de tu ciudad prefieren esto 5x más..."
+            ⏰ Temporales: "Esta tendencia cambió dramáticamente en las últimas 24h..."
+            🎯 Predictivos: "Basado en tu voto, probablemente también te guste..."
             
-            El insight debe ser:
-            - Breve (máximo 2 oraciones)
-            - Interesante y sorprendente
-            - Con emojis relevantes
-            - En español y tono casual
+            FORMATO PERFECTO:
+            - Una línea impactante (máx 140 chars)
+            - Dato específico con número
+            - Emoji relevante al inicio
+            - Tono sorprendente y memorable
             
-            Ejemplos:
-            "🔥 Tu voto coincide con el 67% de usuarios de tu edad. ¡Están en sintonía!"
-            "📊 Interesante: Los usuarios de Colombia prefieren esta opción 2x más que el promedio."
+            EJEMPLOS AVANZADOS:
+            "🚀 ¡Increíble! Tu voto coincide con el 73% de emprendedores exitosos"
+            "🔮 Dato curioso: Esta opción domina entre usuarios que votan los miércoles"
+            "⚡ Tu ciudad lidera esta tendencia con 847% más votos que el promedio nacional"
             `
           },
           {
@@ -213,8 +270,7 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
             Demographics: ${JSON.stringify(demographics || {})}`
           }
         ],
-        temperature: 0.8,
-        max_tokens: 150,
+        max_completion_tokens: 200,
       }),
     });
 
@@ -333,16 +389,22 @@ async function enhanceShareText(apiKey: string, data: any) {
 
 async function logAIRequest(userId: string, requestType: string, inputData: any, outputData: any, processingTime: number, success: boolean, errorMessage?: string) {
   try {
-    await supabase.from('rayo_ai_logs').insert({
+    // Enhanced logging with more details
+    const logData = {
       user_id: userId || null,
       request_type: requestType,
       input_data: inputData,
       output_data: outputData,
       processing_time_ms: processingTime,
       success,
-      error_message: errorMessage
-    });
+      error_message: errorMessage,
+      tokens_used: outputData?.usage?.total_tokens || 0
+    };
+
+    console.log(`📊 Logging AI request: ${requestType} - Success: ${success} - Time: ${processingTime}ms`);
+    
+    await supabase.from('rayo_ai_logs').insert(logData);
   } catch (error) {
-    console.error('Error logging AI request:', error);
+    console.error('❌ Error logging AI request:', error);
   }
 }

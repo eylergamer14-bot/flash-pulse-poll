@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
 export interface RayoRequest {
-  type: 'global_question' | 'poll_suggestion' | 'post_vote_insight' | 'moderation' | 'share_enhancement';
+  type: 'global_question' | 'poll_suggestion' | 'post_vote_insight' | 'moderation' | 'share_enhancement' | 'trend_analysis' | 'timing_optimization' | 'audience_analysis' | 'popularity_prediction' | 'content_optimization';
   data: any;
 }
 
@@ -18,13 +18,24 @@ export function useRayoAI() {
   const { toast } = useToast();
 
   const callRayo = async (request: RayoRequest): Promise<RayoResponse | null> => {
+    if (!user) {
+      toast({
+        title: "⚡ Acceso requerido",
+        description: "Inicia sesión para usar Rayo ⚡ AI",
+        variant: "destructive"
+      });
+      return null;
+    }
+
     setLoading(true);
     
     try {
+      console.log('🚀 Calling Rayo AI:', request.type);
+      
       const { data, error } = await supabase.functions.invoke('rayo-ai', {
         body: {
           ...request,
-          userId: user?.id
+          userId: user.id
         }
       });
 
@@ -32,12 +43,26 @@ export function useRayoAI() {
         throw new Error(error.message);
       }
 
+      console.log('✅ Rayo AI response received:', data);
       return data;
     } catch (error) {
-      console.error('Error calling Rayo AI:', error);
+      console.error('❌ Error calling Rayo AI:', error);
+      
+      // Enhanced error messages
+      const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+      let userMessage = "No se pudo conectar con Rayo ⚡";
+      
+      if (errorMessage.includes('rate limit')) {
+        userMessage = "Demasiadas solicitudes. Intenta en unos minutos ⏰";
+      } else if (errorMessage.includes('timeout')) {
+        userMessage = "Rayo está sobrecargado. Intenta de nuevo 🔄";
+      } else if (errorMessage.includes('unauthorized')) {
+        userMessage = "Necesitas una suscripción activa para usar Rayo ⚡";
+      }
+      
       toast({
         title: "⚡ Error de Rayo",
-        description: error instanceof Error ? error.message : "No se pudo conectar con Rayo ⚡",
+        description: userMessage,
         variant: "destructive"
       });
       return null;

@@ -509,7 +509,7 @@ function HomeContent() {
       </div>
     </SidebarProvider>
     
-    <LegalFooter />
+    <LegalFooter className="hidden lg:block" />
     </>
   );
 }

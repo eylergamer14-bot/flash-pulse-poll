@@ -1,0 +1,355 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "13.0.5"
+  }
+  public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      check_and_award_badges: {
+        Args: { target_user_id: string }
+        Returns: undefined
+      }
+      check_guest_vote_limit: {
+        Args: { guest_device_id: string }
+        Returns: Json
+      }
+      cleanup_email_verification_inconsistencies: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      enhanced_guest_vote_check: {
+        Args: {
+          fingerprint_data?: Json
+          guest_device_id: string
+          ip_addr?: string
+          user_agent_info?: string
+        }
+        Returns: Json
+      }
+      get_active_global_poll_with_countdown: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          ends_at: string
+          id: string
+          image_url: string
+          options: Json
+          starts_at: string
+          time_left_seconds: number
+          title: string
+          vote_count: number
+        }[]
+      }
+      get_current_global_poll: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          ends_at: string
+          id: string
+          image_url: string
+          options: Json
+          starts_at: string
+          title: string
+          vote_count: number
+        }[]
+      }
+      get_poll_statistics: {
+        Args: { poll_uuid: string }
+        Returns: {
+          guest_votes: number
+          registered_votes: number
+          total_votes: number
+          unique_voters: number
+          vote_distribution: Json
+        }[]
+      }
+      get_system_health: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_system_health_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_user_sponsored_poll_vote: {
+        Args: { sponsored_poll_uuid: string; target_user_id?: string }
+        Returns: string
+      }
+      get_user_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_user_subscription_status: {
+        Args: { target_user_id?: string }
+        Returns: Json
+      }
+      get_user_vote_on_poll: {
+        Args: { poll_uuid: string; target_user_id?: string }
+        Returns: string
+      }
+      has_device_voted_on_poll: {
+        Args: { guest_device_id: string; poll_uuid: string }
+        Returns: boolean
+      }
+      has_guest_voted_on_poll: {
+        Args: { guest_device_id: string; poll_uuid: string }
+        Returns: boolean
+      }
+      has_user_voted_on_poll: {
+        Args: { poll_uuid: string; target_user_id?: string }
+        Returns: boolean
+      }
+      increment_template_usage: {
+        Args: { template_id: string }
+        Returns: undefined
+      }
+      is_user_admin: {
+        Args: { user_uuid?: string }
+        Returns: boolean
+      }
+      monitor_security_events: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      promote_user_to_admin: {
+        Args: { target_user_id: string }
+        Returns: undefined
+      }
+      promote_user_to_admin_by_admin: {
+        Args: { target_user_id: string }
+        Returns: undefined
+      }
+      record_guest_vote: {
+        Args:
+          | {
+              country_code_param?: string
+              device_id_param: string
+              ip_address_param?: unknown
+              option_id_param: string
+              poll_id_param: string
+            }
+          | {
+              guest_device_id: string
+              selected_option_id: string
+              target_poll_id: string
+            }
+        Returns: Json
+      }
+      record_guest_vote_on_global_poll: {
+        Args: {
+          guest_device_id: string
+          ip_addr?: string
+          selected_option_id: string
+          target_poll_id: string
+          user_agent_info?: string
+        }
+        Returns: Json
+      }
+      record_poll_analytics: {
+        Args: {
+          p_dimensions?: Json
+          p_metric_type: string
+          p_metric_value: number
+          p_poll_id: string
+        }
+        Returns: string
+      }
+      record_production_metric: {
+        Args: {
+          p_metadata?: Json
+          p_metric_type: string
+          p_metric_value: number
+        }
+        Returns: string
+      }
+      run_security_scan: {
+        Args: { target_user_id?: string }
+        Returns: Json
+      }
+      secure_guest_vote: {
+        Args: {
+          guest_device_id: string
+          ip_addr?: string
+          selected_option_id: string
+          target_poll_id: string
+          user_agent_info?: string
+        }
+        Returns: Json
+      }
+      send_message: {
+        Args: {
+          image_ref_url?: string
+          message_content: string
+          msg_type?: string
+          poll_ref_id?: string
+          recipient_id: string
+        }
+        Returns: Json
+      }
+      validate_mfa_token: {
+        Args: {
+          token_param: string
+          token_type?: string
+          user_id_param: string
+        }
+        Returns: boolean
+      }
+      verify_user: {
+        Args: { target_user_id: string }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      app_role: "admin" | "user"
+      badge_type: "bronze" | "silver" | "gold" | "platinum"
+      notification_type: "vote" | "comment" | "like" | "badge" | "security"
+      poll_type: "global" | "sponsored" | "trending" | "community"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "user"],
+      badge_type: ["bronze", "silver", "gold", "platinum"],
+      notification_type: ["vote", "comment", "like", "badge", "security"],
+      poll_type: ["global", "sponsored", "trending", "community"],
+    },
+  },
+} as const

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Search, X, Clock, TrendingUp, Hash } from 'lucide-react';
 import { usePolls } from '@/hooks/usePolls';
-import { NewPollCard } from '@/components/feed/NewPollCard';
-import { NewVersusCard } from '@/components/feed/NewVersusCard';
+import { PollCard } from '@/components/feed/PollCard';
+import { VersusCard } from '@/components/feed/VersusCard';
 
 interface SearchModalProps {
   open: boolean;
@@ -172,7 +172,7 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
                   <div className="space-y-4">
                     {filteredPolls.map((poll) => (
                       poll.type === 'versus' ? (
-                        <NewVersusCard
+                        <VersusCard
                           key={poll.id}
                           poll={poll}
                           onVote={(optionId) => onVote(poll.id, optionId)}
@@ -181,7 +181,7 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
                           onShare={() => onShare(poll.id)}
                         />
                       ) : (
-                        <NewPollCard
+                        <PollCard
                           key={poll.id}
                           poll={poll}
                           onVote={(optionId) => onVote(poll.id, optionId)}

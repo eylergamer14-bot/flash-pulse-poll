@@ -2,41 +2,11 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-
-export interface PollOption {
-  id: string;
-  poll_id: string;
-  text: string;
-  image_url?: string;
-  votes_count: number;
-  order_index: number;
-}
-
-export interface Poll {
-  id: string;
-  user_id: string;
-  type: 'poll' | 'versus';
-  title: string;
-  description?: string;
-  category: string;
-  image_url?: string;
-  is_global: boolean;
-  is_sponsored: boolean;
-  votes_count: number;
-  likes_count: number;
-  comments_count: number;
-  trending_score: number;
-  created_at: string;
-  updated_at: string;
-  options: PollOption[];
-  user?: any;
-  user_vote?: any;
-  user_like?: any;
-}
+import { PollContent, PollOption, User, Vote, Like } from '@/types/feedTypes';
 
 export function usePolls() {
-  const [polls, setPolls] = useState<Poll[]>([]);
-  const [globalDaily, setGlobalDaily] = useState<Poll | null>(null);
+  const [polls, setPolls] = useState<PollContent[]>([]);
+  const [globalDaily, setGlobalDaily] = useState<PollContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
@@ -95,10 +65,10 @@ export function usePolls() {
 
         setGlobalDaily({
           ...pollData,
-          user: profileData,
+          user: profileData as any,
           user_vote: userVote,
           user_like: userLike
-        });
+        } as any);
       } else {
         setGlobalDaily(null);
       }
@@ -160,13 +130,13 @@ export function usePolls() {
 
         return {
           ...poll,
-          user: profileData,
+          user: profileData as any,
           user_vote: userVote,
           user_like: userLike
         };
       }));
 
-      setPolls(processedPolls);
+      setPolls(processedPolls as any);
       setError(null);
     } catch (err: any) {
       console.error('Error fetching polls:', err);
@@ -200,26 +170,32 @@ export function usePolls() {
       if (error) throw error;
 
       // Update local state optimistically
-      const updatePoll = (poll: Poll) => {
+      const updatePoll = (poll: PollContent) => {
         if (poll.id === pollId) {
           const updatedOptions = poll.options.map(option => ({
             ...option,
-            votes_count: option.id === optionId ? option.votes_count + 1 : option.votes_count
+            votes_count: option.id === optionId ? (option.votes_count || 0) + 1 : (option.votes_count || 0)
           }));
           
           return {
             ...poll,
             options: updatedOptions,
             votes_count: poll.votes_count + 1,
-            user_vote: { option_id: optionId }
+            user_vote: { 
+              id: 'temp', 
+              poll_id: pollId, 
+              option_id: optionId, 
+              user_id: user?.id, 
+              created_at: new Date().toISOString() 
+            } as Vote
           };
         }
         return poll;
       };
 
-      setPolls(prev => prev.map(updatePoll));
+      setPolls(prev => prev.map(updatePoll) as any);
       if (globalDaily?.id === pollId) {
-        setGlobalDaily(prev => prev ? updatePoll(prev) : null);
+        setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
       }
 
       toast.success('¡Voto registrado!');
@@ -247,20 +223,25 @@ export function usePolls() {
       if (error) throw error;
 
       // Update local state optimistically
-      const updatePoll = (poll: Poll) => {
+      const updatePoll = (poll: PollContent) => {
         if (poll.id === pollId) {
           return {
             ...poll,
             likes_count: poll.likes_count + 1,
-            user_like: { id: 'temp' }
+            user_like: { 
+              id: 'temp', 
+              poll_id: pollId, 
+              user_id: user.id, 
+              created_at: new Date().toISOString() 
+            } as Like
           };
         }
         return poll;
       };
 
-      setPolls(prev => prev.map(updatePoll));
+      setPolls(prev => prev.map(updatePoll) as any);
       if (globalDaily?.id === pollId) {
-        setGlobalDaily(prev => prev ? updatePoll(prev) : null);
+        setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
       }
 
       toast.success('¡Like dado!');

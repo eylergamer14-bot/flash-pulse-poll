@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Poll } from '@/hooks/usePolls';
+import { PollContent } from '@/types/feedTypes';
 
 interface TrendingData {
   category: string;
@@ -17,8 +17,8 @@ interface GlobalStats {
 }
 
 interface UserHistory {
-  votedPolls: Poll[];
-  createdPolls: Poll[];
+  votedPolls: PollContent[];
+  createdPolls: PollContent[];
   totalVotes: number;
   totalCreated: number;
 }
@@ -201,11 +201,11 @@ export function useUserHistory() {
           .select('*', { count: 'exact', head: true })
           .eq('user_id', user.id);
 
-        const votedPolls = votedData?.map(v => v.polls).filter(Boolean) as Poll[] || [];
+        const votedPolls = votedData?.map(v => v.polls).filter(Boolean) as any || [];
 
         setHistory({
           votedPolls,
-          createdPolls: createdPolls || [],
+          createdPolls: createdPolls as any || [],
           totalVotes: totalVotesCount || 0,
           totalCreated: totalCreatedCount || 0
         });

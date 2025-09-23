@@ -10,7 +10,7 @@ import {
   MessageCircle, 
   Share2 
 } from 'lucide-react';
-import { Poll } from '@/hooks/usePolls';
+import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState } from 'react';
@@ -19,7 +19,7 @@ import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 
 interface GlobalDailySectionProps {
-  poll: Poll;
+  poll: PollContent;
   onVote: (optionId: string) => void;
   onLike: () => void;
   onComment: () => void;

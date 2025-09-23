@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Swords, Clock, Vote } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Poll } from '@/hooks/usePolls';
+import { PollContent } from '@/types/feedTypes';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 export function VersusOfTheDayWidget() {
-  const [versusOfDay, setVersusOfDay] = useState<Poll | null>(null);
+  const [versusOfDay, setVersusOfDay] = useState<PollContent | null>(null);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
@@ -36,7 +36,7 @@ export function VersusOfTheDayWidget() {
           throw error;
         }
 
-        setVersusOfDay(data);
+        setVersusOfDay(data as any);
       } catch (error) {
         console.error('Error fetching versus of day:', error);
       } finally {
@@ -77,9 +77,14 @@ export function VersusOfTheDayWidget() {
       
       setVersusOfDay({
         ...versusOfDay,
-        options: updatedOptions,
+        options: updatedOptions as any,
         votes_count: versusOfDay.votes_count + 1,
-        user_vote: { option_id: optionId }
+        user_vote: { 
+          id: 'temp', 
+          poll_id: versusOfDay.id, 
+          option_id: optionId, 
+          created_at: new Date().toISOString() 
+        } as any
       });
 
       toast.success('¡Voto registrado!');

@@ -1,344 +1,588 @@
-import { useState, useEffect } from "react";
-import { Topbar } from "@/components/layout/Topbar";
-import { BottomBarMobile } from "@/components/layout/BottomBarMobile";
-import { UnifiedAuthModal } from "@/components/auth/UnifiedAuthModal";
-import { GlobalDailyCard } from "@/components/feed/GlobalDailyCard";
-import { PollCard } from "@/components/feed/PollCard";
-import { VersusCard } from "@/components/feed/VersusCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendingUp, Sparkles, Users, Clock } from "lucide-react";
-import { GlobalDailyPoll, Poll, Versus, TrendingPoll } from "@/types/feedTypes";
-import { toast } from "sonner";
+import { useState, useEffect } from 'react';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
+import { MobileNavigation } from '@/components/layout/MobileNavigation';
+import { MobileTopbar } from '@/components/layout/MobileTopbar';
+import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
+import { PollCard } from '@/components/feed/PollCard';
+import { VersusCard } from '@/components/feed/VersusCard';
+import { AdminPanel } from '@/components/admin/AdminPanel';
+import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
+import { CreateContentModal } from '@/components/create/CreateContentModal';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { usePolls } from '@/hooks/usePolls';
+import { useAuth } from '@/contexts/AuthContext';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings } from 'lucide-react';
+import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
+import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
+import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
+import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
+import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
+import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
+import { LegalFooter } from '@/components/legal/LegalFooter';
+import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
+import { SearchModal } from '@/components/search/SearchModal';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from '@/components/ui/sidebar';
+import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 
-export default function Home() {
+function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isGuest, setIsGuest] = useState(true);
-  const [user, setUser] = useState(null);
-
-  // Mock data for demo
-  const mockGlobalDaily: GlobalDailyPoll = {
-    id: "global-1",
-    user_id: "admin",
-    type: "poll" as const,
-    title: "What's the most important quality in a leader?",
-    description: "Help us understand what makes great leadership in today's world.",
-    category: "general" as const,
-    is_global: true,
-    created_at: new Date().toISOString(),
-    votes_count: 25847,
-    likes_count: 1203,
-    comments_count: 456,
-    options: [
-      { id: "opt1", poll_id: "global-1", text: "Empathy & Understanding", image_url: undefined, order_index: 1, votes_count: 10234 },
-      { id: "opt2", poll_id: "global-1", text: "Strategic Vision", image_url: undefined, order_index: 2, votes_count: 8932 },
-      { id: "opt3", poll_id: "global-1", text: "Decisive Action", image_url: undefined, order_index: 3, votes_count: 6681 }
-    ]
-  };
-
-  const mockTrendingPolls: TrendingPoll[] = [
-    {
-      id: "trending-1",
-      user_id: "user1",
-      type: "versus" as const,
-      title: "Coffee vs Tea",
-      category: "lifestyle" as const,
-      is_global: false,
-      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-      votes_count: 1845,
-      likes_count: 203,
-      comments_count: 67,
-      trending_score: 98.5,
-      options: [
-        { id: "opt1", poll_id: "trending-1", text: "Coffee ☕", image_url: undefined, order_index: 1, votes_count: 1120 },
-        { id: "opt2", poll_id: "trending-1", text: "Tea 🍵", image_url: undefined, order_index: 2, votes_count: 725 }
-      ],
-      user: { id: "user1", username: "beveragelover", avatar_url: "", bio: "", is_admin: false, is_verified: true, created_at: "" }
-    },
-    {
-      id: "trending-2",
-      user_id: "user2",
-      type: "poll" as const,
-      title: "Best superhero movie of 2024?",
-      category: "entertainment" as const,
-      is_global: false,
-      created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-      votes_count: 2341,
-      likes_count: 445,
-      comments_count: 128,
-      trending_score: 95.2,
-      options: [
-        { id: "opt1", poll_id: "trending-2", text: "Deadpool & Wolverine", image_url: undefined, order_index: 1, votes_count: 1204 },
-        { id: "opt2", poll_id: "trending-2", text: "Venom: The Last Dance", image_url: undefined, order_index: 2, votes_count: 756 },
-        { id: "opt3", poll_id: "trending-2", text: "Madame Web", image_url: undefined, order_index: 3, votes_count: 381 }
-      ],
-      user: { id: "user2", username: "moviefan2024", avatar_url: "", bio: "", is_admin: false, is_verified: false, created_at: "" }
-    }
-  ];
-
-  const mockCommunityPolls: Poll[] = [
-    {
-      id: "community-1",
-      user_id: "user3",
-      type: "poll" as const,
-      title: "What's your ideal work schedule?",
-      description: "Remote work has changed everything - what works best for you?",
-      category: "lifestyle" as const,
-      is_global: false,
-      created_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 min ago
-      votes_count: 134,
-      likes_count: 23,
-      comments_count: 8,
-      options: [
-        { id: "opt1", poll_id: "community-1", text: "4-day work week", image_url: undefined, order_index: 1, votes_count: 67 },
-        { id: "opt2", poll_id: "community-1", text: "Flexible hours daily", image_url: undefined, order_index: 2, votes_count: 45 },
-        { id: "opt3", poll_id: "community-1", text: "Traditional 9-5", image_url: undefined, order_index: 3, votes_count: 22 }
-      ],
-      user: { id: "user3", username: "worklifebalance", avatar_url: "", bio: "", is_admin: false, is_verified: false, created_at: "" }
-    }
-  ];
-
-  const handleVote = (pollId: string, optionId: string) => {
-    toast.success("Vote recorded! 🗳️");
-    console.log(`Voted for option ${optionId} in poll ${pollId}`);
-  };
-
-  const handleLike = (pollId: string) => {
-    toast.success("Liked! ❤️");
-    console.log(`Liked poll ${pollId}`);
-  };
-
-  const handleComment = (pollId: string) => {
-    toast.info("Comments feature coming soon! 💬");
-    console.log(`Comment on poll ${pollId}`);
-  };
-
-  const handleShare = (pollId: string) => {
-    navigator.clipboard.writeText(`${window.location.origin}/poll/${pollId}`);
-    toast.success("Link copied to clipboard! 📋");
-  };
-
-  const handleAuthClick = () => {
-    setIsAuthModalOpen(true);
-  };
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showHistory, setShowHistory] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const { polls, globalDaily, vote, like, loading, error } = usePolls();
+  const { user, isGuest, profile } = useAuth();
 
   const handleGuestContinue = () => {
-    setIsGuest(true);
-    setIsAuthModalOpen(false);
-    toast.info("Welcome! You can vote on the daily global question as a guest.");
+    setShowAuthModal(false);
+  };
+
+  const handleAuthRequired = () => {
+    if (isGuest) {
+      setShowAuthModal(true);
+      return false;
+    }
+    return true;
+  };
+
+  const categories = [
+    { id: 'all', label: 'Todas', icon: Hash },
+    { id: 'general', label: 'General', icon: Globe },
+    { id: 'entertainment', label: 'Entretenimiento', icon: Tv },
+    { id: 'sports', label: 'Deportes', icon: Trophy },
+    { id: 'tech', label: 'Tecnología', icon: Smartphone },
+    { id: 'lifestyle', label: 'Estilo de Vida', icon: Heart },
+    { id: 'politics', label: 'Política', icon: VoteIcon },
+  ];
+
+  // Filter polls by category and search query
+  const filteredPolls = polls.filter(poll => {
+    const matchesCategory = selectedCategory === 'all' || poll.category === selectedCategory;
+    const matchesSearch = !searchQuery.trim() || 
+      poll.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      poll.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      poll.category.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesCategory && matchesSearch;
+  });
+
+  const handleCreateClick = () => {
+    if (!handleAuthRequired()) return;
+    setShowCreateModal(true);
   };
 
   const handleSearch = (query: string) => {
-    console.log("Search:", query);
-  };
-
-  const handleCreateClick = () => {
-    if (isGuest) {
-      setIsAuthModalOpen(true);
-      toast.info("Sign up to create your own polls and versus battles!");
-    } else {
-      // Navigate to create page
-      console.log("Navigate to create");
+    setSearchQuery(query);
+    setIsSearching(!!query.trim());
+    
+    // On mobile, close search modal after searching
+    if (window.innerWidth < 768) {
+      setShowSearchModal(false);
     }
   };
 
-  useEffect(() => {
-    // Auto-generate device ID for guest voting
-    if (isGuest && !localStorage.getItem('guest_device_id')) {
-      const deviceId = `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      localStorage.setItem('guest_device_id', deviceId);
+  const handleMobileSearch = () => {
+    setShowSearchModal(true);
+  };
+
+  const handleVote = async (pollId: string, optionId: string) => {
+    try {
+      await vote(pollId, optionId);
+    } catch (error) {
+      console.error('Error voting:', error);
     }
-  }, [isGuest]);
+  };
+
+  const handleLike = async (pollId: string) => {
+    if (!handleAuthRequired()) return;
+    try {
+      await like(pollId);
+    } catch (error) {
+      console.error('Error liking:', error);
+    }
+  };
+
+  const handleComment = (pollId: string) => {
+    if (!handleAuthRequired()) return;
+    console.log('Comment on poll:', pollId);
+  };
+
+  const handleShare = (pollId: string) => {
+    console.log('Share poll:', pollId);
+  };
 
   const renderFeed = () => {
     return (
       <div className="space-y-6">
-        {/* Global Daily Question */}
-        <section>
-          <GlobalDailyCard
-            poll={mockGlobalDaily}
-            onVote={(optionId) => handleVote(mockGlobalDaily.id, optionId)}
-            onLike={() => handleLike(mockGlobalDaily.id)}
-            onComment={() => handleComment(mockGlobalDaily.id)}
-            onShare={() => handleShare(mockGlobalDaily.id)}
-            isGuest={isGuest}
-          />
-        </section>
-
-        {/* Trending Section */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-bold">Trending Now</h2>
-              <Badge className="bg-primary/20 text-primary border-primary/30">
-                Hot 🔥
-              </Badge>
+        {/* Search Results Header */}
+        {isSearching && (
+          <div className="bg-muted/30 rounded-lg p-4 border border-border/50">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                {filteredPolls.length} resultado{filteredPolls.length !== 1 ? 's' : ''} para "{searchQuery}"
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setIsSearching(false);
+                }}
+              >
+                Limpiar búsqueda
+              </Button>
             </div>
           </div>
-          
-          <div className="grid gap-4 md:grid-cols-2">
-            {mockTrendingPolls.map((poll) => (
-              poll.type === 'versus' ? (
+        )}
+
+        {/* Global Daily Section - hide during search */}
+        {!isSearching && globalDaily && (
+          <GlobalDailySection
+            poll={globalDaily}
+            onVote={(optionId) => handleVote(globalDaily.id, optionId)}
+            onLike={() => handleLike(globalDaily.id)}
+            onComment={() => handleComment(globalDaily.id)}
+            onShare={() => handleShare(globalDaily.id)}
+          />
+        )}
+
+        {/* Community Feed */}
+        <section>
+          <div className="flex items-center space-x-2 mb-4">
+            <Users className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-bold">
+              {isSearching ? 'Resultados de Búsqueda' : 'Feed de la Comunidad'}
+            </h2>
+          </div>
+
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : filteredPolls.length === 0 ? (
+            isSearching ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">
+                  No se encontraron encuestas para "{searchQuery}"
+                </p>
+              </div>
+            ) : (
+              <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} />
+            )
+          ) : (
+            <div className="space-y-4">
+              {filteredPolls.map((poll) => (
+                poll.type === 'versus' ? (
                 <VersusCard
                   key={poll.id}
-                  versus={poll as Versus}
+                  poll={poll}
                   onVote={(optionId) => handleVote(poll.id, optionId)}
                   onLike={() => handleLike(poll.id)}
                   onComment={() => handleComment(poll.id)}
                   onShare={() => handleShare(poll.id)}
-                  isGuest={isGuest}
                 />
               ) : (
                 <PollCard
-                  key={poll.id}
-                  poll={poll as Poll}
-                  onVote={(optionId) => handleVote(poll.id, optionId)}
-                  onLike={() => handleLike(poll.id)}
-                  onComment={() => handleComment(poll.id)}
-                  onShare={() => handleShare(poll.id)}
-                  isGuest={isGuest}
-                />
-              )
-            ))}
-          </div>
-        </section>
-
-        {/* Community Polls */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-2">
-              <Users className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-bold">Community</h2>
+                    key={poll.id}
+                    poll={poll}
+                    onVote={(optionId) => handleVote(poll.id, optionId)}
+                    onLike={() => handleLike(poll.id)}
+                    onComment={() => handleComment(poll.id)}
+                    onShare={() => handleShare(poll.id)}
+                  />
+                )
+              ))}
             </div>
-          </div>
-          
-          <div className="space-y-4">
-            {mockCommunityPolls.map((poll) => (
-              <PollCard
-                key={poll.id}
-                poll={poll}
-                onVote={(optionId) => handleVote(poll.id, optionId)}
-                onLike={() => handleLike(poll.id)}
-                onComment={() => handleComment(poll.id)}
-                onShare={() => handleShare(poll.id)}
-                isGuest={isGuest}
-              />
-            ))}
-          </div>
+          )}
         </section>
       </div>
     );
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Desktop Topbar */}
-      <div className="hidden md:block">
-        <Topbar
-          user={user}
-          onAuthClick={handleAuthClick}
-          onSearch={handleSearch}
-        />
-      </div>
+  const renderTrending = () => {
+    const trendingPolls = polls
+      .filter(poll => poll.trending_score > 50)
+      .sort((a, b) => b.trending_score - a.trending_score);
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-6 pb-24 md:pb-6">
-        <div className="max-w-2xl mx-auto">
-          {activeTab === 'feed' && renderFeed()}
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center space-x-2 mb-6">
+          <TrendingUp className="w-6 h-6 text-primary" />
+          <h1 className="text-2xl font-bold">🔥 Tendencias</h1>
+          <Badge className="gradient-brand text-white">
+            Hot
+          </Badge>
+        </div>
+
+        {trendingPolls.length === 0 ? (
+          <Card className="glass-card">
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">
+                No hay tendencias en este momento
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {trendingPolls.map((poll) => (
+              poll.type === 'versus' ? (
+                <VersusCard
+                  key={poll.id}
+                  poll={poll}
+                  onVote={(optionId) => handleVote(poll.id, optionId)}
+                  onLike={() => handleLike(poll.id)}
+                  onComment={() => handleComment(poll.id)}
+                  onShare={() => handleShare(poll.id)}
+                />
+              ) : (
+                <PollCard
+                  key={poll.id}
+                  poll={poll}
+                  onVote={(optionId) => handleVote(poll.id, optionId)}
+                  onLike={() => handleLike(poll.id)}
+                  onComment={() => handleComment(poll.id)}
+                  onShare={() => handleShare(poll.id)}
+                />
+              )
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderBrands = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <Building2 className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🏢 Marcas</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Contenido Patrocinado</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Las encuestas patrocinadas por marcas aparecerán aquí.
+            ¡Conecta con tus marcas favoritas y participa en sus campañas!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderProfile = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <Users className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">👤 Perfil</h1>
+      </div>
+      {isGuest ? (
+        <Card className="glass-card">
+          <CardContent className="p-8 text-center">
+            <p className="text-muted-foreground mb-4">
+              Estás navegando como invitado. ¡Regístrate para crear encuestas,
+              seguir usuarios y desbloquear todas las funciones!
+            </p>
+            <Button 
+              className="gradient-brand"
+              onClick={() => setShowAuthModal(true)}
+            >
+              Crear Cuenta
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          <Card className="glass-card">
+            <CardContent className="p-8">
+              <p>Contenido del perfil de usuario aquí</p>
+            </CardContent>
+          </Card>
           
-          {activeTab === 'trending' && (
-            <div>
-              <h1 className="text-2xl font-bold mb-6">🔥 Trending</h1>
-              <div className="space-y-4">
-                {mockTrendingPolls.map((poll) => (
-                  poll.type === 'versus' ? (
-                    <VersusCard
-                      key={poll.id}
-                      versus={poll as Versus}
-                      onVote={(optionId) => handleVote(poll.id, optionId)}
-                      onLike={() => handleLike(poll.id)}
-                      onComment={() => handleComment(poll.id)}
-                      onShare={() => handleShare(poll.id)}
-                      isGuest={isGuest}
-                    />
-                  ) : (
-                    <PollCard
-                      key={poll.id}
-                      poll={poll as Poll}
-                      onVote={(optionId) => handleVote(poll.id, optionId)}
-                      onLike={() => handleLike(poll.id)}
-                      onComment={() => handleComment(poll.id)}
-                      onShare={() => handleShare(poll.id)}
-                      isGuest={isGuest}
-                    />
-                  )
-                ))}
+          {/* Privacy Section */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                Privacidad y Datos
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => exportUserData('json')}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Exportar mis datos (JSON)
+              </Button>
+              
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => exportUserData('csv')}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Exportar mis datos (CSV)
+              </Button>
+              
+              <Button
+                variant="destructive"
+                className="w-full justify-start"
+                onClick={async () => {
+                  if (confirm('¿Estás seguro? Esta acción no se puede deshacer.')) {
+                    await requestAccountDeletion();
+                  }
+                }}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Eliminar mi cuenta
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderMap = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <MapPin className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Explora por Región</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Descubre qué está votando la gente en tu zona.
+            ¡Conecta con tu comunidad local!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderAdmin = () => {
+    return <AdminPanel />;
+  };
+
+  const renderMainContent = () => {
+    switch (activeTab) {
+      case 'feed':
+        return renderFeed();
+      case 'trending':
+        return renderTrending();
+      case 'versus':
+        return renderTrending(); // Reuse trending for now
+      case 'map':
+        return renderMap();
+      case 'brands':
+        return renderBrands();
+      case 'profile':
+        return renderProfile();
+      case 'admin':
+        return profile?.is_admin ? renderAdmin() : renderFeed();
+      default:
+        return renderFeed();
+    }
+  };
+
+  return (
+    <>
+      <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-background">
+        {/* Left Sidebar - Desktop Only */}
+        <Sidebar className="hidden lg:flex w-64" collapsible="icon">
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Navegación</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('categories')}>
+                      <Tag className="w-4 h-4" />
+                      <span>Categorías</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('history')}>
+                      <Clock className="w-4 h-4" />
+                      <span>Mi Historial</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('rewards')}>
+                      <Trophy className="w-4 h-4" />
+                      <span>Recompensas</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setActiveTab('leaderboard')}>
+                      <BarChart3 className="w-4 h-4" />
+                      <span>Leaderboard</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col">
+          <DesktopTopbar 
+            activeTab={activeTab} 
+            onTabChange={setActiveTab} 
+            onSearch={handleSearch}
+            onCreateClick={handleCreateClick}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
+
+          <MobileTopbar
+            onSearch={handleMobileSearch}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
+
+          <MobileNavigation 
+            activeTab={activeTab} 
+            onTabChange={setActiveTab}
+            onCreateClick={handleCreateClick}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
+
+          <main className="flex-1 flex">
+            {/* Central Content */}
+            <div className="flex-1 container mx-auto px-4 py-6 pt-20 md:pt-24 pb-24 md:pb-6">
+              <div className="max-w-2xl mx-auto">
+                {renderMainContent()}
               </div>
             </div>
-          )}
-          
-          {activeTab === 'brands' && (
-            <div>
-              <h1 className="text-2xl font-bold mb-6">🏢 Brands</h1>
-              <Card className="glass-card">
-                <CardHeader>
-                  <CardTitle>Brand Partnerships</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">
-                    Brand partnerships and sponsored content will appear here. 
-                    Connect with your favorite brands and participate in their campaigns!
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-          
-          {activeTab === 'profile' && (
-            <div>
-              <h1 className="text-2xl font-bold mb-6">👤 Profile</h1>
-              {isGuest ? (
+
+            {/* Right Sidebar - Desktop Only */}
+            <div className="hidden xl:block w-80 p-6 pt-24">
+              <div className="space-y-6">
+                {/* Tendencias Widget */}
                 <Card className="glass-card">
-                  <CardContent className="p-6 text-center">
-                    <p className="text-muted-foreground mb-4">
-                      You're browsing as a guest. Sign up to create polls, follow users, and unlock all features!
-                    </p>
-                    <Button 
-                      onClick={handleAuthClick}
-                      className="bg-gradient-to-r from-primary to-primary-glow"
-                    >
-                      Create Account
-                    </Button>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5 text-primary" />
+                      Tendencias
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {polls.slice(0, 3).map((poll, index) => (
+                        <div key={poll.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 cursor-pointer">
+                          <Badge variant="secondary" className="text-xs">#{index + 1}</Badge>
+                          <span className="text-sm truncate">{poll.title}</span>
+                        </div>
+                      ))}
+                    </div>
                   </CardContent>
                 </Card>
-              ) : (
+
+                {/* Versus del Día */}
                 <Card className="glass-card">
-                  <CardContent className="p-6">
-                    <p>User profile content will be here</p>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Shield className="w-5 h-5 text-accent" />
+                      Versus del Día
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground">
+                        Próximamente: Batalla épica del día
+                      </p>
+                    </div>
                   </CardContent>
                 </Card>
-              )}
+
+                {/* Estadísticas Globales */}
+                <Card className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Activity className="w-5 h-5 text-green-500" />
+                      Estadísticas
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Usuarios activos</span>
+                        <Badge className="gradient-brand text-white">1,247</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Votos del día</span>
+                        <Badge variant="secondary">8,392</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Países conectados</span>
+                        <Badge variant="outline">
+                          <Globe className="w-3 h-3 mr-1" />
+                          47
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
-          )}
+          </main>
         </div>
-      </main>
 
-      {/* Mobile Bottom Navigation */}
-      <BottomBarMobile
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onCreateClick={handleCreateClick}
-      />
+        {/* Modals */}
+        <UnifiedAuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          onGuestContinue={handleGuestContinue}
+        />
+        
+        <CreateContentModal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+        />
 
-      {/* Unified Auth Modal */}
-      <UnifiedAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onGuestContinue={handleGuestContinue}
-      />
-    </div>
+        <SearchModal
+          open={showSearchModal}
+          onClose={() => setShowSearchModal(false)}
+          onVote={handleVote}
+          onLike={handleLike}
+          onComment={handleComment}
+          onShare={handleShare}
+        />
+      </div>
+    </SidebarProvider>
+    
+    <LegalFooter className="hidden lg:block" />
+    </>
+  );
+}
+
+export default function NewHome() {
+  return (
+    <AuthProvider>
+      <HomeContent />
+    </AuthProvider>
   );
 }

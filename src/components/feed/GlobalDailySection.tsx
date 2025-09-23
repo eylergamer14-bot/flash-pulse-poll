@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
+import { CommentsModal } from '@/components/comments/CommentsModal';
 
 interface GlobalDailySectionProps {
   poll: PollContent;
@@ -173,18 +174,11 @@ export function GlobalDailySection({
                 <span className="font-medium">{poll.likes_count}</span>
               </Button>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onComment}
-                disabled={isGuest}
-                className={`text-muted-foreground hover:text-primary ${
-                  isGuest ? 'opacity-50' : ''
-                }`}
-              >
-                <MessageCircle className="w-5 h-5 mr-2" />
-                <span className="font-medium">{poll.comments_count}</span>
-              </Button>
+              <CommentsModal 
+                pollId={poll.id}
+                commentsCount={poll.comments_count}
+                onCommentAdded={onComment}
+              />
             </div>
             
             <Button

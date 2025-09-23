@@ -7,6 +7,7 @@ import { Heart, MessageCircle, Share2, BarChart3, Clock } from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { CommentsModal } from '@/components/comments/CommentsModal';
 
 interface PollCardProps {
   poll: PollContent;
@@ -164,15 +165,11 @@ export function PollCard({
               {poll.likes_count > 0 && <span>{poll.likes_count}</span>}
             </Button>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onComment}
-              className="text-muted-foreground hover:text-primary"
-            >
-              <MessageCircle className="w-4 h-4 mr-1" />
-              {poll.comments_count > 0 && <span>{poll.comments_count}</span>}
-            </Button>
+            <CommentsModal 
+              pollId={poll.id}
+              commentsCount={poll.comments_count}
+              onCommentAdded={onComment}
+            />
           </div>
           
           <Button

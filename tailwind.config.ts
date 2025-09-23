@@ -19,9 +19,12 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        surface: "hsl(var(--surface))",
+        
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          glow: "hsl(var(--primary-glow))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -46,6 +49,29 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+          border: "hsl(var(--card-border))",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        
+        // Poll type colors
+        poll: {
+          from: "hsl(var(--poll-gradient-from))",
+          to: "hsl(var(--poll-gradient-to))",
+        },
+        versus: {
+          from: "hsl(var(--versus-gradient-from))",
+          to: "hsl(var(--versus-gradient-to))",
+        },
+        global: {
+          from: "hsl(var(--global-gradient-from))",
+          to: "hsl(var(--global-gradient-to))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",

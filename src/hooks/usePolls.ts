@@ -44,12 +44,12 @@ export function usePolls() {
   // Fetch global daily poll
   const fetchGlobalDaily = async () => {
     try {
-      const { data, error } = await supabase
+      // First, get the global poll without trying to join profiles
+      const { data: pollData, error: pollError } = await supabase
         .from('polls')
         .select(`
           *,
-          options:poll_options(*),
-          profiles!polls_user_id_fkey(username, display_name, avatar_url, is_verified)
+          options:poll_options(*)
         `)
         .eq('is_global', true)
         .eq('is_active', true)
@@ -57,12 +57,19 @@ export function usePolls() {
         .limit(1)
         .maybeSingle();
 
-      if (error) {
-        throw error;
+      if (pollError) {
+        throw pollError;
       }
 
-      if (data) {
-        // Get user vote if authenticated
+      if (pollData) {
+        // Get user profile separately
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('username, display_name, avatar_url, is_verified')
+          .eq('user_id', pollData.user_id)
+          .maybeSingle();
+
+        // Get user vote and like if authenticated
         let userVote = null;
         let userLike = null;
         
@@ -71,13 +78,13 @@ export function usePolls() {
             supabase
               .from('votes')
               .select('option_id')
-              .eq('poll_id', data.id)
+              .eq('poll_id', pollData.id)
               .eq('user_id', user.id)
               .maybeSingle(),
             supabase
               .from('likes')
               .select('id')
-              .eq('poll_id', data.id)
+              .eq('poll_id', pollData.id)
               .eq('user_id', user.id)
               .maybeSingle()
           ]);
@@ -87,8 +94,8 @@ export function usePolls() {
         }
 
         setGlobalDaily({
-          ...data,
-          user: data.profiles,
+          ...pollData,
+          user: profileData,
           user_vote: userVote,
           user_like: userLike
         });
@@ -105,12 +112,12 @@ export function usePolls() {
   const fetchPolls = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      // First, get polls without trying to join profiles
+      const { data: pollsData, error } = await supabase
         .from('polls')
         .select(`
           *,
-          options:poll_options(*),
-          profiles!polls_user_id_fkey(username, display_name, avatar_url, is_verified)
+          options:poll_options(*)
         `)
         .eq('is_global', false)
         .eq('is_active', true)
@@ -119,8 +126,15 @@ export function usePolls() {
 
       if (error) throw error;
 
-      // Process polls to add user vote/like data if authenticated
-      const processedPolls = await Promise.all((data || []).map(async (poll) => {
+      // Process polls to add user profile and vote/like data
+      const processedPolls = await Promise.all((pollsData || []).map(async (poll) => {
+        // Get user profile separately
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('username, display_name, avatar_url, is_verified')
+          .eq('user_id', poll.user_id)
+          .maybeSingle();
+
         let userVote = null;
         let userLike = null;
         
@@ -146,7 +160,7 @@ export function usePolls() {
 
         return {
           ...poll,
-          user: poll.profiles,
+          user: profileData,
           user_vote: userVote,
           user_like: userLike
         };

@@ -422,7 +422,7 @@ function HomeContent() {
 
           <main className="flex-1 flex">
             {/* Central Content */}
-            <div className="flex-1 container mx-auto px-4 py-6 pt-24 md:pt-24 pb-24 md:pb-6">
+            <div className="flex-1 container mx-auto px-4 py-6 pt-20 md:pt-24 pb-24 md:pb-6">
               <div className="max-w-2xl mx-auto">
                 {renderMainContent()}
               </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
 import { MobileNavigation } from '@/components/layout/MobileNavigation';
+import { MobileTopbar } from '@/components/layout/MobileTopbar';
 import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { NewPollCard } from '@/components/feed/NewPollCard';
 import { NewVersusCard } from '@/components/feed/NewVersusCard';
@@ -404,6 +405,11 @@ function HomeContent() {
             onTabChange={setActiveTab} 
             onSearch={handleSearch}
             onCreateClick={handleCreateClick}
+            onAuthClick={() => setShowAuthModal(true)}
+          />
+
+          <MobileTopbar
+            onSearch={handleSearch}
             onAuthClick={() => setShowAuthModal(true)}
           />
 

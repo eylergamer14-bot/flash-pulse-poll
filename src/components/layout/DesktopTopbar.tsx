@@ -80,10 +80,8 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between h-16">
               {/* Logo */}
-              <div className="flex items-center space-x-4">
-                <div className="gradient-brand w-10 h-10 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xl">FP</span>
-                </div>
+              <div className="flex items-center space-x-3">
+                <img src="/logo.png" alt="FlashPolls" className="w-10 h-10" />
                 <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                   FlashPolls
                 </span>

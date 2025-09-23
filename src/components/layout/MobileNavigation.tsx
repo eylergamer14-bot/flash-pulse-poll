@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
-import { Home, TrendingUp, User, Plus, Shield, MapPin } from 'lucide-react';
+import { Home, TrendingUp, User, Plus, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { ProfileMenu } from './ProfileMenu';
 
 interface MobileNavigationProps {
   activeTab: string;
@@ -17,7 +18,7 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
     { id: 'trending', icon: TrendingUp, label: 'Tendencias' },
     { id: 'create', icon: Plus, label: 'Crear', isCenter: true },
     { id: 'map', icon: MapPin, label: 'Mapa' },
-    { id: 'profile', icon: User, label: 'Perfil' }
+    { id: 'profile', icon: User, label: 'Perfil', isProfileMenu: true }
   ];
 
   return (
@@ -29,13 +30,35 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             const isCenter = tab.isCenter;
+            const isProfileMenu = tab.isProfileMenu;
+            
+            if (isProfileMenu) {
+              return (
+                <ProfileMenu 
+                  key={tab.id}
+                  onTabChange={onTabChange}
+                  onAuthClick={onAuthClick}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={`flex flex-col items-center space-y-1 h-auto transition-all flex-1 py-3 px-2 rounded-lg ${
+                      isActive ? 'text-primary bg-primary/5' : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+                    }`}
+                  >
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : ''}`} />
+                    <span className="text-xs font-medium">{tab.label}</span>
+                  </Button>
+                </ProfileMenu>
+              );
+            }
             
             return (
               <Button
                 key={tab.id}
                 variant="ghost"
                 size="sm"
-                onClick={tab.id === 'create' ? onCreateClick : (tab.id === 'profile' && !user) ? onAuthClick : () => onTabChange(tab.id)}
+                onClick={tab.id === 'create' ? onCreateClick : () => onTabChange(tab.id)}
                 className={`flex flex-col items-center space-y-1 h-auto transition-all ${
                   isCenter 
                     ? 'w-16 h-16 mx-4 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg animate-pulse' 
@@ -47,21 +70,6 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
               </Button>
             );
           })}
-          
-          {/* Admin tab if user is admin */}
-          {profile?.is_admin && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onTabChange('admin')}
-              className={`absolute -top-16 right-4 flex flex-col items-center space-y-1 h-auto py-2 px-3 rounded-lg ${
-                activeTab === 'admin' ? 'text-primary bg-primary/10' : 'text-muted-foreground bg-background/80'
-              }`}
-            >
-              <Shield className={`w-4 h-4 ${activeTab === 'admin' ? 'text-primary' : ''}`} />
-              <span className="text-xs">Admin</span>
-            </Button>
-          )}
         </div>
       </nav>
     </>

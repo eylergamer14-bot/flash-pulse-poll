@@ -33,6 +33,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
+import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -132,13 +133,7 @@ function HomeContent() {
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : polls.length === 0 ? (
-            <Card className="glass-card">
-              <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground">
-                  No hay encuestas disponibles. ¡Sé el primero en crear una!
-                </p>
-              </CardContent>
-            </Card>
+            <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} />
           ) : (
             <div className="space-y-4">
               {filteredPolls.map((poll) => (

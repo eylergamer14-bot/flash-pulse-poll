@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { 
   Home, 
   TrendingUp, 
@@ -25,6 +26,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { NotificationPanel } from '../notifications/NotificationPanel';
+import { useNotifications } from '@/hooks/useNotifications';
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -36,7 +39,9 @@ interface DesktopTopbarProps {
 
 export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick, onAuthClick }: DesktopTopbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showNotifications, setShowNotifications] = useState(false);
   const { user, profile, isGuest, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,9 +130,25 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                 {/* User actions */}
                 {!isGuest ? (
                   <div className="flex items-center space-x-2">
-                    <Button variant="ghost" size="sm">
+                    {/* Notifications */}
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => setShowNotifications(!showNotifications)}
+                      className="relative"
+                    >
                       <Bell className="w-5 h-5" />
+                      {unreadCount > 0 && (
+                        <Badge 
+                          variant="destructive" 
+                          className="absolute -top-1 -right-1 h-4 w-4 text-xs p-0 flex items-center justify-center"
+                        >
+                          {unreadCount > 9 ? '9+' : unreadCount}
+                        </Badge>
+                      )}
                     </Button>
+                    
+                    {/* Messages */}
                     <Button variant="ghost" size="sm">
                       <MessageCircle className="w-5 h-5" />
                     </Button>
@@ -186,6 +207,12 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
           </div>
         </div>
       </header>
+      
+      {/* Notification Panel */}
+      <NotificationPanel 
+        isOpen={showNotifications} 
+        onClose={() => setShowNotifications(false)} 
+      />
     </>
   );
 }

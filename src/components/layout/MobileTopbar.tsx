@@ -1,16 +1,19 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Search, Bell, MessageCircle } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
+import { Search, User, LogOut, Bell, MessageSquare } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
+import { NotificationPanel } from "../notifications/NotificationPanel";
+import { useNotifications } from "@/hooks/useNotifications";
 
 interface MobileTopbarProps {
   onSearch: (query: string) => void;
@@ -19,9 +22,10 @@ interface MobileTopbarProps {
 
 export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
   const { user, profile, isGuest, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const handleSearchClick = () => {
-    // Trigger search modal or functionality
     onSearch('');
   };
 
@@ -47,12 +51,25 @@ export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
 
               {/* Messages */}
               <Button variant="ghost" size="sm">
-                <MessageCircle className="w-5 h-5" />
+                <MessageSquare className="w-5 h-5" />
               </Button>
 
               {/* Notifications */}
-              <Button variant="ghost" size="sm">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative"
+              >
                 <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-1 -right-1 h-4 w-4 text-xs p-0 flex items-center justify-center"
+                  >
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Badge>
+                )}
               </Button>
 
               {/* User Avatar */}
@@ -100,6 +117,12 @@ export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
           )}
         </div>
       </div>
+      
+      {/* Notification Panel */}
+      <NotificationPanel 
+        isOpen={showNotifications} 
+        onClose={() => setShowNotifications(false)} 
+      />
     </header>
   );
 }

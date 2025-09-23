@@ -43,6 +43,60 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string | null
+          related_poll_id: string | null
+          related_user_id: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string | null
+          related_poll_id?: string | null
+          related_user_id?: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string | null
+          related_poll_id?: string | null
+          related_user_id?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_related_poll_id_fkey"
+            columns: ["related_poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_related_user_id_fkey"
+            columns: ["related_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       poll_options: {
         Row: {
           created_at: string
@@ -372,6 +426,17 @@ export type Database = {
       cleanup_email_verification_inconsistencies: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      create_notification: {
+        Args: {
+          from_user_id?: string
+          notification_message?: string
+          notification_title: string
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          poll_id?: string
+          target_user_id: string
+        }
+        Returns: string
       }
       enhanced_guest_vote_check: {
         Args: {

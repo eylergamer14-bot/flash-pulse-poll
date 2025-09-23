@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* FlashPolls Design System - Modern polling app with vibrant gradients and smooth animations */
+/* FlashPolls Design System - Electric Blue & Vibrant Orange Brand */
 
 @layer base {
   :root {
@@ -17,7 +17,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
     
-    /* FlashPolls Brand Colors */
+    /* FlashPolls Brand Colors - Electric Blue & Vibrant Orange */
     --primary: 213 100% 50%; /* Electric Blue #007BFF */
     --primary-foreground: 0 0% 100%;
     --primary-glow: 213 100% 65%;
@@ -45,7 +45,7 @@
     --warning: 38 92% 50%;
     --warning-foreground: 48 96% 89%;
     
-    /* FlashPolls Gradients */
+    /* FlashPolls Gradient System */
     --gradient-brand: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
     --gradient-accent: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-glow)));
@@ -60,80 +60,86 @@
     --global-gradient-from: 142 76% 36%;
     --global-gradient-to: 142 86% 28%;
     
-    --radius: 1rem;
-    --shadow-soft: 0 2px 8px -2px rgba(0, 0, 0, 0.1);
-    --shadow-glow: 0 0 20px rgba(0, 123, 255, 0.3);
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-    --shadow-elegant: 0 10px 30px -10px hsl(0 0% 0% / 0.3);
+    /* Sidebar colors */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 224 71.4% 4.1%;
+    --sidebar-primary: 213 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222.2 84% 4.9%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 213 100% 50%;
     
     /* Layout */
-    --radius: 0.75rem;
+    --radius: 1rem;
     --header-height: 4rem;
-    --bottom-nav-height: 4.5rem;
+    --bottom-nav-height: 5rem;
     
-    /* Animations */
+    /* Shadows and effects */
+    --shadow-soft: 0 2px 8px -2px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 16px -4px rgba(0, 0, 0, 0.15);
+    --shadow-hard: 0 8px 32px -8px rgba(0, 0, 0, 0.2);
+    --shadow-glow: 0 0 20px rgba(0, 123, 255, 0.3);
+    --shadow-accent-glow: 0 0 20px rgba(255, 92, 0, 0.3);
+    
+    /* Gradients */
+    --gradient-surface: linear-gradient(180deg, hsl(var(--background)), hsl(var(--surface)));
+    
+    /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    --animation-duration: 0.3s;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 224 71.4% 4.1%;
     --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
+    --surface: 224 71.4% 6.1%;
+    
+    --card: 224 71.4% 6.1%;
     --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
+    --card-border: 224 71.4% 12%;
+    
+    --popover: 224 71.4% 6.1%;
     --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
+    
+    /* FlashPolls Brand Colors - Dark Mode */
+    --primary: 213 100% 55%; /* Slightly brighter in dark */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 213 100% 70%;
+    
+    --accent: 17 100% 55%; /* Slightly brighter in dark */
+    --accent-foreground: 0 0% 100%;
+    --accent-glow: 17 100% 70%;
+    
+    --secondary: 215 27.9% 16.9%;
     --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
+    
+    --muted: 215 27.9% 16.9%;
+    --muted-foreground: 217.9 10.6% 64.9%;
+    
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    
+    --border: 215 27.9% 16.9%;
+    --input: 215 27.9% 16.9%;
+    --ring: 213 100% 55%;
+    
+    /* FlashPolls Dark Gradients */
+    --gradient-brand: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-accent: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-glow)));
+    
+    /* Sidebar dark colors */
+    --sidebar-background: 224 71.4% 6.1%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 213 100% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 215 27.9% 16.9%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 215 27.9% 16.9%;
+    --sidebar-ring: 213 100% 55%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
@@ -147,53 +153,93 @@
 @layer components {
   /* Glass morphism effects */
   .glass-card {
-    @apply backdrop-blur-xl bg-card/80 border border-white/10;
+    @apply bg-card/80 backdrop-blur-sm border border-card-border shadow-sm rounded-2xl;
   }
   
   .glass-nav {
-    @apply backdrop-blur-xl bg-background/95 border-t border-white/10;
+    @apply bg-background/80 backdrop-blur-md border-b border-border;
   }
   
-  /* Poll type specific styles */
+  /* FlashPolls Brand Gradients */
+  .gradient-brand {
+    background: var(--gradient-brand);
+    box-shadow: var(--shadow-glow);
+  }
+  
+  .gradient-primary {
+    background: var(--gradient-primary);
+    box-shadow: var(--shadow-glow);
+  }
+  
+  .gradient-accent {
+    background: var(--gradient-accent);
+    box-shadow: var(--shadow-accent-glow);
+  }
+  
+  /* Poll type gradients and effects */
   .poll-gradient {
-    background: var(--gradient-poll);
-    box-shadow: var(--shadow-poll);
+    background: linear-gradient(135deg, hsl(var(--poll-gradient-from)), hsl(var(--poll-gradient-to)));
+    box-shadow: 0 8px 32px -8px hsla(var(--poll-gradient-from), 0.3);
   }
   
   .versus-gradient {
-    background: var(--gradient-versus);
-    box-shadow: var(--shadow-versus);
+    background: linear-gradient(135deg, hsl(var(--versus-gradient-from)), hsl(var(--versus-gradient-to)));
+    box-shadow: 0 8px 32px -8px hsla(var(--versus-gradient-from), 0.3);
   }
   
   .global-gradient {
-    background: var(--gradient-global);
-    box-shadow: var(--shadow-global);
+    background: linear-gradient(135deg, hsl(var(--global-gradient-from)), hsl(var(--global-gradient-to)));
+    box-shadow: 0 8px 32px -8px hsla(var(--global-gradient-from), 0.3);
   }
   
-  /* Smooth animations */
+  /* Animation utilities */
   .animate-smooth {
     transition: var(--transition-smooth);
   }
   
   .animate-bounce-in {
-    transition: var(--transition-bounce);
+    animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   }
   
-  /* Vote button states */
+  @keyframes bounce-in {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  /* Vote option styles */
   .vote-option {
-    @apply relative overflow-hidden bg-secondary/50 border border-border rounded-xl p-4 cursor-pointer animate-smooth hover:bg-secondary/70 hover:border-primary/30;
+    @apply relative overflow-hidden rounded-xl p-4 cursor-pointer transition-all duration-300;
+    @apply border-2 border-transparent hover:border-primary/30 hover:bg-primary/5;
   }
   
   .vote-option.selected {
-    @apply bg-primary/20 border-primary text-primary-foreground;
+    @apply border-primary bg-primary/10;
   }
   
   .vote-option.results {
     @apply cursor-default;
   }
   
-  /* Progress bar for vote results */
   .vote-progress {
-    @apply absolute inset-0 bg-gradient-to-r from-primary/30 to-transparent rounded-xl transition-all duration-500;
+    @apply absolute inset-0 rounded-xl opacity-20 transition-all duration-500;
+    background: linear-gradient(90deg, hsl(var(--primary)) 0%, transparent 100%);
+  }
+  
+  /* FAB Styles */
+  .fab-brand {
+    @apply gradient-brand text-white shadow-lg hover:shadow-xl transform hover:scale-105;
+    @apply transition-all duration-200 active:scale-95;
   }
 }

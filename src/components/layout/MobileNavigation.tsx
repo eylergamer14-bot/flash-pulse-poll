@@ -1,31 +1,16 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Home, TrendingUp, User, Plus, Shield } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
-import { CreateContentModal } from '@/components/create/CreateContentModal';
 
 interface MobileNavigationProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
+  onCreateClick: () => void;
+  onAuthClick: () => void;
 }
 
-export function MobileNavigation({ activeTab, onTabChange }: MobileNavigationProps) {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const { profile, isGuest } = useAuth();
-
-  const handleCreateClick = () => {
-    if (isGuest) {
-      setIsAuthModalOpen(true);
-      return;
-    }
-    setIsCreateModalOpen(true);
-  };
-
-  const handleGuestContinue = () => {
-    setIsAuthModalOpen(false);
-  };
+export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuthClick }: MobileNavigationProps) {
+  const { profile } = useAuth();
 
   const tabs = [
     { id: 'feed', icon: Home, label: 'Feed' },
@@ -77,25 +62,12 @@ export function MobileNavigation({ activeTab, onTabChange }: MobileNavigationPro
 
       {/* Floating Action Button */}
       <Button
-        onClick={handleCreateClick}
+        onClick={onCreateClick}
         className="md:hidden fixed bottom-24 right-4 z-50 w-14 h-14 rounded-full fab-brand shadow-lg"
         size="lg"
       >
         <Plus className="w-6 h-6" />
       </Button>
-
-      {/* Auth Modal */}
-      <UnifiedAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onGuestContinue={handleGuestContinue}
-      />
-
-      {/* Create Content Modal */}
-      <CreateContentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
     </>
   );
 }

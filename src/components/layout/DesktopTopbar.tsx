@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { 
   Home, 
   TrendingUp, 
@@ -12,7 +11,6 @@ import {
   Bell, 
   Settings, 
   Plus,
-  BarChart3,
   Shield
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -25,43 +23,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
-import { CreateContentModal } from '@/components/create/CreateContentModal';
 
 interface DesktopTopbarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
   onSearch: (query: string) => void;
+  onCreateClick: () => void;
+  onAuthClick: () => void;
 }
 
-export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopbarProps) {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick, onAuthClick }: DesktopTopbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const { user, profile, isGuest, signOut } = useAuth();
-
-  const handleCreateClick = () => {
-    if (isGuest) {
-      setIsAuthModalOpen(true);
-      return;
-    }
-    setIsCreateModalOpen(true);
-  };
-
-  const handleGuestContinue = () => {
-    setIsAuthModalOpen(false);
-    // User continues as guest, no further action needed
-  };
-
-  const handleCreatePoll = () => {
-    setIsCreateModalOpen(false);
-    console.log('Create Poll');
-  };
-
-  const handleCreateVersus = () => {
-    setIsCreateModalOpen(false);
-    console.log('Create Versus');
-  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,7 +111,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
 
                 {/* Create FAB */}
                 <Button 
-                  onClick={handleCreateClick}
+                  onClick={onCreateClick}
                   className="fab-brand"
                   size="sm"
                 >
@@ -198,11 +171,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
                     </DropdownMenu>
                   </div>
                 ) : (
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setIsAuthModalOpen(true)}
-                  >
+                  <Button variant="outline" size="sm" onClick={onAuthClick}>
                     Iniciar Sesión
                   </Button>
                 )}
@@ -211,50 +180,6 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
           </div>
         </div>
       </header>
-
-      {/* Auth Modal */}
-      <UnifiedAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onGuestContinue={handleGuestContinue}
-      />
-
-      {/* Create Content Modal */}
-      <CreateContentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
-
-      {/* Legacy Create Modal */}
-      <Dialog open={false} onOpenChange={() => {}}>
-        <DialogContent className="sm:max-w-md">
-          <DialogTitle className="text-center text-xl font-bold">
-            ¿Qué quieres crear?
-          </DialogTitle>
-          
-          <div className="grid gap-4 mt-6">
-            <Button
-              onClick={() => {}}
-              className="h-20 flex flex-col gap-2 gradient-primary"
-              size="lg"
-            >
-              <BarChart3 className="w-8 h-8" />
-              <span className="font-semibold">Encuesta</span>
-              <span className="text-xs opacity-90">Múltiples opciones</span>
-            </Button>
-            
-            <Button
-              onClick={() => {}}
-              className="h-20 flex flex-col gap-2 gradient-accent"
-              size="lg"
-            >
-              <Zap className="w-8 h-8" />
-              <span className="font-semibold">Versus</span>
-              <span className="text-xs opacity-90">Cara a cara épico</span>
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

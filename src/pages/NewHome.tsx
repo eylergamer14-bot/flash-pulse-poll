@@ -6,6 +6,8 @@ import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { NewPollCard } from '@/components/feed/NewPollCard';
 import { NewVersusCard } from '@/components/feed/NewVersusCard';
 import { AdminPanel } from '@/components/admin/AdminPanel';
+import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
+import { CreateContentModal } from '@/components/create/CreateContentModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
@@ -16,30 +18,58 @@ import { toast } from 'sonner';
 
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
-  const { polls, globalDaily, loading, vote, like } = usePolls();
-  const { isGuest, profile } = useAuth();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const { polls, globalDaily, vote, like, loading, error } = usePolls();
+  const { user, isGuest, profile } = useAuth();
 
-  const handleVote = (pollId: string, optionId: string) => {
-    vote(pollId, optionId);
+  const handleGuestContinue = () => {
+    setShowAuthModal(false);
   };
 
-  const handleLike = (pollId: string) => {
-    like(pollId);
+  const handleAuthRequired = () => {
+    if (isGuest) {
+      setShowAuthModal(true);
+      return false;
+    }
+    return true;
   };
 
-  const handleComment = (pollId: string) => {
-    toast.info('Función de comentarios próximamente');
-  };
-
-  const handleShare = (pollId: string) => {
-    const url = `${window.location.origin}/poll/${pollId}`;
-    navigator.clipboard.writeText(url);
-    toast.success('Link copiado al portapapeles');
+  const handleCreateClick = () => {
+    if (!handleAuthRequired()) return;
+    setShowCreateModal(true);
   };
 
   const handleSearch = (query: string) => {
-    console.log('Search:', query);
-    toast.info('Búsqueda próximamente');
+    setSearchQuery(query);
+    console.log('Searching for:', query);
+  };
+
+  const handleVote = async (pollId: string, optionId: string) => {
+    try {
+      await vote(pollId, optionId);
+    } catch (error) {
+      console.error('Error voting:', error);
+    }
+  };
+
+  const handleLike = async (pollId: string) => {
+    if (!handleAuthRequired()) return;
+    try {
+      await like(pollId);
+    } catch (error) {
+      console.error('Error liking:', error);
+    }
+  };
+
+  const handleComment = (pollId: string) => {
+    if (!handleAuthRequired()) return;
+    console.log('Comment on poll:', pollId);
+  };
+
+  const handleShare = (pollId: string) => {
+    console.log('Share poll:', pollId);
   };
 
   const renderFeed = () => {
@@ -190,7 +220,10 @@ function HomeContent() {
               Estás navegando como invitado. ¡Regístrate para crear encuestas,
               seguir usuarios y desbloquear todas las funciones!
             </p>
-            <Button className="gradient-brand">
+            <Button 
+              className="gradient-brand"
+              onClick={() => setShowAuthModal(true)}
+            >
               Crear Cuenta
             </Button>
           </CardContent>
@@ -205,38 +238,68 @@ function HomeContent() {
     </div>
   );
 
-  const renderAdmin = () => (
-    <div>
-      <AdminPanel />
-    </div>
-  );
+  const renderAdmin = () => {
+    return <AdminPanel />;
+  };
+
+  const renderMainContent = () => {
+    switch (activeTab) {
+      case 'feed':
+        return renderFeed();
+      case 'trending':
+        return renderTrending();
+      case 'versus':
+        return renderTrending(); // Reuse trending for now
+      case 'map':
+        return renderBrands(); // Placeholder
+      case 'brands':
+        return renderBrands();
+      case 'profile':
+        return renderProfile();
+      case 'admin':
+        return profile?.is_admin ? renderAdmin() : renderFeed();
+      default:
+        return renderFeed();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Desktop Topbar */}
-      <DesktopTopbar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onSearch={handleSearch}
+      {/* Desktop & Mobile Navigation */}
+      <div>
+        <DesktopTopbar 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+          onSearch={handleSearch}
+          onCreateClick={handleCreateClick}
+          onAuthClick={() => setShowAuthModal(true)}
+        />
+
+        <MobileNavigation 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab}
+          onCreateClick={handleCreateClick}
+          onAuthClick={() => setShowAuthModal(true)}
+        />
+
+        {/* Main Content */}
+        <main className="container mx-auto px-4 py-6 pt-24 md:pt-24 pb-24 md:pb-6">
+          <div className="max-w-2xl mx-auto">
+            {renderMainContent()}
+          </div>
+        </main>
+      </div>
+
+      {/* Modals */}
+      <UnifiedAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onGuestContinue={handleGuestContinue}
       />
-
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-6 pt-24 md:pt-24 pb-24 md:pb-6">
-        <div className="max-w-2xl mx-auto">
-          {activeTab === 'feed' && renderFeed()}
-          {activeTab === 'trending' && renderTrending()}
-          {activeTab === 'versus' && renderTrending()} {/* Reuse trending for now */}
-          {activeTab === 'map' && renderBrands()} {/* Placeholder */}
-          {activeTab === 'brands' && renderBrands()}
-          {activeTab === 'profile' && renderProfile()}
-          {activeTab === 'admin' && profile?.is_admin && renderAdmin()}
-        </div>
-      </main>
-
-      {/* Mobile Navigation */}
-      <MobileNavigation
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
+      
+      <CreateContentModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
       />
     </div>
   );

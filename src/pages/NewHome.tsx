@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
+import { SearchModal } from '@/components/search/SearchModal';
 import {
   SidebarProvider,
   Sidebar,
@@ -41,8 +42,10 @@ function HomeContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const { polls, globalDaily, vote, like, loading, error } = usePolls();
   const { user, isGuest, profile } = useAuth();
 
@@ -68,9 +71,16 @@ function HomeContent() {
     { id: 'politics', label: 'Política', icon: VoteIcon },
   ];
 
-  const filteredPolls = selectedCategory === 'all' 
-    ? polls 
-    : polls.filter(poll => poll.category === selectedCategory);
+  // Filter polls by category and search query
+  const filteredPolls = polls.filter(poll => {
+    const matchesCategory = selectedCategory === 'all' || poll.category === selectedCategory;
+    const matchesSearch = !searchQuery.trim() || 
+      poll.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      poll.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      poll.category.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesCategory && matchesSearch;
+  });
 
   const handleCreateClick = () => {
     if (!handleAuthRequired()) return;
@@ -79,7 +89,16 @@ function HomeContent() {
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    console.log('Searching for:', query);
+    setIsSearching(!!query.trim());
+    
+    // On mobile, close search modal after searching
+    if (window.innerWidth < 768) {
+      setShowSearchModal(false);
+    }
+  };
+
+  const handleMobileSearch = () => {
+    setShowSearchModal(true);
   };
 
   const handleVote = async (pollId: string, optionId: string) => {
@@ -111,8 +130,29 @@ function HomeContent() {
   const renderFeed = () => {
     return (
       <div className="space-y-6">
-        {/* Global Daily Section */}
-        {globalDaily && (
+        {/* Search Results Header */}
+        {isSearching && (
+          <div className="bg-muted/30 rounded-lg p-4 border border-border/50">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                {filteredPolls.length} resultado{filteredPolls.length !== 1 ? 's' : ''} para "{searchQuery}"
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setIsSearching(false);
+                }}
+              >
+                Limpiar búsqueda
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Global Daily Section - hide during search */}
+        {!isSearching && globalDaily && (
           <GlobalDailySection
             poll={globalDaily}
             onVote={(optionId) => handleVote(globalDaily.id, optionId)}
@@ -126,15 +166,25 @@ function HomeContent() {
         <section>
           <div className="flex items-center space-x-2 mb-4">
             <Users className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-bold">Feed de la Comunidad</h2>
+            <h2 className="text-lg font-bold">
+              {isSearching ? 'Resultados de Búsqueda' : 'Feed de la Comunidad'}
+            </h2>
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
-          ) : polls.length === 0 ? (
-            <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} />
+          ) : filteredPolls.length === 0 ? (
+            isSearching ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">
+                  No se encontraron encuestas para "{searchQuery}"
+                </p>
+              </div>
+            ) : (
+              <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} />
+            )
           ) : (
             <div className="space-y-4">
               {filteredPolls.map((poll) => (
@@ -409,7 +459,7 @@ function HomeContent() {
           />
 
           <MobileTopbar
-            onSearch={handleSearch}
+            onSearch={handleMobileSearch}
             onAuthClick={() => setShowAuthModal(true)}
           />
 
@@ -511,6 +561,15 @@ function HomeContent() {
         <CreateContentModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
+        />
+
+        <SearchModal
+          open={showSearchModal}
+          onClose={() => setShowSearchModal(false)}
+          onVote={handleVote}
+          onLike={handleLike}
+          onComment={handleComment}
+          onShare={handleShare}
         />
       </div>
     </SidebarProvider>

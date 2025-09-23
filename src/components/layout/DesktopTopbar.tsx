@@ -25,6 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
+import { CreateContentModal } from '@/components/create/CreateContentModal';
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -34,15 +36,21 @@ interface DesktopTopbarProps {
 
 export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopbarProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { user, profile, isGuest, signOut } = useAuth();
 
   const handleCreateClick = () => {
     if (isGuest) {
-      // TODO: Open auth modal - will be implemented
+      setIsAuthModalOpen(true);
       return;
     }
     setIsCreateModalOpen(true);
+  };
+
+  const handleGuestContinue = () => {
+    setIsAuthModalOpen(false);
+    // User continues as guest, no further action needed
   };
 
   const handleCreatePoll = () => {
@@ -190,7 +198,11 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
                     </DropdownMenu>
                   </div>
                 ) : (
-                  <Button variant="outline" size="sm">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setIsAuthModalOpen(true)}
+                  >
                     Iniciar Sesión
                   </Button>
                 )}
@@ -200,8 +212,21 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
         </div>
       </header>
 
-      {/* Create Modal */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+      {/* Auth Modal */}
+      <UnifiedAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onGuestContinue={handleGuestContinue}
+      />
+
+      {/* Create Content Modal */}
+      <CreateContentModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+      />
+
+      {/* Legacy Create Modal */}
+      <Dialog open={false} onOpenChange={() => {}}>
         <DialogContent className="sm:max-w-md">
           <DialogTitle className="text-center text-xl font-bold">
             ¿Qué quieres crear?
@@ -209,7 +234,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
           
           <div className="grid gap-4 mt-6">
             <Button
-              onClick={handleCreatePoll}
+              onClick={() => {}}
               className="h-20 flex flex-col gap-2 gradient-primary"
               size="lg"
             >
@@ -219,7 +244,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch }: DesktopTopba
             </Button>
             
             <Button
-              onClick={handleCreateVersus}
+              onClick={() => {}}
               className="h-20 flex flex-col gap-2 gradient-accent"
               size="lg"
             >

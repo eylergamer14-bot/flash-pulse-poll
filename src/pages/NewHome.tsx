@@ -5,6 +5,7 @@ import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { NewPollCard } from '@/components/feed/NewPollCard';
 import { NewVersusCard } from '@/components/feed/NewVersusCard';
+import { AdminPanel } from '@/components/admin/AdminPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
@@ -206,20 +207,7 @@ function HomeContent() {
 
   const renderAdmin = () => (
     <div>
-      <div className="flex items-center space-x-2 mb-6">
-        <Shield className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">⚙️ Panel Admin</h1>
-      </div>
-      <Card className="glass-card">
-        <CardHeader>
-          <CardTitle>Dashboard Administrativo</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Panel de administración próximamente...
-          </p>
-        </CardContent>
-      </Card>
+      <AdminPanel />
     </div>
   );
 

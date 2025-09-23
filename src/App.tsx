@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import { Poll } from "./pages/Poll";
 import Terminos from "./pages/legal/Terminos";
 import Privacidad from "./pages/legal/Privacidad";
 import Licencia from "./pages/legal/Licencia";
@@ -23,6 +24,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/poll/:pollId" element={<Poll />} />
             
             {/* Legal Pages */}
             <Route path="/legal/terminos" element={<Terminos />} />

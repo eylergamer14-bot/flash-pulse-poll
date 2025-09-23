@@ -555,6 +555,10 @@ export type Database = {
         Args: { poll_uuid: string; target_user_id?: string }
         Returns: boolean
       }
+      increment_shares_count: {
+        Args: { poll_id: string }
+        Returns: number
+      }
       increment_template_usage: {
         Args: { template_id: string }
         Returns: undefined

@@ -8,6 +8,7 @@ import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CommentsModal } from '@/components/comments/CommentsModal';
+import { ShareModal } from '@/components/share/ShareModal';
 
 interface PollCardProps {
   poll: PollContent;
@@ -172,14 +173,15 @@ export function PollCard({
             />
           </div>
           
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onShare}
-            className="text-muted-foreground hover:text-primary"
-          >
-            <Share2 className="w-4 h-4" />
-          </Button>
+            <ShareModal 
+              pollId={poll.id}
+              title={poll.title}
+              description={poll.description}
+            >
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+                <Share2 className="w-4 h-4" />
+              </Button>
+            </ShareModal>
         </div>
       </CardContent>
     </Card>

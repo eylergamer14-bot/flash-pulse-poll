@@ -26,12 +26,9 @@ export const useShare = () => {
   const trackShare = async (pollId: string, platform: string) => {
     try {
       // Update shares count in polls table
-      const { error } = await supabase
-        .from('polls')
-        .update({ 
-          shares_count: supabase.rpc('increment_shares_count', { poll_id: pollId })
-        })
-        .eq('id', pollId);
+      const { error } = await supabase.rpc('increment_shares_count', { 
+        poll_id: pollId 
+      });
 
       if (error) {
         console.error('Error tracking share:', error);

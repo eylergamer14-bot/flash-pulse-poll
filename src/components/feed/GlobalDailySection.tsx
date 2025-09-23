@@ -18,6 +18,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 import { CommentsModal } from '@/components/comments/CommentsModal';
+import { ShareModal } from '@/components/share/ShareModal';
 
 interface GlobalDailySectionProps {
   poll: PollContent;
@@ -181,15 +182,16 @@ export function GlobalDailySection({
               />
             </div>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onShare}
-              className="text-muted-foreground hover:text-primary"
+            <ShareModal 
+              pollId={poll.id}
+              title={poll.title}
+              description={poll.description}
             >
-              <Share2 className="w-5 h-5 mr-2" />
-              Compartir
-            </Button>
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+                <Share2 className="w-5 h-5 mr-2" />
+                Compartir
+              </Button>
+            </ShareModal>
           </div>
         </CardContent>
 

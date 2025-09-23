@@ -12,7 +12,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon } from 'lucide-react';
+import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
+import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
+import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
+import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
+import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import {
@@ -32,6 +37,8 @@ function HomeContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showHistory, setShowHistory] = useState(false);
   const { polls, globalDaily, vote, like, loading, error } = usePolls();
   const { user, isGuest, profile } = useAuth();
 
@@ -46,6 +53,20 @@ function HomeContent() {
     }
     return true;
   };
+
+  const categories = [
+    { id: 'all', label: 'Todas', icon: Hash },
+    { id: 'general', label: 'General', icon: Globe },
+    { id: 'entertainment', label: 'Entretenimiento', icon: Tv },
+    { id: 'sports', label: 'Deportes', icon: Trophy },
+    { id: 'tech', label: 'Tecnología', icon: Smartphone },
+    { id: 'lifestyle', label: 'Estilo de Vida', icon: Heart },
+    { id: 'politics', label: 'Política', icon: VoteIcon },
+  ];
+
+  const filteredPolls = selectedCategory === 'all' 
+    ? polls 
+    : polls.filter(poll => poll.category === selectedCategory);
 
   const handleCreateClick = () => {
     if (!handleAuthRequired()) return;
@@ -118,7 +139,7 @@ function HomeContent() {
             </Card>
           ) : (
             <div className="space-y-4">
-              {polls.map((poll) => (
+              {filteredPolls.map((poll) => (
                 poll.type === 'versus' ? (
                   <NewVersusCard
                     key={poll.id}

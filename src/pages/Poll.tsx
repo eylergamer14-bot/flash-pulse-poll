@@ -99,6 +99,12 @@ export function Poll() {
       setSelectedOption(optionId);
       await fetchPoll(); // Refresh poll data
 
+      // Send push notification to poll owner
+      if (poll && poll.user_id !== user.id) {
+        const { notifyPollVote } = await import('@/utils/pushNotifications');
+        notifyPollVote(poll.id, poll.title, user.id, poll.user_id);
+      }
+
       toast({
         title: "¡Voto registrado!",
         description: "Tu voto se ha registrado correctamente"
@@ -136,6 +142,12 @@ export function Poll() {
           });
 
         if (error) throw error;
+
+        // Send push notification to poll owner
+        if (poll.user_id !== user.id) {
+          const { notifyPollLike } = await import('@/utils/pushNotifications');
+          notifyPollLike(poll.id, poll.title, user.id, poll.user_id);
+        }
       }
 
       await fetchPoll(); // Refresh poll data

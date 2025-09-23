@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Bell, Heart, Vote, MessageCircle, Check, CheckCheck } from 'lucide-react';
+import { Bell, Heart, Vote, MessageCircle, Check, CheckCheck, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useNotifications, type Notification } from '@/hooks/useNotifications';
+import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 
 interface NotificationPanelProps {
   isOpen: boolean;
@@ -28,8 +29,35 @@ const getNotificationIcon = (type: Notification['type']) => {
 
 export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const [showSettings, setShowSettings] = useState(false);
 
   if (!isOpen) return null;
+
+  if (showSettings) {
+    return (
+      <div className="fixed inset-0 z-50 lg:relative lg:inset-auto">
+        {/* Mobile overlay */}
+        <div 
+          className="fixed inset-0 bg-black/50 lg:hidden"
+          onClick={onClose}
+        />
+        
+        {/* Settings Panel */}
+        <div className="absolute right-4 top-16 w-80 lg:w-96 max-h-[90vh] overflow-y-auto">
+          <div className="mb-4">
+            <Button
+              variant="ghost"
+              onClick={() => setShowSettings(false)}
+              className="mb-2"
+            >
+              ← Volver a notificaciones
+            </Button>
+          </div>
+          <PushNotificationSettings />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 lg:relative lg:inset-auto">
@@ -65,6 +93,15 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                 Marcar todo
               </Button>
             )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSettings(true)}
+              className="h-7 w-7 p-0 mr-1"
+              title="Configurar notificaciones"
+            >
+              <Settings className="h-3 w-3" />
+            </Button>
             <Button
               variant="ghost"
               size="sm"

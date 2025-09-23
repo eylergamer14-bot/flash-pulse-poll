@@ -284,6 +284,42 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth_key: string
+          created_at: string
+          endpoint: string
+          id: string
+          is_active: boolean
+          p256dh_key: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth_key: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          is_active?: boolean
+          p256dh_key: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth_key?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          is_active?: boolean
+          p256dh_key?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       rayo_ai_logs: {
         Row: {
           created_at: string
@@ -645,6 +681,15 @@ export type Database = {
           recipient_id: string
         }
         Returns: Json
+      }
+      send_push_notification: {
+        Args: {
+          notification_body: string
+          notification_data?: Json
+          notification_title: string
+          target_user_id: string
+        }
+        Returns: string
       }
       validate_mfa_token: {
         Args: {

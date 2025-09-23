@@ -3,22 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlashPolls - Voice Your Opinion</title>
-    <meta name="description" content="Join FlashPolls - Create polls, vote on daily questions, and engage in versus battles. Your voice matters in our global community." />
+    <title>FlashPolls - Encuestas Instantáneas</title>
+    <meta name="description" content="Crea y vota en encuestas instantáneas con resultados en tiempo real. Tu voz importa en nuestra comunidad global." />
     <link rel="icon" type="image/png" href="/logo.png" />
 
-    <meta property="og:title" content="43238625-1dfe-401f-ae6c-713030588075" />
-    <meta property="og:description" content="Lovable Generated Project" />
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3b82f6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="FlashPolls" />
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/logo.png" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="FlashPolls - Encuestas Instantáneas" />
+    <meta property="og:description" content="Crea y vota en encuestas instantáneas con resultados en tiempo real" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta property="og:image" content="/logo.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta name="twitter:title" content="FlashPolls" />
+    <meta name="twitter:description" content="Encuestas instantáneas con resultados en tiempo real" />
+    <meta name="twitter:image" content="/logo.png" />
   </head>
 
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered: ', registration);
+            })
+            .catch((registrationError) => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+    </script>
   </body>
 </html>

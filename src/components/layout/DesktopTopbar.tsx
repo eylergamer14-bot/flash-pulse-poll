@@ -53,7 +53,6 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
     { id: 'trending', icon: TrendingUp, label: 'Tendencias' },
     { id: 'versus', icon: Zap, label: 'Versus' },
     { id: 'map', icon: MapPin, label: 'Mapa' },
-    { id: 'profile', icon: User, label: 'Perfil' },
   ];
 
   // Add admin tab if user is admin
@@ -176,10 +175,10 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                           </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => onTabChange('profile')}>
-                          <User className="mr-2 h-4 w-4" />
-                          Perfil
-                        </DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => window.location.href = '/profile'}>
+                           <User className="mr-2 h-4 w-4" />
+                           Perfil
+                         </DropdownMenuItem>
                         {profile?.is_admin && (
                           <DropdownMenuItem onClick={() => onTabChange('admin')}>
                             <Shield className="mr-2 h-4 w-4" />

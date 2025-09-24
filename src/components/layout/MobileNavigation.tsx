@@ -18,7 +18,7 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
     { id: 'trending', icon: TrendingUp, label: 'Tendencias' },
     { id: 'create', icon: Plus, label: 'Crear', isCenter: true },
     { id: 'map', icon: MapPin, label: 'Mapa' },
-    { id: 'profile', icon: User, label: 'Perfil', isProfileMenu: true }
+    { id: 'avatar', icon: User, label: 'Perfil', isProfileMenu: true }
   ];
 
   return (

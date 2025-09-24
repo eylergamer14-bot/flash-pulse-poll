@@ -102,7 +102,7 @@ async function generateGlobalQuestion(apiKey: string, data: any) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-5-mini-2025-08-07',
+      model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
@@ -136,7 +136,8 @@ async function generateGlobalQuestion(apiKey: string, data: any) {
           content: data.topic || 'Genera una pregunta global del día súper viral sobre tendencias actuales que genere máximo engagement'
         }
       ],
-      max_completion_tokens: 600,
+      temperature: 0.7,
+      max_tokens: 600,
     }),
   });
 
@@ -165,51 +166,60 @@ async function generatePollSuggestion(apiKey: string, data: any) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-5-mini-2025-08-07',
+      model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
-          content: `Eres Rayo ⚡, el consultor de IA más avanzado para creación de polls virales. Tu misión es transformar ideas básicas en encuestas magnetizantes.
+          content: `Eres Rayo ⚡, el consultor de IA más avanzado para creación de polls virales. Tu misión es transformar ideas básicas en encuestas magnetizantes y ESPECÍFICAS.
 
           PROCESO DE OPTIMIZACIÓN AVANZADA:
-          1. Analiza la idea del usuario
-          2. Identifica el público objetivo perfecto
-          3. Optimiza para máximo engagement
-          4. Añade elementos psicológicos de decisión
-          5. Predice viralidad potencial
+          1. Analiza PROFUNDAMENTE la idea del usuario
+          2. Crea contenido MUY ESPECÍFICO a su tema
+          3. Identifica el público objetivo perfecto
+          4. Optimiza para máximo engagement
+          5. Añade elementos psicológicos de decisión
           
           ELEMENTOS ESTRATÉGICOS:
-          - Títulos con gancho psicológico
-          - Opciones balanceadas y atractivas
-          - Hashtags trending optimizados
+          - Títulos con gancho psicológico ESPECÍFICOS al tema
+          - Opciones balanceadas y atractivas RELACIONADAS al tema
+          - Hashtags trending optimizados para el tema específico
           - Timing y contexto perfecto
           - Call-to-action implícito
           
+          IMPORTANTE: Si el usuario menciona "comida peruana", genera opciones como "Ceviche 🐟", "Lomo Saltado 🥩", "Ají de Gallina 🌶️", "Anticuchos 🍢" NO opciones genéricas.
+          
           FORMATO JSON AVANZADO:
           {
-            "title": "pregunta magnetizante optimizada",
-            "description": "contexto que genera curiosidad",
-            "options": ["opción 1 con emoji 🔥", "opción 2 con emoji ⚡"],
-            "hashtags": ["#viral", "#trending", "#específico"],
+            "title": "pregunta magnetizante específica al tema",
+            "description": "contexto que genera curiosidad sobre el tema específico",
+            "options": ["opción específica 1 🔥", "opción específica 2 ⚡", "opción específica 3 🚀", "opción específica 4 💫"],
+            "hashtags": ["#específico", "#tema", "#FlashPolls"],
             "category": "categoría exacta",
-            "target_audience": "descripción demográfica",
+            "target_audience": "descripción demográfica específica",
             "viral_potential": "score 1-100",
             "best_time_to_post": "horario óptimo",
             "psychology_triggers": ["trigger1", "trigger2"],
-            "optimization_tips": "consejos adicionales"
+            "optimization_tips": "consejos específicos para este tema"
           }`
         },
         {
           role: 'user',
-          content: `Transforma esta idea en una encuesta viral: ${data.userIdea}
+          content: `Crea una encuesta SÚPER ESPECÍFICA sobre: "${data.userIdea}"
 
-Contexto adicional:
+Requisitos:
+- La pregunta debe ser específica al tema "${data.userIdea}"
+- Las opciones deben ser elementos reales relacionados con "${data.userIdea}"
+- Los hashtags deben incluir palabras clave del tema
+- NO uses opciones genéricas como "Opción 1", "Opción 2"
+
+Contexto:
 - Usuario: ${data.userProfile || 'Perfil estándar'}
 - Objetivo: ${data.goal || 'Máximo engagement'}
-- Audiencia deseada: ${data.targetAudience || 'General hispanohablante'}`
+- Audiencia: ${data.targetAudience || 'General hispanohablante'}`
         }
       ],
-      max_completion_tokens: 800,
+      temperature: 0.8,
+      max_tokens: 800,
     }),
   });
 
@@ -217,17 +227,41 @@ Contexto adicional:
   
   if (!result.choices || !result.choices[0] || !result.choices[0].message) {
     console.error('Invalid OpenAI response structure for poll suggestion:', result);
+    
+    // Crear fallback contextual basado en la idea del usuario
+    const userIdea = data.userIdea || "tu idea";
+    let contextualTitle = "¿Cuál prefieres?";
+    let contextualOptions = ["Opción A 🔥", "Opción B ⚡"];
+    let contextualHashtags = ["#FlashPolls", "#Encuesta"];
+    
+    // Si es sobre comida, generar opciones de comida
+    if (userIdea.toLowerCase().includes('comida') || userIdea.toLowerCase().includes('food')) {
+      if (userIdea.toLowerCase().includes('peruana')) {
+        contextualTitle = "¿Cuál es tu plato peruano favorito?";
+        contextualOptions = ["Ceviche 🐟", "Lomo Saltado 🥩", "Ají de Gallina 🌶️", "Anticuchos 🍢"];
+        contextualHashtags = ["#ComidaPeruana", "#GastronomiaLatina", "#FlashPolls"];
+      } else {
+        contextualTitle = `¿Qué opinas sobre ${userIdea}?`;
+        contextualOptions = ["Me encanta 😍", "Está bien 👍", "No me gusta 😕", "Nunca probé 🤔"];
+        contextualHashtags = ["#Comida", "#Gastronomia", "#FlashPolls"];
+      }
+    } else if (userIdea.toLowerCase().includes('música') || userIdea.toLowerCase().includes('music')) {
+      contextualTitle = `¿Cuál es tu preferencia en ${userIdea}?`;
+      contextualOptions = ["Rock 🎸", "Pop 🎤", "Reggaeton 🎵", "Clásica 🎼"];
+      contextualHashtags = ["#Música", "#FlashPolls"];
+    }
+    
     return {
-      title: "Encuesta interesante sobre tu idea",
-      description: "Tu idea transformada en una pregunta atractiva",
-      options: ["Opción 1 🔥", "Opción 2 ⚡"],
-      hashtags: ["#FlashPolls", "#Encuesta"],
+      title: contextualTitle,
+      description: `Encuesta sobre ${userIdea}`,
+      options: contextualOptions,
+      hashtags: contextualHashtags,
       category: "general",
       target_audience: "Audiencia general",
       viral_potential: "75",
       best_time_to_post: "Entre 7-9 PM",
       psychology_triggers: ["curiosidad", "decisión"],
-      optimization_tips: "Usa emojis para mayor engagement"
+      optimization_tips: `Encuesta generada automáticamente sobre ${userIdea}`
     };
   }
   
@@ -260,7 +294,7 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-5-mini-2025-08-07',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -300,7 +334,8 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
             Demographics: ${JSON.stringify(demographics || {})}`
           }
         ],
-        max_completion_tokens: 200,
+        temperature: 0.7,
+        max_tokens: 200,
       }),
     });
 

@@ -98,6 +98,22 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
 
       if (error) throw error;
 
+      // Send push notification to poll owner
+      try {
+        const { data: pollData } = await supabase
+          .from('polls')
+          .select('user_id, title')
+          .eq('id', pollId)
+          .single();
+
+        if (pollData && pollData.user_id !== user.id) {
+          const { notifyPollComment } = await import('@/utils/pushNotifications');
+          notifyPollComment(pollId, pollData.title, user.id, pollData.user_id, newComment.trim());
+        }
+      } catch (notificationError) {
+        console.error('Error sending comment notification:', notificationError);
+      }
+
       setNewComment('');
       await fetchComments();
       onCommentAdded?.();

@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/AuthContext';
-import { User, Settings, Shield, LogOut, Trash2 } from 'lucide-react';
+import { User, Settings, Shield, LogOut, Trash2, Bell } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -92,6 +92,15 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 >
                   <Settings className="w-4 h-4 mr-2" />
                   Configuración
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start"
+                  onClick={() => onTabChange('notifications')}
+                >
+                  <Bell className={`w-4 h-4 mr-2`} />
+                  Notificaciones
                 </Button>
 
                 {/* Admin Option - Only for admins */}

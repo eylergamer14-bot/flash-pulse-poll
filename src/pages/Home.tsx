@@ -9,12 +9,12 @@ import { VersusCard } from '@/components/feed/VersusCard';
 import { AdminPanel } from '@/components/admin/AdminPanel';
 import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
 import { CreateContentModal } from '@/components/create/CreateContentModal';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
@@ -37,6 +37,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
+import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -398,6 +399,26 @@ function HomeContent() {
     return <AdminPanel />;
   };
 
+  const renderNotifications = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <Bell className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🔔 Notificaciones</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Configuración de Notificaciones Push</CardTitle>
+          <CardDescription>
+            Recibe notificaciones cuando alguien vote, comente o dé like a tus encuestas
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PushNotificationSettings />
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   const renderMainContent = () => {
     switch (activeTab) {
       case 'feed':
@@ -412,6 +433,8 @@ function HomeContent() {
         return renderBrands();
       case 'profile':
         return renderProfile();
+      case 'notifications':
+        return renderNotifications();
       case 'admin':
         return profile?.is_admin ? renderAdmin() : renderFeed();
       default:

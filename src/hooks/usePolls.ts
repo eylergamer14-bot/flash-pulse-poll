@@ -169,6 +169,19 @@ export function usePolls() {
 
       if (error) throw error;
 
+      // Send push notification to poll owner
+      try {
+        const currentPoll = polls.find(p => p.id === pollId) || 
+                          (globalDaily?.id === pollId ? globalDaily : null);
+        
+        if (currentPoll && currentPoll.user_id && user && currentPoll.user_id !== user.id) {
+          const { notifyPollVote } = await import('@/utils/pushNotifications');
+          notifyPollVote(pollId, currentPoll.title, user.id, currentPoll.user_id);
+        }
+      } catch (notificationError) {
+        console.error('Error sending vote notification:', notificationError);
+      }
+
       // Update local state optimistically
       const updatePoll = (poll: PollContent) => {
         if (poll.id === pollId) {
@@ -221,6 +234,19 @@ export function usePolls() {
         });
 
       if (error) throw error;
+
+      // Send push notification to poll owner
+      try {
+        const currentPoll = polls.find(p => p.id === pollId) || 
+                          (globalDaily?.id === pollId ? globalDaily : null);
+        
+        if (currentPoll && currentPoll.user_id && currentPoll.user_id !== user.id) {
+          const { notifyPollLike } = await import('@/utils/pushNotifications');
+          notifyPollLike(pollId, currentPoll.title, user.id, currentPoll.user_id);
+        }
+      } catch (notificationError) {
+        console.error('Error sending like notification:', notificationError);
+      }
 
       // Update local state optimistically
       const updatePoll = (poll: PollContent) => {

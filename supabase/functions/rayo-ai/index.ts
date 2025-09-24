@@ -141,6 +141,19 @@ async function generateGlobalQuestion(apiKey: string, data: any) {
   });
 
   const result = await response.json();
+  
+  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
+    console.error('Invalid OpenAI response structure for global question:', result);
+    return { 
+      title: "¿Cuál es tu preferencia del momento?",
+      description: "Comparte tu opinión en esta pregunta global",
+      options: ["Opción A 🔥", "Opción B ⚡", "Opción C 🚀", "Opción D 💫"],
+      category: "general",
+      engagement_score: 75,
+      reasoning: "Pregunta generada por defecto debido a error en API"
+    };
+  }
+  
   return JSON.parse(result.choices[0].message.content);
 }
 
@@ -201,6 +214,23 @@ Contexto adicional:
   });
 
   const result = await response.json();
+  
+  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
+    console.error('Invalid OpenAI response structure for poll suggestion:', result);
+    return {
+      title: "Encuesta interesante sobre tu idea",
+      description: "Tu idea transformada en una pregunta atractiva",
+      options: ["Opción 1 🔥", "Opción 2 ⚡"],
+      hashtags: ["#FlashPolls", "#Encuesta"],
+      category: "general",
+      target_audience: "Audiencia general",
+      viral_potential: "75",
+      best_time_to_post: "Entre 7-9 PM",
+      psychology_triggers: ["curiosidad", "decisión"],
+      optimization_tips: "Usa emojis para mayor engagement"
+    };
+  }
+  
   return JSON.parse(result.choices[0].message.content);
 }
 
@@ -341,6 +371,16 @@ async function moderateContent(apiKey: string, data: any) {
   });
 
   const result = await response.json();
+  
+  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
+    console.error('Invalid OpenAI response structure for moderation:', result);
+    return {
+      approved: true,
+      reason: "",
+      suggestions: "Contenido aprobado por defecto debido a error en moderación"
+    };
+  }
+  
   return JSON.parse(result.choices[0].message.content);
 }
 
@@ -384,6 +424,15 @@ async function enhanceShareText(apiKey: string, data: any) {
   });
 
   const result = await response.json();
+  
+  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
+    console.error('Invalid OpenAI response structure for share text:', result);
+    return {
+      text: `🔥 ¡Vota en esta encuesta interesante! ${data.pollTitle || 'Encuesta'} #FlashPolls`,
+      hashtags: ["#FlashPolls", "#Encuesta", "#Vota"]
+    };
+  }
+  
   return JSON.parse(result.choices[0].message.content);
 }
 

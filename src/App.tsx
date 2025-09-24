@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import { Poll } from "./pages/Poll";
+import UserProfile from "./pages/UserProfile";
 import Terminos from "./pages/legal/Terminos";
 import Privacidad from "./pages/legal/Privacidad";
 import Licencia from "./pages/legal/Licencia";
@@ -25,6 +26,8 @@ const App = () => (
             <Route path="/" element={<Home />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/poll/:pollId" element={<Poll />} />
+            <Route path="/profile" element={<UserProfile />} />
+            <Route path="/profile/:userId" element={<UserProfile />} />
             
             {/* Legal Pages */}
             <Route path="/legal/terminos" element={<Terminos />} />

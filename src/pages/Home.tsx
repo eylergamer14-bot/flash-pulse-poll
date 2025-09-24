@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import { SearchModal } from '@/components/search/SearchModal';
+import { useNavigate } from 'react-router-dom';
 import {
   SidebarProvider,
   Sidebar,
@@ -51,6 +52,7 @@ function HomeContent() {
   const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
   const { user, isGuest, profile } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleGuestContinue = () => {
     setShowAuthModal(false);
@@ -325,7 +327,18 @@ function HomeContent() {
         <div className="space-y-6">
           <Card className="glass-card">
             <CardContent className="p-8">
-              <p>Contenido del perfil de usuario aquí</p>
+              <div className="text-center space-y-4">
+                <h2 className="text-2xl font-bold">Tu Perfil</h2>
+                <p className="text-muted-foreground">
+                  Accede a tu perfil completo para ver estadísticas detalladas, historial y logros
+                </p>
+                <Button 
+                  className="gradient-brand"
+                  onClick={() => navigate('/profile')}
+                >
+                  Ver Perfil Completo
+                </Button>
+              </div>
             </CardContent>
           </Card>
           

@@ -615,6 +615,10 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: undefined
       }
+      recalculate_poll_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       record_guest_vote: {
         Args:
           | {

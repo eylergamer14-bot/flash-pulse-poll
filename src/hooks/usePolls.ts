@@ -158,6 +158,28 @@ export function usePolls() {
         localStorage.setItem('guest_device_id', deviceId);
       }
 
+      // Optimistic update - only update user_vote, counters will be handled by DB triggers
+      const updatePoll = (poll: PollContent) => {
+        if (poll.id === pollId) {
+          return {
+            ...poll,
+            user_vote: { 
+              id: 'temp', 
+              poll_id: pollId, 
+              option_id: optionId, 
+              user_id: user?.id, 
+              created_at: new Date().toISOString() 
+            } as Vote
+          };
+        }
+        return poll;
+      };
+
+      setPolls(prev => prev.map(updatePoll) as any);
+      if (globalDaily?.id === pollId) {
+        setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
+      }
+
       const { error } = await supabase
         .from('votes')
         .insert({
@@ -182,39 +204,19 @@ export function usePolls() {
         console.error('Error sending vote notification:', notificationError);
       }
 
-      // Update local state optimistically
-      const updatePoll = (poll: PollContent) => {
-        if (poll.id === pollId) {
-          const updatedOptions = poll.options.map(option => ({
-            ...option,
-            votes_count: option.id === optionId ? (option.votes_count || 0) + 1 : (option.votes_count || 0)
-          }));
-          
-          return {
-            ...poll,
-            options: updatedOptions,
-            votes_count: poll.votes_count + 1,
-            user_vote: { 
-              id: 'temp', 
-              poll_id: pollId, 
-              option_id: optionId, 
-              user_id: user?.id, 
-              created_at: new Date().toISOString() 
-            } as Vote
-          };
-        }
-        return poll;
-      };
-
-      setPolls(prev => prev.map(updatePoll) as any);
-      if (globalDaily?.id === pollId) {
-        setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
-      }
-
       toast.success('¡Voto registrado!');
+      
+      // Refetch to get updated counts from database triggers
+      setTimeout(() => {
+        fetchPolls();
+        fetchGlobalDaily();
+      }, 100);
     } catch (err: any) {
       console.error('Error voting:', err);
       toast.error('Error al votar');
+      // Revert optimistic update
+      fetchPolls();
+      fetchGlobalDaily();
     }
   };
 
@@ -226,54 +228,99 @@ export function usePolls() {
     }
 
     try {
-      const { error } = await supabase
-        .from('likes')
-        .insert({
-          poll_id: pollId,
-          user_id: user.id,
-        });
+      // Check if user already liked
+      const existingLike = polls.find(p => p.id === pollId)?.user_like || 
+                          (globalDaily?.id === pollId ? globalDaily.user_like : null);
 
-      if (error) throw error;
+      if (existingLike && existingLike.id !== 'temp') {
+        // Unlike - optimistic update
+        const updatePoll = (poll: PollContent) => {
+          if (poll.id === pollId) {
+            return {
+              ...poll,
+              user_like: undefined
+            };
+          }
+          return poll;
+        };
 
-      // Send push notification to poll owner
-      try {
-        const currentPoll = polls.find(p => p.id === pollId) || 
-                          (globalDaily?.id === pollId ? globalDaily : null);
+        setPolls(prev => prev.map(updatePoll) as any);
+        if (globalDaily?.id === pollId) {
+          setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
+        }
+
+        const { error } = await supabase
+          .from('likes')
+          .delete()
+          .eq('id', existingLike.id);
+
+        if (error) throw error;
+
+        toast.success('Like eliminado');
         
-        if (currentPoll && currentPoll.user_id && currentPoll.user_id !== user.id) {
-          const { notifyPollLike } = await import('@/utils/pushNotifications');
-          notifyPollLike(pollId, currentPoll.title, user.id, currentPoll.user_id);
+        // Refetch to get updated counts from database triggers
+        setTimeout(() => {
+          fetchPolls();
+          fetchGlobalDaily();
+        }, 100);
+      } else {
+        // Like - optimistic update
+        const updatePoll = (poll: PollContent) => {
+          if (poll.id === pollId) {
+            return {
+              ...poll,
+              user_like: { 
+                id: 'temp', 
+                poll_id: pollId, 
+                user_id: user.id, 
+                created_at: new Date().toISOString() 
+              } as Like
+            };
+          }
+          return poll;
+        };
+
+        setPolls(prev => prev.map(updatePoll) as any);
+        if (globalDaily?.id === pollId) {
+          setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
         }
-      } catch (notificationError) {
-        console.error('Error sending like notification:', notificationError);
-      }
 
-      // Update local state optimistically
-      const updatePoll = (poll: PollContent) => {
-        if (poll.id === pollId) {
-          return {
-            ...poll,
-            likes_count: poll.likes_count + 1,
-            user_like: { 
-              id: 'temp', 
-              poll_id: pollId, 
-              user_id: user.id, 
-              created_at: new Date().toISOString() 
-            } as Like
-          };
+        const { error } = await supabase
+          .from('likes')
+          .insert({
+            poll_id: pollId,
+            user_id: user.id,
+          });
+
+        if (error) throw error;
+
+        // Send push notification to poll owner
+        try {
+          const currentPoll = polls.find(p => p.id === pollId) || 
+                            (globalDaily?.id === pollId ? globalDaily : null);
+          
+          if (currentPoll && currentPoll.user_id && currentPoll.user_id !== user.id) {
+            const { notifyPollLike } = await import('@/utils/pushNotifications');
+            notifyPollLike(pollId, currentPoll.title, user.id, currentPoll.user_id);
+          }
+        } catch (notificationError) {
+          console.error('Error sending like notification:', notificationError);
         }
-        return poll;
-      };
 
-      setPolls(prev => prev.map(updatePoll) as any);
-      if (globalDaily?.id === pollId) {
-        setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
+        toast.success('¡Like dado!');
+        
+        // Refetch to get updated counts from database triggers
+        setTimeout(() => {
+          fetchPolls();
+          fetchGlobalDaily();
+        }, 100);
       }
-
-      toast.success('¡Like dado!');
     } catch (err: any) {
       console.error('Error liking:', err);
       toast.error('Error al dar like');
+      // Revert optimistic update
+      fetchPolls();
+      fetchGlobalDaily();
     }
   };
 

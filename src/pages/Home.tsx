@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
@@ -20,7 +21,7 @@ import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget'
 import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
 import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import { SearchModal } from '@/components/search/SearchModal';
@@ -48,6 +49,7 @@ function HomeContent() {
   const [isSearching, setIsSearching] = useState(false);
   const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
   const { user, isGuest, profile } = useAuth();
+  const { toast } = useToast();
 
   const handleGuestContinue = () => {
     setShowAuthModal(false);
@@ -120,11 +122,21 @@ function HomeContent() {
 
   const handleComment = (pollId: string) => {
     if (!handleAuthRequired()) return;
-    console.log('Comment on poll:', pollId);
+    // Comment functionality is handled by CommentsModal component
   };
 
-  const handleShare = (pollId: string) => {
-    console.log('Share poll:', pollId);
+  const handleShare = async (pollId: string) => {
+    try {
+      // Increment share count in database
+      await supabase.rpc('increment_shares_count', { poll_id: pollId });
+      
+      toast({
+        title: "¡Gracias por compartir!",
+        description: "Has ayudado a hacer crecer la comunidad"
+      });
+    } catch (error) {
+      console.error('Error tracking share:', error);
+    }
   };
 
   const renderFeed = () => {

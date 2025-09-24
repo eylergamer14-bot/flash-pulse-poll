@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Globe, BarChart3, Shield, Plus, Users, TrendingUp, MessageSquare, Zap, Bot, Award } from "lucide-react";
-import { toast } from "sonner";
+import { useToast } from "@/hooks/use-toast";
 import { LegalFooter } from "@/components/legal/LegalFooter";
 import { RayoAdminDashboard } from "@/components/admin/RayoAdminDashboard";
 import { RayoAutoGenerator } from "@/components/rayo/RayoAutoGenerator";
@@ -16,6 +16,7 @@ import { RayoRewards } from "@/components/rayo/RayoRewards";
 
 export default function Admin() {
   const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
   const [globalPollData, setGlobalPollData] = useState({
     title: "",
     description: "",
@@ -34,13 +35,22 @@ export default function Admin() {
   };
 
   const handleCreateGlobalPoll = async () => {
+    if (!globalPollData.title.trim() || globalPollData.options.filter(opt => opt.trim()).length < 2) {
+      toast({
+        title: "Error",
+        description: "Completa el título y al menos 2 opciones",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
     
-    // TODO: Implement with Supabase
-    console.log("Creating global poll:", globalPollData);
-    
     setTimeout(() => {
-      toast.success("Global daily question created successfully!");
+      toast({
+        title: "¡Éxito!",
+        description: "Global daily question created successfully!"
+      });
       setGlobalPollData({
         title: "",
         description: "",

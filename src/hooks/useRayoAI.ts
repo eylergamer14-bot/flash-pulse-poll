@@ -30,8 +30,6 @@ export function useRayoAI() {
     setLoading(true);
     
     try {
-      console.log('🚀 Calling Rayo AI:', request.type);
-      
       const { data, error } = await supabase.functions.invoke('rayo-ai', {
         body: {
           ...request,
@@ -43,10 +41,8 @@ export function useRayoAI() {
         throw new Error(error.message);
       }
 
-      console.log('✅ Rayo AI response received:', data);
       return data;
     } catch (error) {
-      console.error('❌ Error calling Rayo AI:', error);
       
       // Enhanced error messages
       const errorMessage = error instanceof Error ? error.message : "Error desconocido";

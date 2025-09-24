@@ -91,8 +91,6 @@ export function useRayoEnhanced() {
     setLoading(true);
     
     try {
-      console.log('🚀 Calling enhanced Rayo AI:', request.type);
-      
       const { data, error } = await supabase.functions.invoke('rayo-ai', {
         body: {
           ...request,
@@ -104,10 +102,8 @@ export function useRayoEnhanced() {
         throw new Error(error.message);
       }
 
-      console.log('✅ Enhanced Rayo response received:', data);
       return data;
     } catch (error) {
-      console.error('❌ Error calling enhanced Rayo AI:', error);
       toast({
         title: "⚡ Error de Rayo Avanzado",
         description: error instanceof Error ? error.message : "Error en funciones avanzadas de IA",

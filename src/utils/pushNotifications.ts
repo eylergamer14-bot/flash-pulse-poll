@@ -36,14 +36,11 @@ export const sendPushNotification = async ({
     });
 
     if (error) {
-      console.error('Error sending push notification:', error);
       return false;
     }
 
-    console.log('Push notification sent:', result);
     return true;
   } catch (error) {
-    console.error('Error calling push notification function:', error);
     return false;
   }
 };
@@ -114,6 +111,5 @@ export const notifyGlobalPollDaily = async (userIds: string[], pollTitle: string
   const results = await Promise.allSettled(promises);
   const successful = results.filter(r => r.status === 'fulfilled').length;
   
-  console.log(`Global poll notifications sent: ${successful}/${userIds.length}`);
   return successful;
 };

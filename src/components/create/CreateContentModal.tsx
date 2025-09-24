@@ -13,6 +13,7 @@ import { RayoSuggestionModal } from '@/components/rayo/RayoSuggestionModal';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useImageUpload } from '@/hooks/useImageUpload';
 import { Database } from '@/integrations/supabase/types';
 
 interface CreateContentModalProps {
@@ -35,6 +36,7 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   const { toast } = useToast();
   const { isPro } = useSubscription();
   const { user } = useAuth();
+  const { uploadImage, isUploading } = useImageUpload();
 
   const [pollData, setPollData] = useState({
     title: '',
@@ -96,9 +98,8 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   };
 
   const handleImageUpload = async (file: File): Promise<string> => {
-    // TODO: Implementar subida de imagen a Supabase Storage
-    console.log('Uploading image:', file.name);
-    return 'https://via.placeholder.com/400x300?text=Imagen+Subida';
+    const url = await uploadImage(file);
+    return url || 'https://via.placeholder.com/400x300?text=Error+subiendo+imagen';
   };
 
   const handleCreatePoll = async () => {

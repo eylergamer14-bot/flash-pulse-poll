@@ -44,16 +44,13 @@ export const usePushNotifications = () => {
         scope: '/'
       });
 
-      console.log('Service Worker registered:', registration);
-
       // Update service worker if needed
       registration.addEventListener('updatefound', () => {
         const newWorker = registration.installing;
         if (newWorker) {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              console.log('New service worker available');
-              // Optionally notify user about update
+              // New service worker available - could notify user
             }
           });
         }

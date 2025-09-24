@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { NotificationPanel } from '../notifications/NotificationPanel';
 import { useNotifications } from '@/hooks/useNotifications';
+import { useNavigate } from 'react-router-dom';
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -42,6 +43,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
   const [showNotifications, setShowNotifications] = useState(false);
   const { user, profile, isGuest, signOut } = useAuth();
   const { unreadCount } = useNotifications();
+  const navigate = useNavigate();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,7 +177,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                           </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                         <DropdownMenuItem onClick={() => window.location.href = '/profile'}>
+                         <DropdownMenuItem onClick={() => navigate('/profile')}>
                            <User className="mr-2 h-4 w-4" />
                            Perfil
                          </DropdownMenuItem>
@@ -185,7 +187,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                             Panel Admin
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate('/settings')}>
                           <Settings className="mr-2 h-4 w-4" />
                           Configuración
                         </DropdownMenuItem>

@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { User, Settings, Shield, LogOut, Trash2, Bell } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
 
 interface ProfileMenuProps {
   onTabChange: (tab: string) => void;
@@ -15,6 +16,7 @@ interface ProfileMenuProps {
 
 export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuProps) {
   const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const handleSignOut = async () => {
     try {
@@ -79,7 +81,7 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 <Button
                   variant="ghost"
                   className="w-full justify-start"
-                  onClick={() => window.location.href = '/profile'}
+                  onClick={() => navigate('/profile')}
                 >
                   <User className="w-4 h-4 mr-2" />
                   Ver Perfil
@@ -88,7 +90,7 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 <Button
                   variant="ghost"
                   className="w-full justify-start"
-                  onClick={() => window.location.href = '/settings'}
+                  onClick={() => navigate('/settings')}
                 >
                   <Settings className="w-4 h-4 mr-2" />
                   Configuración

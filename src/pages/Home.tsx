@@ -446,50 +446,10 @@ function HomeContent() {
                 <TrendingWidget />
 
                 {/* Versus del Día */}
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Shield className="w-5 h-5 text-accent" />
-                      Versus del Día
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center">
-                      <p className="text-sm text-muted-foreground">
-                        Próximamente: Batalla épica del día
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <VersusOfTheDayWidget />
 
                 {/* Estadísticas Globales */}
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Activity className="w-5 h-5 text-green-500" />
-                      Estadísticas
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Usuarios activos</span>
-                        <Badge className="gradient-brand text-white">1,247</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Votos del día</span>
-                        <Badge variant="secondary">8,392</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Países conectados</span>
-                        <Badge variant="outline">
-                          <Globe className="w-3 h-3 mr-1" />
-                          47
-                        </Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <GlobalStatsWidget />
               </div>
             </div>
           </main>

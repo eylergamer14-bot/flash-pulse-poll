@@ -79,7 +79,7 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 <Button
                   variant="ghost"
                   className="w-full justify-start"
-                  onClick={() => onTabChange('profile')}
+                  onClick={() => window.location.href = '/profile'}
                 >
                   <User className="w-4 h-4 mr-2" />
                   Ver Perfil
@@ -88,19 +88,10 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 <Button
                   variant="ghost"
                   className="w-full justify-start"
-                  onClick={() => onTabChange('settings')}
+                  onClick={() => window.location.href = '/settings'}
                 >
                   <Settings className="w-4 h-4 mr-2" />
                   Configuración
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start"
-                  onClick={() => onTabChange('notifications')}
-                >
-                  <Bell className={`w-4 h-4 mr-2`} />
-                  Notificaciones
                 </Button>
 
                 {/* Admin Option - Only for admins */}
@@ -126,18 +117,6 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                   Cerrar Sesión
                 </Button>
 
-                <Button
-                  variant="destructive"
-                  className="w-full justify-start"
-                  onClick={async () => {
-                    if (confirm('¿Estás seguro? Esta acción no se puede deshacer.')) {
-                      await requestAccountDeletion();
-                    }
-                  }}
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Eliminar mi cuenta
-                </Button>
               </div>
             </>
           ) : (

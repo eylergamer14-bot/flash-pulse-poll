@@ -302,91 +302,6 @@ function HomeContent() {
     </div>
   );
 
-  const renderProfile = () => (
-    <div>
-      <div className="flex items-center space-x-2 mb-6">
-        <Users className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">👤 Perfil</h1>
-      </div>
-      {isGuest ? (
-        <Card className="glass-card">
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground mb-4">
-              Estás navegando como invitado. ¡Regístrate para crear encuestas,
-              seguir usuarios y desbloquear todas las funciones!
-            </p>
-            <Button 
-              className="gradient-brand"
-              onClick={() => setShowAuthModal(true)}
-            >
-              Crear Cuenta
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          <Card className="glass-card">
-            <CardContent className="p-8">
-              <div className="text-center space-y-4">
-                <h2 className="text-2xl font-bold">Tu Perfil</h2>
-                <p className="text-muted-foreground">
-                  Accede a tu perfil completo para ver estadísticas detalladas, historial y logros
-                </p>
-                <Button 
-                  className="gradient-brand"
-                  onClick={() => navigate('/profile')}
-                >
-                  Ver Perfil Completo
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-          
-          {/* Privacy Section */}
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Privacidad y Datos
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => exportUserData('json')}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Exportar mis datos (JSON)
-              </Button>
-              
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => exportUserData('csv')}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Exportar mis datos (CSV)
-              </Button>
-              
-              <Button
-                variant="destructive"
-                className="w-full justify-start"
-                onClick={async () => {
-                  if (confirm('¿Estás seguro? Esta acción no se puede deshacer.')) {
-                    await requestAccountDeletion();
-                  }
-                }}
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Eliminar mi cuenta
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-    </div>
-  );
 
   const renderMap = () => (
     <div>
@@ -444,8 +359,6 @@ function HomeContent() {
         return renderMap();
       case 'brands':
         return renderBrands();
-      case 'profile':
-        return renderProfile();
       case 'notifications':
         return renderNotifications();
       case 'admin':

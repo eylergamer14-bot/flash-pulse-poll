@@ -443,24 +443,7 @@ function HomeContent() {
             <div className="hidden xl:block w-80 p-6 pt-24">
               <div className="space-y-6">
                 {/* Tendencias Widget */}
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-primary" />
-                      Tendencias
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {polls.slice(0, 3).map((poll, index) => (
-                        <div key={poll.id} className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 cursor-pointer">
-                          <Badge variant="secondary" className="text-xs">#{index + 1}</Badge>
-                          <span className="text-sm truncate">{poll.title}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                <TrendingWidget />
 
                 {/* Versus del Día */}
                 <Card className="glass-card">

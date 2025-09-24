@@ -11,10 +11,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { RayoSuggestionModal } from '@/components/rayo/RayoSuggestionModal';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
 
 interface CreateContentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onPollCreated?: () => void;
 }
 
 interface PollOption {
@@ -23,13 +27,14 @@ interface PollOption {
   imageUrl?: string;
 }
 
-export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps) => {
+export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateContentModalProps) => {
   const [contentType, setContentType] = useState<'poll' | 'versus'>('poll');
   const [isLoading, setIsLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showRayoModal, setShowRayoModal] = useState(false);
   const { toast } = useToast();
   const { isPro } = useSubscription();
+  const { user } = useAuth();
 
   const [pollData, setPollData] = useState({
     title: '',
@@ -56,11 +61,8 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
     { value: 'entertainment', label: '🎬 Entretenimiento' },
     { value: 'tech', label: '💻 Tecnología' },
     { value: 'lifestyle', label: '🏠 Estilo de Vida' },
-    { value: 'food', label: '🍕 Comida' },
-    { value: 'travel', label: '✈️ Viajes' },
-    { value: 'music', label: '🎵 Música' },
-    { value: 'art', label: '🎨 Arte' },
-    { value: 'gaming', label: '🎮 Gaming' }
+    { value: 'politics', label: '🏛️ Política' },
+    { value: 'brands', label: '🏷️ Marcas' }
   ];
 
   const addPollOption = () => {
@@ -100,6 +102,15 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
   };
 
   const handleCreatePoll = async () => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "Debes iniciar sesión para crear encuestas",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!pollData.title.trim()) {
       toast({
         title: "Error",
@@ -122,8 +133,35 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
     setIsLoading(true);
     
     try {
-      // TODO: Integrar con la base de datos
-      console.log('Creating poll:', { ...pollData, options: validOptions });
+      // Create the poll
+      const { data: poll, error: pollError } = await supabase
+        .from('polls')
+        .insert({
+          user_id: user.id,
+          type: 'poll' as const,
+          title: pollData.title.trim(),
+          description: pollData.description.trim() || null,
+          category: pollData.category as Database['public']['Enums']['poll_category'],
+          image_url: pollData.imageUrl || null,
+        })
+        .select()
+        .single();
+
+      if (pollError) throw pollError;
+
+      // Create the poll options
+      const optionsToInsert = validOptions.map((option, index) => ({
+        poll_id: poll.id,
+        text: option.text.trim(),
+        image_url: option.imageUrl || null,
+        order_index: index,
+      }));
+
+      const { error: optionsError } = await supabase
+        .from('poll_options')
+        .insert(optionsToInsert);
+
+      if (optionsError) throw optionsError;
       
       toast({
         title: "¡Encuesta creada!",
@@ -132,10 +170,12 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
       
       onClose();
       resetForms();
-    } catch (error) {
+      onPollCreated?.(); // Refresh the polls list
+    } catch (error: any) {
+      console.error('Error creating poll:', error);
       toast({
         title: "Error",
-        description: "No se pudo crear la encuesta",
+        description: error.message || "No se pudo crear la encuesta",
         variant: "destructive"
       });
     } finally {
@@ -144,6 +184,15 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
   };
 
   const handleCreateVersus = async () => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "Debes iniciar sesión para crear encuestas",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!versusData.title.trim()) {
       toast({
         title: "Error",
@@ -165,8 +214,42 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
     setIsLoading(true);
     
     try {
-      // TODO: Integrar con la base de datos
-      console.log('Creating versus:', versusData);
+      // Create the versus poll
+      const { data: poll, error: pollError } = await supabase
+        .from('polls')
+        .insert({
+          user_id: user.id,
+          type: 'versus' as const,
+          title: versusData.title.trim(),
+          description: versusData.description.trim() || null,
+          category: versusData.category as Database['public']['Enums']['poll_category'],
+        })
+        .select()
+        .single();
+
+      if (pollError) throw pollError;
+
+      // Create the two versus options
+      const optionsToInsert = [
+        {
+          poll_id: poll.id,
+          text: versusData.option1.text.trim(),
+          image_url: versusData.option1.imageUrl || null,
+          order_index: 0,
+        },
+        {
+          poll_id: poll.id,
+          text: versusData.option2.text.trim(),
+          image_url: versusData.option2.imageUrl || null,
+          order_index: 1,
+        }
+      ];
+
+      const { error: optionsError } = await supabase
+        .from('poll_options')
+        .insert(optionsToInsert);
+
+      if (optionsError) throw optionsError;
       
       toast({
         title: "¡Versus creado!",
@@ -175,10 +258,12 @@ export const CreateContentModal = ({ isOpen, onClose }: CreateContentModalProps)
       
       onClose();
       resetForms();
-    } catch (error) {
+      onPollCreated?.(); // Refresh the polls list
+    } catch (error: any) {
+      console.error('Error creating versus:', error);
       toast({
         title: "Error",
-        description: "No se pudo crear el versus",
+        description: error.message || "No se pudo crear el versus",
         variant: "destructive"
       });
     } finally {

@@ -46,7 +46,7 @@ function HomeContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const { polls, globalDaily, vote, like, loading, error } = usePolls();
+  const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
   const { user, isGuest, profile } = useAuth();
 
   const handleGuestContinue = () => {
@@ -561,6 +561,7 @@ function HomeContent() {
         <CreateContentModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
+          onPollCreated={refetch}
         />
 
         <SearchModal

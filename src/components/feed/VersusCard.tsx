@@ -84,36 +84,49 @@ export function VersusCard({
 
       <CardContent className="p-0">
         {/* Versus Battle */}
-        <div className="grid grid-cols-2 min-h-[120px]">
+        <div className="grid grid-cols-2 min-h-[160px]">
           {/* Option 1 */}
           <div
-            className={`relative p-4 cursor-pointer transition-all duration-300 ${
+            className={`relative cursor-pointer transition-all duration-300 overflow-hidden ${
               !hasVoted && !showResults 
-                ? 'hover:bg-primary/5 hover:shadow-md' 
+                ? 'hover:shadow-md' 
                 : ''
             } ${
               selectedOption === option1.id 
-                ? 'bg-primary/10 border-r-2 border-primary' 
+                ? 'border-r-2 border-primary' 
                 : 'border-r border-border'
             }`}
             onClick={() => !hasVoted && !showResults && handleVote(option1.id)}
           >
+            {/* Background Image */}
+            {option1.image_url && (
+              <div 
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url(${option1.image_url})` }}
+              />
+            )}
+            
+            {/* Overlay for readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/40" />
+            
+            {/* Vote Progress */}
             {(hasVoted || showResults) && (
               <div
-                className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent transition-all duration-500"
+                className="absolute inset-0 bg-gradient-to-r from-primary/40 to-transparent transition-all duration-500 z-10"
                 style={{ width: `${option1Percentage}%` }}
               />
             )}
             
-            <div className="relative z-10 h-full flex flex-col justify-center">
+            {/* Content */}
+            <div className="relative z-20 h-full flex flex-col justify-center p-4">
               <div className="text-center">
-                <div className="text-lg font-bold mb-2">{option1.text}</div>
+                <div className="text-lg font-bold mb-2 text-white drop-shadow-lg">{option1.text}</div>
                 {(hasVoted || showResults) && (
                   <div className="space-y-1">
-                    <div className="text-2xl font-bold text-primary">
+                    <div className="text-2xl font-bold text-white drop-shadow-lg">
                       {option1Percentage}%
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-white/80">
                       {option1.votes_count} votos
                     </div>
                   </div>
@@ -124,33 +137,46 @@ export function VersusCard({
 
           {/* Option 2 */}
           <div
-            className={`relative p-4 cursor-pointer transition-all duration-300 ${
+            className={`relative cursor-pointer transition-all duration-300 overflow-hidden ${
               !hasVoted && !showResults 
-                ? 'hover:bg-accent/5 hover:shadow-md' 
+                ? 'hover:shadow-md' 
                 : ''
             } ${
               selectedOption === option2.id 
-                ? 'bg-accent/10 border-l-2 border-accent' 
+                ? 'border-l-2 border-accent' 
                 : ''
             }`}
             onClick={() => !hasVoted && !showResults && handleVote(option2.id)}
           >
+            {/* Background Image */}
+            {option2.image_url && (
+              <div 
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url(${option2.image_url})` }}
+              />
+            )}
+            
+            {/* Overlay for readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/40" />
+            
+            {/* Vote Progress */}
             {(hasVoted || showResults) && (
               <div
-                className="absolute inset-0 bg-gradient-to-l from-accent/20 to-transparent transition-all duration-500"
+                className="absolute inset-0 bg-gradient-to-l from-accent/40 to-transparent transition-all duration-500 z-10"
                 style={{ width: `${option2Percentage}%` }}
               />
             )}
             
-            <div className="relative z-10 h-full flex flex-col justify-center">
+            {/* Content */}
+            <div className="relative z-20 h-full flex flex-col justify-center p-4">
               <div className="text-center">
-                <div className="text-lg font-bold mb-2">{option2.text}</div>
+                <div className="text-lg font-bold mb-2 text-white drop-shadow-lg">{option2.text}</div>
                 {(hasVoted || showResults) && (
                   <div className="space-y-1">
-                    <div className="text-2xl font-bold text-accent">
+                    <div className="text-2xl font-bold text-white drop-shadow-lg">
                       {option2Percentage}%
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-white/80">
                       {option2.votes_count} votos
                     </div>
                   </div>

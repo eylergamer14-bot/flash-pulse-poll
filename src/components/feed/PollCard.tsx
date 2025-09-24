@@ -134,7 +134,21 @@ export function PollCard({
                 )}
                 
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="font-medium">{option.text}</span>
+                  <div className="flex items-center space-x-3">
+                    {option.image_url && (
+                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                        <img 
+                          src={option.image_url} 
+                          alt={option.text}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                    <span className="font-medium">{option.text}</span>
+                  </div>
                   {showPercentage && (
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-semibold">{percentage}%</span>

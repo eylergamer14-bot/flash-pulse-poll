@@ -9,11 +9,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BarChart3, Zap, Plus, X, Upload, Eye, Sparkles, Crown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { ImageUploadButton } from '@/components/ui/image-upload-button';
 import { RayoSuggestionModal } from '@/components/rayo/RayoSuggestionModal';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useImageUpload } from '@/hooks/useImageUpload';
 import { Database } from '@/integrations/supabase/types';
 
 interface CreateContentModalProps {
@@ -36,7 +36,6 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   const { toast } = useToast();
   const { isPro } = useSubscription();
   const { user } = useAuth();
-  const { uploadImage, isUploading } = useImageUpload();
 
   const [pollData, setPollData] = useState({
     title: '',
@@ -97,10 +96,6 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
     });
   };
 
-  const handleImageUpload = async (file: File): Promise<string> => {
-    const url = await uploadImage(file);
-    return url || 'https://via.placeholder.com/400x300?text=Error+subiendo+imagen';
-  };
 
   const handleCreatePoll = async () => {
     if (!user) {
@@ -516,11 +511,12 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
                           onChange={(e) => updatePollOption(option.id, 'text', e.target.value)}
                           maxLength={50}
                         />
-                        <Input
-                          placeholder="URL de imagen (opcional)"
-                          value={option.imageUrl}
-                          onChange={(e) => updatePollOption(option.id, 'imageUrl', e.target.value)}
-                          type="url"
+                        <ImageUploadButton
+                          onImageUpload={(url) => updatePollOption(option.id, 'imageUrl', url)}
+                          onImageRemove={() => updatePollOption(option.id, 'imageUrl', '')}
+                          currentImage={option.imageUrl}
+                          placeholder={`Imagen para opción ${index + 1}`}
+                          className="mt-2"
                         />
                       </div>
                       {pollData.options.length > 2 && (
@@ -617,14 +613,17 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
                       })}
                       maxLength={50}
                     />
-                    <Input
-                      placeholder="URL de imagen (opcional)"
-                      value={versusData.option1.imageUrl}
-                      onChange={(e) => setVersusData({ 
-                        ...versusData, 
-                        option1: { ...versusData.option1, imageUrl: e.target.value }
+                    <ImageUploadButton
+                      onImageUpload={(url) => setVersusData({
+                        ...versusData,
+                        option1: { ...versusData.option1, imageUrl: url }
                       })}
-                      type="url"
+                      onImageRemove={() => setVersusData({
+                        ...versusData,
+                        option1: { ...versusData.option1, imageUrl: '' }
+                      })}
+                      currentImage={versusData.option1.imageUrl}
+                      placeholder="Imagen para opción 1"
                     />
                   </div>
 
@@ -639,14 +638,17 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
                       })}
                       maxLength={50}
                     />
-                    <Input
-                      placeholder="URL de imagen (opcional)"
-                      value={versusData.option2.imageUrl}
-                      onChange={(e) => setVersusData({ 
-                        ...versusData, 
-                        option2: { ...versusData.option2, imageUrl: e.target.value }
+                    <ImageUploadButton
+                      onImageUpload={(url) => setVersusData({
+                        ...versusData,
+                        option2: { ...versusData.option2, imageUrl: url }
                       })}
-                      type="url"
+                      onImageRemove={() => setVersusData({
+                        ...versusData,
+                        option2: { ...versusData.option2, imageUrl: '' }
+                      })}
+                      currentImage={versusData.option2.imageUrl}
+                      placeholder="Imagen para opción 2"
                     />
                   </div>
                 </div>

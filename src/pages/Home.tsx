@@ -128,7 +128,10 @@ function HomeContent() {
   }, [handleAuthRequired]);
 
   const handleShare = useCallback((pollId: string) => {
-    toast.success('¡Enlace copiado!');
+    toast({
+      title: "¡Enlace copiado!",
+      description: "El enlace de la encuesta se ha copiado al portapapeles"
+    });
   }, [toast]);
 
   const renderFeed = () => {
@@ -254,13 +257,15 @@ function HomeContent() {
   return (
     <>
       <DesktopTopbar 
-        onCreateClick={() => setShowCreateModal(true)}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
         onSearch={handleSearch}
-        searchQuery={searchQuery}
+        onAuthClick={() => setShowAuthModal(true)}
+        onCreateClick={() => setShowCreateModal(true)}
       />
       <MobileTopbar 
-        onCreateClick={() => setShowCreateModal(true)}
-        onSearchClick={() => setShowSearchModal(true)}
+        onSearch={handleSearch}
+        onAuthClick={() => setShowAuthModal(true)}
       />
       
       <div className="flex-1 overflow-auto">
@@ -273,6 +278,7 @@ function HomeContent() {
         activeTab={activeTab} 
         onTabChange={setActiveTab}
         onCreateClick={() => setShowCreateModal(true)}
+        onAuthClick={() => setShowAuthModal(true)}
       />
 
       {/* Modals */}
@@ -285,17 +291,19 @@ function HomeContent() {
       <CreateContentModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
-        onSuccess={() => {
+        onPollCreated={() => {
           setShowCreateModal(false);
           refetch();
         }}
       />
 
       <SearchModal
-        isOpen={showSearchModal}
+        open={showSearchModal}
         onClose={() => setShowSearchModal(false)}
-        onSearch={handleSearch}
-        searchQuery={searchQuery}
+        onVote={handleVote}
+        onLike={handleLike}
+        onComment={handleComment}
+        onShare={handleShare}
       />
     </>
   );

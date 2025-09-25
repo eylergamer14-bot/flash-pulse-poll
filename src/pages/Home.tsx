@@ -418,8 +418,8 @@ function HomeContent() {
     <>
       <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        {/* Left Sidebar - Tablet & Desktop */}
-        <Sidebar className="hidden md:flex w-64 lg:w-72" collapsible="icon">
+        {/* Left Sidebar - Desktop Only */}
+        <Sidebar className="hidden lg:flex w-72" collapsible="icon">
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navegación</SidebarGroupLabel>

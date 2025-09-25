@@ -24,11 +24,6 @@ export default defineConfig(({ mode }) => ({
         manualChunks: undefined,
       },
     },
-    assetsDir: 'assets',
     copyPublicDir: true,
-  },
-  assetsInclude: ['**/*.js', '**/*.css', '**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.svg', '**/*.gif'],
-  optimizeDeps: {
-    include: ['react', 'react-dom'],
   },
 }));

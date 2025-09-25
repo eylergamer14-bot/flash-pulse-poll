@@ -27,20 +27,9 @@ import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import { SearchModal } from '@/components/search/SearchModal';
 import { useNavigate } from 'react-router-dom';
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
-
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,16 +39,28 @@ function HomeContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
-  const { user, isGuest, profile } = useAuth();
-  const { toast } = useToast();
+  const {
+    polls,
+    globalDaily,
+    vote,
+    like,
+    loading,
+    error,
+    refetch
+  } = usePolls();
+  const {
+    user,
+    isGuest,
+    profile
+  } = useAuth();
+  const {
+    toast
+  } = useToast();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
-
   const handleGuestContinue = () => {
     setShowAuthModal(false);
   };
-
   const handleAuthRequired = () => {
     if (isGuest) {
       setShowAuthModal(true);
@@ -67,47 +68,58 @@ function HomeContent() {
     }
     return true;
   };
-
-  const categories = [
-    { id: 'all', label: 'Todas', icon: Hash },
-    { id: 'general', label: 'General', icon: Globe },
-    { id: 'entertainment', label: 'Entretenimiento', icon: Tv },
-    { id: 'sports', label: 'Deportes', icon: Trophy },
-    { id: 'tech', label: 'Tecnología', icon: Smartphone },
-    { id: 'lifestyle', label: 'Estilo de Vida', icon: Heart },
-    { id: 'politics', label: 'Política', icon: VoteIcon },
-  ];
+  const categories = [{
+    id: 'all',
+    label: 'Todas',
+    icon: Hash
+  }, {
+    id: 'general',
+    label: 'General',
+    icon: Globe
+  }, {
+    id: 'entertainment',
+    label: 'Entretenimiento',
+    icon: Tv
+  }, {
+    id: 'sports',
+    label: 'Deportes',
+    icon: Trophy
+  }, {
+    id: 'tech',
+    label: 'Tecnología',
+    icon: Smartphone
+  }, {
+    id: 'lifestyle',
+    label: 'Estilo de Vida',
+    icon: Heart
+  }, {
+    id: 'politics',
+    label: 'Política',
+    icon: VoteIcon
+  }];
 
   // Filter polls by category and search query
   const filteredPolls = polls.filter(poll => {
     const matchesCategory = selectedCategory === 'all' || poll.category === selectedCategory;
-    const matchesSearch = !searchQuery.trim() || 
-      poll.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      poll.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      poll.category.toLowerCase().includes(searchQuery.toLowerCase());
-    
+    const matchesSearch = !searchQuery.trim() || poll.title.toLowerCase().includes(searchQuery.toLowerCase()) || poll.description?.toLowerCase().includes(searchQuery.toLowerCase()) || poll.category.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
-
   const handleCreateClick = () => {
     if (!handleAuthRequired()) return;
     setShowCreateModal(true);
   };
-
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     setIsSearching(!!query.trim());
-    
+
     // On mobile, close search modal after searching
     if (window.innerWidth < 768) {
       setShowSearchModal(false);
     }
   };
-
   const handleMobileSearch = () => {
     setShowSearchModal(true);
   };
-
   const handleVote = async (pollId: string, optionId: string) => {
     try {
       await vote(pollId, optionId);
@@ -115,7 +127,6 @@ function HomeContent() {
       console.error('Error voting:', error);
     }
   };
-
   const handleLike = async (pollId: string) => {
     if (!handleAuthRequired()) return;
     try {
@@ -124,17 +135,16 @@ function HomeContent() {
       console.error('Error liking:', error);
     }
   };
-
   const handleComment = (pollId: string) => {
     if (!handleAuthRequired()) return;
     // Comment functionality is handled by CommentsModal component
   };
-
   const handleShare = async (pollId: string) => {
     try {
       // Increment share count in database
-      await supabase.rpc('increment_shares_count', { poll_id: pollId });
-      
+      await supabase.rpc('increment_shares_count', {
+        poll_id: pollId
+      });
       toast({
         title: "¡Gracias por compartir!",
         description: "Has ayudado a hacer crecer la comunidad"
@@ -143,41 +153,25 @@ function HomeContent() {
       console.error('Error tracking share:', error);
     }
   };
-
   const renderFeed = () => {
-    return (
-      <div className="space-y-6">
+    return <div className="space-y-6">
         {/* Search Results Header */}
-        {isSearching && (
-          <div className="bg-muted/30 rounded-lg p-4 border border-border/50">
+        {isSearching && <div className="bg-muted/30 rounded-lg p-4 border border-border/50">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 {filteredPolls.length} resultado{filteredPolls.length !== 1 ? 's' : ''} para "{searchQuery}"
               </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery('');
-                  setIsSearching(false);
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={() => {
+            setSearchQuery('');
+            setIsSearching(false);
+          }}>
                 Limpiar búsqueda
               </Button>
             </div>
-          </div>
-        )}
+          </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && (
-          <GlobalDailySection
-            poll={globalDaily}
-            onVote={(optionId) => handleVote(globalDaily.id, optionId)}
-            onLike={() => handleLike(globalDaily.id)}
-            onComment={() => handleComment(globalDaily.id)}
-            onShare={() => handleShare(globalDaily.id)}
-          />
-        )}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} />}
 
         {/* Community Feed */}
         <section>
@@ -188,57 +182,21 @@ function HomeContent() {
             </h2>
           </div>
 
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
+          {loading ? <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-          ) : filteredPolls.length === 0 ? (
-            isSearching ? (
-              <div className="text-center py-12">
+            </div> : filteredPolls.length === 0 ? isSearching ? <div className="text-center py-12">
                 <p className="text-muted-foreground">
                   No se encontraron encuestas para "{searchQuery}"
                 </p>
-              </div>
-            ) : (
-              <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} />
-            )
-          ) : (
-            <div className="space-y-4">
-              {filteredPolls.map((poll) => (
-                poll.type === 'versus' ? (
-                <VersusCard
-                  key={poll.id}
-                  poll={poll}
-                  onVote={(optionId) => handleVote(poll.id, optionId)}
-                  onLike={() => handleLike(poll.id)}
-                  onComment={() => handleComment(poll.id)}
-                  onShare={() => handleShare(poll.id)}
-                />
-              ) : (
-                <PollCard
-                    key={poll.id}
-                    poll={poll}
-                    onVote={(optionId) => handleVote(poll.id, optionId)}
-                    onLike={() => handleLike(poll.id)}
-                    onComment={() => handleComment(poll.id)}
-                    onShare={() => handleShare(poll.id)}
-                  />
-                )
-              ))}
-            </div>
-          )}
+              </div> : <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} /> : <div className="space-y-4">
+              {filteredPolls.map(poll => poll.type === 'versus' ? <VersusCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} /> : <PollCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} />)}
+            </div>}
         </section>
-      </div>
-    );
+      </div>;
   };
-
   const renderTrending = () => {
-    const trendingPolls = polls
-      .filter(poll => poll.trending_score >= 2)
-      .sort((a, b) => b.trending_score - a.trending_score);
-
-    return (
-      <div className="space-y-4">
+    const trendingPolls = polls.filter(poll => poll.trending_score >= 2).sort((a, b) => b.trending_score - a.trending_score);
+    return <div className="space-y-4">
         <div className="flex items-center space-x-2 mb-6">
           <TrendingUp className="w-6 h-6 text-primary" />
           <h1 className="text-2xl font-bold">🔥 Tendencias</h1>
@@ -247,55 +205,25 @@ function HomeContent() {
           </Badge>
         </div>
 
-        {trendingPolls.length === 0 ? (
-          <Card className="glass-card">
+        {trendingPolls.length === 0 ? <Card className="glass-card">
             <CardContent className="p-8 text-center">
               <p className="text-muted-foreground">
                 No hay tendencias en este momento
               </p>
             </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {trendingPolls.map((poll) => (
-              poll.type === 'versus' ? (
-                <VersusCard
-                  key={poll.id}
-                  poll={poll}
-                  onVote={(optionId) => handleVote(poll.id, optionId)}
-                  onLike={() => handleLike(poll.id)}
-                  onComment={() => handleComment(poll.id)}
-                  onShare={() => handleShare(poll.id)}
-                />
-              ) : (
-                <PollCard
-                  key={poll.id}
-                  poll={poll}
-                  onVote={(optionId) => handleVote(poll.id, optionId)}
-                  onLike={() => handleLike(poll.id)}
-                  onComment={() => handleComment(poll.id)}
-                  onShare={() => handleShare(poll.id)}
-                />
-              )
-            ))}
-          </div>
-        )}
-      </div>
-    );
+          </Card> : <div className="space-y-4">
+            {trendingPolls.map(poll => poll.type === 'versus' ? <VersusCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} /> : <PollCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} />)}
+          </div>}
+      </div>;
   };
-
   const renderVersus = () => {
-    const versusPolls = polls
-      .filter(poll => poll.type === 'versus')
-      .sort((a, b) => {
-        if (b.trending_score !== a.trending_score) return b.trending_score - a.trending_score;
-        if (b.votes_count !== a.votes_count) return b.votes_count - a.votes_count;
-        if (b.likes_count !== a.likes_count) return b.likes_count - a.likes_count;
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      });
-
-    return (
-      <div className="space-y-4">
+    const versusPolls = polls.filter(poll => poll.type === 'versus').sort((a, b) => {
+      if (b.trending_score !== a.trending_score) return b.trending_score - a.trending_score;
+      if (b.votes_count !== a.votes_count) return b.votes_count - a.votes_count;
+      if (b.likes_count !== a.likes_count) return b.likes_count - a.likes_count;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+    return <div className="space-y-4">
         <div className="flex items-center space-x-2 mb-6">
           <Shield className="w-6 h-6 text-primary" />
           <h1 className="text-2xl font-bold">⚔️ Versus</h1>
@@ -304,34 +232,18 @@ function HomeContent() {
           </Badge>
         </div>
 
-        {versusPolls.length === 0 ? (
-          <Card className="glass-card">
+        {versusPolls.length === 0 ? <Card className="glass-card">
             <CardContent className="p-8 text-center">
               <p className="text-muted-foreground">
                 No hay batallas versus en este momento
               </p>
             </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {versusPolls.map((poll) => (
-              <VersusCard
-                key={poll.id}
-                poll={poll}
-                onVote={(optionId) => handleVote(poll.id, optionId)}
-                onLike={() => handleLike(poll.id)}
-                onComment={() => handleComment(poll.id)}
-                onShare={() => handleShare(poll.id)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    );
+          </Card> : <div className="space-y-4">
+            {versusPolls.map(poll => <VersusCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} />)}
+          </div>}
+      </div>;
   };
-
-  const renderBrands = () => (
-    <div>
+  const renderBrands = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <Building2 className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">🏢 Marcas</h1>
@@ -347,12 +259,8 @@ function HomeContent() {
           </p>
         </CardContent>
       </Card>
-    </div>
-  );
-
-
-  const renderMap = () => (
-    <div>
+    </div>;
+  const renderMap = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <MapPin className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
@@ -368,21 +276,16 @@ function HomeContent() {
           </p>
         </CardContent>
       </Card>
-    </div>
-  );
-
+    </div>;
   const renderAdmin = () => {
     return <AdminPanel />;
   };
-
   const renderHistory = () => {
     // Redirect to profile page for logged in users
     navigate('/profile');
     return null;
   };
-
-  const renderRewards = () => (
-    <div>
+  const renderRewards = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <Trophy className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">🏆 Recompensas</h1>
@@ -401,42 +304,28 @@ function HomeContent() {
           </p>
         </CardContent>
       </Card>
-    </div>
-  );
-
-  const renderCategories = () => (
-    <div>
+    </div>;
+  const renderCategories = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <Tag className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">🏷️ Categorías</h1>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {categories.map((category) => {
-          const IconComponent = category.icon;
-          return (
-            <Card 
-              key={category.id} 
-              className={`glass-card cursor-pointer transition-all hover:scale-105 ${
-                selectedCategory === category.id ? 'ring-2 ring-primary' : ''
-              }`}
-              onClick={() => {
-                setSelectedCategory(category.id);
-                setActiveTab('feed');
-              }}
-            >
+        {categories.map(category => {
+        const IconComponent = category.icon;
+        return <Card key={category.id} className={`glass-card cursor-pointer transition-all hover:scale-105 ${selectedCategory === category.id ? 'ring-2 ring-primary' : ''}`} onClick={() => {
+          setSelectedCategory(category.id);
+          setActiveTab('feed');
+        }}>
               <CardContent className="p-4 text-center">
                 <IconComponent className="w-8 h-8 mx-auto mb-2 text-primary" />
                 <p className="font-medium">{category.label}</p>
               </CardContent>
-            </Card>
-          );
-        })}
+            </Card>;
+      })}
       </div>
-    </div>
-  );
-
-  const renderLeaderboard = () => (
-    <div>
+    </div>;
+  const renderLeaderboard = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <BarChart3 className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">📈 Leaderboard</h1>
@@ -455,11 +344,8 @@ function HomeContent() {
           </p>
         </CardContent>
       </Card>
-    </div>
-  );
-
-  const renderNotifications = () => (
-    <div>
+    </div>;
+  const renderNotifications = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <Bell className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">🔔 Notificaciones</h1>
@@ -475,9 +361,7 @@ function HomeContent() {
           <PushNotificationSettings />
         </CardContent>
       </Card>
-    </div>
-  );
-
+    </div>;
   const renderMainContent = () => {
     switch (activeTab) {
       case 'feed':
@@ -506,14 +390,11 @@ function HomeContent() {
         return renderFeed();
     }
   };
-
-  return (
-    <>
+  return <>
       <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
         {/* Left Sidebar - Desktop Only (≥1024px) */}
-        {breakpoint === 'desktop' && (
-          <Sidebar className="flex w-72" collapsible="icon">
+        {breakpoint === 'desktop' && <Sidebar className="flex w-72" collapsible="icon">
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navegación</SidebarGroupLabel>
@@ -525,14 +406,12 @@ function HomeContent() {
                       <span>Categorías</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  {!isGuest && (
-                    <SidebarMenuItem>
+                  {!isGuest && <SidebarMenuItem>
                       <SidebarMenuButton onClick={() => setActiveTab('history')}>
                         <Clock className="w-4 h-4" />
                         <span>Mi Historial</span>
                       </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
+                    </SidebarMenuItem>}
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => setActiveTab('rewards')}>
                       <Trophy className="w-4 h-4" />
@@ -549,56 +428,28 @@ function HomeContent() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-        </Sidebar>
-        )}
+        </Sidebar>}
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col">
-          <DesktopTopbar 
-            activeTab={activeTab} 
-            onTabChange={setActiveTab} 
-            onSearch={handleSearch}
-            onCreateClick={handleCreateClick}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
+          <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
 
           {/* Mobile Topbar - Mobile only */}
-          {breakpoint === 'mobile' && (
-            <MobileTopbar
-              onSearch={handleMobileSearch}
-              onAuthClick={() => setShowAuthModal(true)}
-            />
-          )}
+          {breakpoint === 'mobile' && <MobileTopbar onSearch={handleMobileSearch} onAuthClick={() => setShowAuthModal(true)} />}
 
           {/* Mobile Navigation - Mobile and Tablet Vertical */}
-          <MobileNavigation 
-            activeTab={activeTab} 
-            onTabChange={setActiveTab}
-            onCreateClick={handleCreateClick}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
+          <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
 
           <main className="flex-1 flex">
             {/* Central Content */}
-            <div className={`flex-1 py-6 pt-20 md:pt-24 ${
-              breakpoint === 'mobile' ? 'px-4 pb-24' : 
-              breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : 
-              breakpoint === 'tablet-horizontal' ? 'px-4 pb-6' : 
-              'container mx-auto px-4 pb-6'
-            }`}>
-              <div className={`mx-auto ${
-                breakpoint === 'mobile' ? 'max-w-2xl' :
-                breakpoint === 'tablet-vertical' ? 'max-w-full' :
-                breakpoint === 'tablet-horizontal' ? 'max-w-full' :
-                'max-w-2xl'
-              }`}>
+            <div className={`flex-1 py-6 pt-20 md:pt-24 ${breakpoint === 'mobile' ? 'px-4 pb-24' : breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : breakpoint === 'tablet-horizontal' ? 'px-4 pb-6' : 'container mx-auto px-4 pb-6'}`}>
+              <div className={`mx-auto ${breakpoint === 'mobile' ? 'max-w-2xl' : breakpoint === 'tablet-vertical' ? 'max-w-full' : breakpoint === 'tablet-horizontal' ? 'max-w-full' : 'max-w-2xl'}`}>
                 {renderMainContent()}
               </div>
             </div>
 
             {/* Right Sidebar - Desktop Only */}
-            {breakpoint === 'desktop' && (
-              <div className="w-80 xl:w-80 p-4 lg:p-6 pt-24">
+            {breakpoint === 'desktop' && <div className="w-80 xl:w-80 p-4 lg:p-6 pt-24 px-[25px] py-[98px]">
                 <div className="space-y-6">
                   {/* Tendencias Widget */}
                   <TrendingWidget />
@@ -615,44 +466,24 @@ function HomeContent() {
                   {/* Leaderboard */}
                   <LeaderboardSection />
                 </div>
-              </div>
-            )}
+              </div>}
           </main>
         </div>
 
         {/* Modals */}
-        <UnifiedAuthModal
-          isOpen={showAuthModal}
-          onClose={() => setShowAuthModal(false)}
-          onGuestContinue={handleGuestContinue}
-        />
+        <UnifiedAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onGuestContinue={handleGuestContinue} />
         
-        <CreateContentModal
-          isOpen={showCreateModal}
-          onClose={() => setShowCreateModal(false)}
-          onPollCreated={refetch}
-        />
+        <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refetch} />
 
-        <SearchModal
-          open={showSearchModal}
-          onClose={() => setShowSearchModal(false)}
-          onVote={handleVote}
-          onLike={handleLike}
-          onComment={handleComment}
-          onShare={handleShare}
-        />
+        <SearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} onVote={handleVote} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
       </div>
     </SidebarProvider>
     
     <LegalFooter className="hidden lg:block" />
-    </>
-  );
+    </>;
 }
-
 export default function NewHome() {
-  return (
-    <AuthProvider>
+  return <AuthProvider>
       <HomeContent />
-    </AuthProvider>
-  );
+    </AuthProvider>;
 }

@@ -82,22 +82,24 @@ export function usePolls() {
   const fetchPolls = async () => {
     try {
       setLoading(true);
-      // First, get polls without trying to join profiles
+      // Use RPC with temporal decay for trending polls
       const { data: pollsData, error } = await supabase
-        .from('polls')
-        .select(`
-          *,
-          options:poll_options(*)
-        `)
-        .eq('is_global', false)
-        .eq('is_active', true)
-        .order('trending_score', { ascending: false })
-        .limit(12);
+        .rpc('get_trending_polls_with_decay', { limit_count: 12 });
 
       if (error) throw error;
 
+      // Get poll options for each poll
+      const pollsWithOptions = await Promise.all((pollsData || []).map(async (poll) => {
+        const { data: options } = await supabase
+          .from('poll_options')
+          .select('*')
+          .eq('poll_id', poll.id);
+        
+        return { ...poll, options: options || [] };
+      }));
+
       // Process polls to add user profile and vote/like data
-      const processedPolls = await Promise.all((pollsData || []).map(async (poll) => {
+      const processedPolls = await Promise.all((pollsWithOptions || []).map(async (poll) => {
         // Get user profile separately
         const { data: profileData } = await supabase
           .from('profiles')

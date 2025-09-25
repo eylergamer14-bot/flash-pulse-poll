@@ -64,7 +64,7 @@ export function VersusCard({
           <div className="flex items-center space-x-2">
             <Zap className="w-5 h-5" />
             <span className="font-bold text-sm">VERSUS</span>
-            {poll.trending_score > 50 && (
+            {poll.trending_score >= 20 && (
               <Badge className="bg-white/20 text-white border-white/30">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 Trending

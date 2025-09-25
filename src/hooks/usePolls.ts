@@ -92,7 +92,7 @@ export function usePolls() {
         .eq('is_global', false)
         .eq('is_active', true)
         .order('trending_score', { ascending: false })
-        .limit(20);
+        .limit(12);
 
       if (error) throw error;
 

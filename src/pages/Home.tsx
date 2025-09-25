@@ -232,7 +232,7 @@ function HomeContent() {
 
   const renderTrending = () => {
     const trendingPolls = polls
-      .filter(poll => poll.trending_score > 50)
+      .filter(poll => poll.trending_score >= 20)
       .sort((a, b) => b.trending_score - a.trending_score);
 
     return (

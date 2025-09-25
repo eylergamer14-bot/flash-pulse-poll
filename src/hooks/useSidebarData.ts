@@ -164,7 +164,7 @@ export function useUserHistory() {
           .select(`
             *,
             options:poll_options(*),
-            user:profiles!user_id(username, display_name, avatar_url, is_verified)
+            user:profiles(username, display_name, avatar_url, is_verified)
           `)
           .eq('user_id', user.id)
           .eq('is_active', true)
@@ -181,7 +181,7 @@ export function useUserHistory() {
             polls!poll_id(
               *,
               options:poll_options(*),
-              user:profiles!user_id(username, display_name, avatar_url, is_verified)
+              user:profiles(username, display_name, avatar_url, is_verified)
             )
           `)
           .eq('user_id', user.id)

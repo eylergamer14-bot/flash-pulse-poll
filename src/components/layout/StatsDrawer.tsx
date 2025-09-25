@@ -5,7 +5,7 @@ import { BarChart3 } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
-import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
+
 import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 
 export function StatsDrawer() {
@@ -39,8 +39,6 @@ export function StatsDrawer() {
           {/* Versus of the Day Widget */}
           <VersusOfTheDayWidget />
           
-          {/* User History Section */}
-          <UserHistorySection onShowHistory={() => setShowHistory(!showHistory)} />
           
           {/* Leaderboard Section */}
           <LeaderboardSection />

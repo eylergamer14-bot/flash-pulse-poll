@@ -460,8 +460,6 @@ function HomeContent() {
                   {/* Versus del Día Widget */}
                   <VersusOfTheDayWidget />
 
-                  {/* Historial del Usuario */}
-                  <UserHistorySection onShowHistory={() => setShowHistory(!showHistory)} />
 
                   {/* Leaderboard */}
                   <LeaderboardSection />

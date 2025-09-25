@@ -445,6 +445,9 @@ function HomeContent() {
             <div className={`flex-1 py-6 pt-20 md:pt-24 ${breakpoint === 'mobile' ? 'px-4 pb-24' : breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : breakpoint === 'tablet-horizontal' ? 'px-4 pb-6' : 'container mx-auto px-4 pb-6'}`}>
               <div className={`mx-auto ${breakpoint === 'mobile' ? 'max-w-2xl' : breakpoint === 'tablet-vertical' ? 'max-w-full' : breakpoint === 'tablet-horizontal' ? 'max-w-full' : 'max-w-2xl'}`}>
                 {renderMainContent()}
+                
+                {/* Legal Footer - positioned at bottom of main content */}
+                <LegalFooter className="hidden lg:block mt-8" variant="minimal" />
               </div>
             </div>
 
@@ -474,9 +477,6 @@ function HomeContent() {
         <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refetch} />
 
         <SearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} onVote={handleVote} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
-        
-        {/* Legal Footer - inside layout to respect sidebar */}
-        <LegalFooter className="hidden lg:block" variant="minimal" />
       </div>
     </SidebarProvider>
     </>;

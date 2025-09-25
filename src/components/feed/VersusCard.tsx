@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +19,7 @@ interface VersusCardProps {
   showResults?: boolean;
 }
 
-const VersusCard = memo(function VersusCard({ 
+export function VersusCard({ 
   poll, 
   onVote, 
   onLike, 
@@ -32,20 +32,7 @@ const VersusCard = memo(function VersusCard({
   );
   
   const hasVoted = selectedOption !== null;
-  
-  // Safety check for options
-  if (!poll.options || poll.options.length < 2) {
-    console.error('VersusCard: Invalid options data', poll);
-    return (
-      <Card className="glass-card p-4">
-        <div className="text-center text-muted-foreground">
-          Error: Poll data is incomplete
-        </div>
-      </Card>
-    );
-  }
-  
-  const totalVotes = poll.options.reduce((sum, option) => sum + (option.votes_count || 0), 0);
+  const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   
   const handleVote = (optionId: string) => {
     if (hasVoted) return;
@@ -53,7 +40,7 @@ const VersusCard = memo(function VersusCard({
     onVote(optionId);
   };
 
-  const getVotePercentage = (votes: number = 0) => {
+  const getVotePercentage = (votes: number) => {
     return totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
   };
 
@@ -66,8 +53,8 @@ const VersusCard = memo(function VersusCard({
 
   // For versus, we assume exactly 2 options
   const [option1, option2] = poll.options;
-  const option1Percentage = getVotePercentage(option1?.votes_count || 0);
-  const option2Percentage = getVotePercentage(option2?.votes_count || 0);
+  const option1Percentage = getVotePercentage(option1.votes_count);
+  const option2Percentage = getVotePercentage(option2.votes_count);
 
   return (
     <Card className="glass-card hover:shadow-lg transition-all duration-300 overflow-hidden">
@@ -140,7 +127,7 @@ const VersusCard = memo(function VersusCard({
                       {option1Percentage}%
                     </div>
                     <div className="text-xs text-white/80">
-                      {option1?.votes_count || 0} votos
+                      {option1.votes_count} votos
                     </div>
                   </div>
                 )}
@@ -190,7 +177,7 @@ const VersusCard = memo(function VersusCard({
                       {option2Percentage}%
                     </div>
                     <div className="text-xs text-white/80">
-                      {option2?.votes_count || 0} votos
+                      {option2.votes_count} votos
                     </div>
                   </div>
                 )}
@@ -273,6 +260,4 @@ const VersusCard = memo(function VersusCard({
       </CardContent>
     </Card>
   );
-});
-
-export { VersusCard };
+}

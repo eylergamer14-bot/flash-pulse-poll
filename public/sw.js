@@ -1,23 +1,37 @@
 // Service Worker for Push Notifications
-const CACHE_VERSION = 'v5';
-const APP_CACHE = `flashpolls-${CACHE_VERSION}`;
+const CACHE_NAME = 'flashpolls-v1';
+const STATIC_CACHE = [
+  '/',
+  '/manifest.json',
+  '/logo.png'
+];
 
 // Install event
 self.addEventListener('install', (event) => {
   console.log('Service Worker installing');
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(STATIC_CACHE);
+    })
+  );
   self.skipWaiting();
 });
 
 // Activate event
 self.addEventListener('activate', (event) => {
   console.log('Service Worker activating');
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(
-      keys.filter((k) => !k.includes(CACHE_VERSION)).map((k) => caches.delete(k))
-    );
-    self.clients.claim();
-  })());
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
+  );
+  self.clients.claim();
 });
 
 // Push event - Handle incoming push notifications
@@ -156,11 +170,6 @@ async function syncVotes() {
 
 // Handle fetch events (basic caching strategy)
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  // Dejar que el navegador maneje los assets con hash
-  if (url.pathname.startsWith('/assets/')) return;
-
   // Only cache GET requests
   if (event.request.method !== 'GET') {
     return;

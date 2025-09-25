@@ -104,7 +104,6 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
         description: "Debes iniciar sesión para crear encuestas",
         variant: "destructive"
       });
-      onClose();
       return;
     }
 
@@ -187,7 +186,6 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
         description: "Debes iniciar sesión para crear encuestas",
         variant: "destructive"
       });
-      onClose();
       return;
     }
 

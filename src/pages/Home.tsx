@@ -282,6 +282,47 @@ function HomeContent() {
     );
   };
 
+  const renderVersus = () => {
+    const versusPolls = polls
+      .filter(poll => poll.type === 'versus')
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center space-x-2 mb-6">
+          <Shield className="w-6 h-6 text-primary" />
+          <h1 className="text-2xl font-bold">⚔️ Versus</h1>
+          <Badge className="gradient-brand text-white">
+            Battle
+          </Badge>
+        </div>
+
+        {versusPolls.length === 0 ? (
+          <Card className="glass-card">
+            <CardContent className="p-8 text-center">
+              <p className="text-muted-foreground">
+                No hay batallas versus en este momento
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {versusPolls.map((poll) => (
+              <VersusCard
+                key={poll.id}
+                poll={poll}
+                onVote={(optionId) => handleVote(poll.id, optionId)}
+                onLike={() => handleLike(poll.id)}
+                onComment={() => handleComment(poll.id)}
+                onShare={() => handleShare(poll.id)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderBrands = () => (
     <div>
       <div className="flex items-center space-x-2 mb-6">
@@ -354,7 +395,7 @@ function HomeContent() {
       case 'trending':
         return renderTrending();
       case 'versus':
-        return renderTrending(); // Reuse trending for now
+        return renderVersus();
       case 'map':
         return renderMap();
       case 'brands':

@@ -285,7 +285,12 @@ function HomeContent() {
   const renderVersus = () => {
     const versusPolls = polls
       .filter(poll => poll.type === 'versus')
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .sort((a, b) => {
+        if (b.trending_score !== a.trending_score) return b.trending_score - a.trending_score;
+        if (b.votes_count !== a.votes_count) return b.votes_count - a.votes_count;
+        if (b.likes_count !== a.likes_count) return b.likes_count - a.likes_count;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
 
     return (
       <div className="space-y-4">

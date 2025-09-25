@@ -474,10 +474,11 @@ function HomeContent() {
         <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refetch} />
 
         <SearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} onVote={handleVote} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
+        
+        {/* Legal Footer - inside layout to respect sidebar */}
+        <LegalFooter className="hidden lg:block" variant="minimal" />
       </div>
     </SidebarProvider>
-    
-    <LegalFooter className="hidden lg:block" />
     </>;
 }
 export default function NewHome() {

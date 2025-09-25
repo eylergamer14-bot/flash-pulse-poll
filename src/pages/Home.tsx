@@ -9,36 +9,13 @@ import { VersusCard } from '@/components/feed/VersusCard';
 import { AdminPanel } from '@/components/admin/AdminPanel';
 import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
 import { CreateContentModal } from '@/components/create/CreateContentModal';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell } from 'lucide-react';
-import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
-import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
-import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
-import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
-import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
-import { Badge } from '@/components/ui/badge';
+import { Users, TrendingUp, Globe, Hash, Tv, Trophy, Smartphone, Heart, Vote as VoteIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { LegalFooter } from '@/components/legal/LegalFooter';
-import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import { SearchModal } from '@/components/search/SearchModal';
-import { useNavigate } from 'react-router-dom';
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
-import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 import { PollCardSkeleton, VersusCardSkeleton } from '@/components/ui/skeleton';
 import { InfiniteScroll } from '@/components/ui/infinite-scroll';
 
@@ -54,7 +31,6 @@ function HomeContent() {
   const { polls, globalDaily, vote, like, loading, loadingMore, hasMore, error, refetch, loadMore, retry } = usePolls();
   const { user, isGuest, profile } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
 
   const handleGuestContinue = () => {
     setShowAuthModal(false);

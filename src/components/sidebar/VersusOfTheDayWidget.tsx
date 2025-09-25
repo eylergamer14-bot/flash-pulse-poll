@@ -17,26 +17,65 @@ export function VersusOfTheDayWidget() {
   useEffect(() => {
     const fetchVersusOfDay = async () => {
       try {
-        const { data, error } = await supabase
+        // Fetch the versus poll first
+        const { data: pollData, error: pollError } = await supabase
           .from('polls')
           .select(`
             *,
-            options:poll_options(*),
-            user:profiles!user_id(username, display_name, avatar_url, is_verified),
-            user_vote:votes!left(option_id),
-            user_like:likes!left(id)
+            options:poll_options(*)
           `)
           .eq('type', 'versus')
           .eq('is_active', true)
           .order('votes_count', { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
-        if (error && error.code !== 'PGRST116') {
-          throw error;
+        if (pollError) throw pollError;
+        if (!pollData) {
+          setVersusOfDay(null);
+          return;
         }
 
-        setVersusOfDay(data as any);
+        // Get user profile separately
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('username, display_name, avatar_url, is_verified')
+          .eq('user_id', pollData.user_id)
+          .maybeSingle();
+
+        // Get user vote and like if user is authenticated
+        let userVote = null;
+        let userLike = null;
+        
+        if (user?.id) {
+          const [voteResult, likeResult] = await Promise.all([
+            supabase
+              .from('votes')
+              .select('option_id')
+              .eq('poll_id', pollData.id)
+              .eq('user_id', user.id)
+              .maybeSingle(),
+            supabase
+              .from('likes')
+              .select('id')
+              .eq('poll_id', pollData.id)
+              .eq('user_id', user.id)
+              .maybeSingle()
+          ]);
+          
+          userVote = voteResult.data;
+          userLike = likeResult.data;
+        }
+
+        // Combine all data
+        const combinedData = {
+          ...pollData,
+          user: profileData,
+          user_vote: userVote,
+          user_like: userLike
+        };
+
+        setVersusOfDay(combinedData as any);
       } catch (error) {
         console.error('Error fetching versus of day:', error);
       } finally {

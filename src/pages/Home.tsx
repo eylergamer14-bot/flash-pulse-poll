@@ -376,30 +376,6 @@ function HomeContent() {
   };
 
   const renderHistory = () => {
-    if (isGuest) {
-      return (
-        <div>
-          <div className="flex items-center space-x-2 mb-6">
-            <Clock className="w-6 h-6 text-primary" />
-            <h1 className="text-2xl font-bold">📊 Mi Historial</h1>
-          </div>
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle>Inicia sesión para ver tu historial</CardTitle>
-              <CardDescription>
-                Accede a tu cuenta para ver todas las encuestas en las que has participado
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => setShowAuthModal(true)} className="w-full">
-                Iniciar Sesión
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      );
-    }
-
     // Redirect to profile page for logged in users
     navigate('/profile');
     return null;
@@ -549,12 +525,14 @@ function HomeContent() {
                       <span>Categorías</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => setActiveTab('history')}>
-                      <Clock className="w-4 h-4" />
-                      <span>Mi Historial</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {!isGuest && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton onClick={() => setActiveTab('history')}>
+                        <Clock className="w-4 h-4" />
+                        <span>Mi Historial</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => setActiveTab('rewards')}>
                       <Trophy className="w-4 h-4" />

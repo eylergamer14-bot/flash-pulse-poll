@@ -11,7 +11,7 @@ interface TabletDrawerNavProps {
 
 export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
 
   const mainNavItems = [
     { id: 'feed', icon: Home, label: 'Feed' },
@@ -22,7 +22,7 @@ export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps
 
   const sidebarItems = [
     { id: 'categories', icon: Tag, label: 'Categorías' },
-    { id: 'history', icon: Clock, label: 'Mi Historial' },
+    ...(user ? [{ id: 'history', icon: Clock, label: 'Mi Historial' }] : []),
     { id: 'rewards', icon: Trophy, label: 'Recompensas' },
     { id: 'leaderboard', icon: BarChart3, label: 'Leaderboard' },
   ];

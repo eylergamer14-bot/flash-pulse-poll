@@ -15,13 +15,7 @@ export function UserHistorySection({ onShowHistory }: UserHistorySectionProps) {
   const { user, isGuest } = useAuth();
 
   if (isGuest) {
-    return (
-      <div className="p-4 text-center">
-        <p className="text-sm text-muted-foreground">
-          Inicia sesión para ver tu historial
-        </p>
-      </div>
-    );
+    return null;
   }
 
   if (loading) {

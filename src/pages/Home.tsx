@@ -449,7 +449,7 @@ function HomeContent() {
             </div>
 
             {/* Right Sidebar - Desktop Only */}
-            {breakpoint === 'desktop' && <div className="w-80 xl:w-80 p-4 lg:p-6 pt-24 px-[25px] py-[98px]">
+            {breakpoint === 'desktop' && <div className="w-80 xl:w-80 p-4 lg:p-6 pt-20 md:pt-24 px-6 py-6">
                 <div className="space-y-6">
                   {/* Tendencias Widget */}
                   <TrendingWidget />

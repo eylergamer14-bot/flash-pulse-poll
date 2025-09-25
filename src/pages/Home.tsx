@@ -375,6 +375,113 @@ function HomeContent() {
     return <AdminPanel />;
   };
 
+  const renderHistory = () => {
+    if (isGuest) {
+      return (
+        <div>
+          <div className="flex items-center space-x-2 mb-6">
+            <Clock className="w-6 h-6 text-primary" />
+            <h1 className="text-2xl font-bold">📊 Mi Historial</h1>
+          </div>
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle>Inicia sesión para ver tu historial</CardTitle>
+              <CardDescription>
+                Accede a tu cuenta para ver todas las encuestas en las que has participado
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => setShowAuthModal(true)} className="w-full">
+                Iniciar Sesión
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+
+    // Redirect to profile page for logged in users
+    navigate('/profile');
+    return null;
+  };
+
+  const renderRewards = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <Trophy className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🏆 Recompensas</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Sistema de Recompensas Rayo</CardTitle>
+          <CardDescription>
+            Gana puntos participando en encuestas y desbloquea recompensas exclusivas
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            El sistema de recompensas estará disponible pronto.
+            ¡Sigue participando para estar listo cuando se lance!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderCategories = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <Tag className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">🏷️ Categorías</h1>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {categories.map((category) => {
+          const IconComponent = category.icon;
+          return (
+            <Card 
+              key={category.id} 
+              className={`glass-card cursor-pointer transition-all hover:scale-105 ${
+                selectedCategory === category.id ? 'ring-2 ring-primary' : ''
+              }`}
+              onClick={() => {
+                setSelectedCategory(category.id);
+                setActiveTab('feed');
+              }}
+            >
+              <CardContent className="p-4 text-center">
+                <IconComponent className="w-8 h-8 mx-auto mb-2 text-primary" />
+                <p className="font-medium">{category.label}</p>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderLeaderboard = () => (
+    <div>
+      <div className="flex items-center space-x-2 mb-6">
+        <BarChart3 className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold">📈 Leaderboard</h1>
+      </div>
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Tabla de Clasificación</CardTitle>
+          <CardDescription>
+            Descubre quiénes son los usuarios más activos de la comunidad
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            El leaderboard completo estará disponible pronto.
+            ¡Sigue participando para escalar posiciones!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   const renderNotifications = () => (
     <div>
       <div className="flex items-center space-x-2 mb-6">
@@ -407,6 +514,14 @@ function HomeContent() {
         return renderMap();
       case 'brands':
         return renderBrands();
+      case 'history':
+        return renderHistory();
+      case 'rewards':
+        return renderRewards();
+      case 'categories':
+        return renderCategories();
+      case 'leaderboard':
+        return renderLeaderboard();
       case 'notifications':
         return renderNotifications();
       case 'admin':

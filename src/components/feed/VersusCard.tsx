@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +19,7 @@ interface VersusCardProps {
   showResults?: boolean;
 }
 
-export function VersusCard({ 
+const VersusCard = memo(function VersusCard({ 
   poll, 
   onVote, 
   onLike, 
@@ -260,4 +260,6 @@ export function VersusCard({
       </CardContent>
     </Card>
   );
-}
+});
+
+export { VersusCard };

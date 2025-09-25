@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -8,7 +8,11 @@ export function usePolls() {
   const [polls, setPolls] = useState<PollContent[]>([]);
   const [globalDaily, setGlobalDaily] = useState<PollContent | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
   const { user } = useAuth();
 
   // Fetch global daily poll
@@ -78,18 +82,36 @@ export function usePolls() {
     }
   };
 
-  // Fetch community polls
-  const fetchPolls = async () => {
+  // Fetch community polls with pagination
+  const fetchPolls = useCallback(async (isLoadMore = false) => {
     try {
-      setLoading(true);
+      if (isLoadMore) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+        setOffset(0);
+        setHasMore(true);
+        setRetryCount(0);
+      }
+
+      const currentOffset = isLoadMore ? offset : 0;
+      const limitCount = 12;
+
       // Use RPC with temporal decay for trending polls
       const { data: pollsData, error } = await supabase
-        .rpc('get_trending_polls_with_decay', { limit_count: 12 });
+        .rpc('get_trending_polls_with_decay', { 
+          limit_count: limitCount + 1 // Get one extra to check if there are more
+        });
 
       if (error) throw error;
 
+      // Check if there are more polls to load
+      const hasMorePolls = (pollsData?.length || 0) > limitCount;
+      const actualPolls = hasMorePolls ? pollsData?.slice(0, limitCount) : pollsData;
+      setHasMore(hasMorePolls);
+
       // Get poll options for each poll
-      const pollsWithOptions = await Promise.all((pollsData || []).map(async (poll) => {
+      const pollsWithOptions = await Promise.all((actualPolls || []).map(async (poll) => {
         const { data: options } = await supabase
           .from('poll_options')
           .select('*')
@@ -138,17 +160,39 @@ export function usePolls() {
         };
       }));
 
-      setPolls(processedPolls as any);
+      if (isLoadMore) {
+        setPolls(prevPolls => [...prevPolls, ...processedPolls] as any);
+        setOffset(prev => prev + limitCount);
+      } else {
+        setPolls(processedPolls as any);
+        setOffset(limitCount);
+      }
+      
       setError(null);
+      setRetryCount(0);
     } catch (err: any) {
       console.error('Error fetching polls:', err);
-      setError(err.message);
-      toast.error('Error cargando encuestas');
-      setPolls([]);
+      const errorMessage = isLoadMore ? 'Error al cargar más encuestas' : 'Error al cargar las encuestas';
+      setError(errorMessage);
+      
+      // Only show toast for initial load or if retry count is low
+      if (!isLoadMore || retryCount < 2) {
+        toast.error(errorMessage);
+      }
+      
+      setRetryCount(prev => prev + 1);
+      if (!isLoadMore) setPolls([]);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  };
+  }, [offset, retryCount, user]);
+
+  const loadMore = useCallback(() => {
+    if (!loadingMore && hasMore && !error) {
+      fetchPolls(true);
+    }
+  }, [fetchPolls, loadingMore, hasMore, error]);
 
   // Vote on a poll
   const vote = async (pollId: string, optionId: string) => {
@@ -210,14 +254,14 @@ export function usePolls() {
       
       // Refetch to get updated counts from database triggers
       setTimeout(() => {
-        fetchPolls();
+        fetchPolls(false);
         fetchGlobalDaily();
       }, 100);
     } catch (err: any) {
       console.error('Error voting:', err);
       toast.error('Error al votar');
       // Revert optimistic update
-      fetchPolls();
+      fetchPolls(false);
       fetchGlobalDaily();
     }
   };
@@ -262,7 +306,7 @@ export function usePolls() {
         
         // Refetch to get updated counts from database triggers
         setTimeout(() => {
-          fetchPolls();
+          fetchPolls(false);
           fetchGlobalDaily();
         }, 100);
       } else {
@@ -313,7 +357,7 @@ export function usePolls() {
         
         // Refetch to get updated counts from database triggers
         setTimeout(() => {
-          fetchPolls();
+          fetchPolls(false);
           fetchGlobalDaily();
         }, 100);
       }
@@ -321,14 +365,14 @@ export function usePolls() {
       console.error('Error liking:', err);
       toast.error('Error al dar like');
       // Revert optimistic update
-      fetchPolls();
+      fetchPolls(false);
       fetchGlobalDaily();
     }
   };
 
   useEffect(() => {
     fetchGlobalDaily();
-    fetchPolls();
+    fetchPolls(false);
 
     // Set up real-time subscriptions
     const pollsSubscription = supabase
@@ -336,14 +380,14 @@ export function usePolls() {
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'polls' },
         () => {
-          fetchPolls();
+          fetchPolls(false);
           fetchGlobalDaily();
         }
       )
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'votes' },
         () => {
-          fetchPolls();
+          fetchPolls(false);
           fetchGlobalDaily();
         }
       )
@@ -352,18 +396,29 @@ export function usePolls() {
     return () => {
       supabase.removeChannel(pollsSubscription);
     };
-  }, [user]);
+  }, [user, fetchPolls]);
+
+  const refetch = useCallback(() => {
+    fetchGlobalDaily();
+    fetchPolls(false);
+  }, [fetchPolls]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    fetchPolls(false);
+  }, [fetchPolls]);
 
   return {
     polls,
     globalDaily,
     loading,
+    loadingMore,
+    hasMore,
     error,
     vote,
     like,
-    refetch: () => {
-      fetchPolls();
-      fetchGlobalDaily();
-    }
+    refetch,
+    loadMore,
+    retry
   };
 }

@@ -1,12 +1,88 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Users, Sparkles } from 'lucide-react';
+import { Plus, Users, Sparkles, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface EmptyFeedStateProps {
   onCreateClick: () => void;
+  type?: 'empty' | 'error' | 'no-results';
+  onRetry?: () => void;
+  message?: string;
 }
 
-export function EmptyFeedState({ onCreateClick }: EmptyFeedStateProps) {
+export function EmptyFeedState({ 
+  onCreateClick, 
+  type = 'empty', 
+  onRetry, 
+  message 
+}: EmptyFeedStateProps) {
+  
+  if (type === 'error') {
+    return (
+      <div className="space-y-6 py-8">
+        <Card className="glass-card text-center">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-center space-x-2 text-destructive">
+              <AlertCircle className="w-6 h-6" />
+              <span>Error al cargar contenido</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              {message || 'No pudimos cargar las encuestas. Por favor, inténtalo de nuevo.'}
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              {onRetry && (
+                <Button 
+                  onClick={onRetry} 
+                  variant="outline"
+                  className="flex items-center space-x-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Reintentar</span>
+                </Button>
+              )}
+              <Button 
+                onClick={onCreateClick} 
+                className="flex items-center space-x-2"
+              >
+                <Plus className="w-5 h-5" />
+                <span>Crear Encuesta</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (type === 'no-results') {
+    return (
+      <div className="space-y-6 py-8">
+        <Card className="glass-card text-center">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-center space-x-2">
+              <Sparkles className="w-6 h-6 text-muted-foreground" />
+              <span>No hay resultados</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              {message || 'No encontramos encuestas que coincidan con tu búsqueda.'}
+            </p>
+            
+            <Button 
+              onClick={onCreateClick} 
+              className="flex items-center space-x-2"
+            >
+              <Plus className="w-5 h-5" />
+              <span>Crear Nueva Encuesta</span>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6 py-8">
       <Card className="glass-card text-center">

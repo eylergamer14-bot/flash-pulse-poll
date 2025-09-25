@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,7 +19,7 @@ interface PollCardProps {
   showResults?: boolean;
 }
 
-export function PollCard({ 
+const PollCard = memo(function PollCard({ 
   poll, 
   onVote, 
   onLike, 
@@ -200,4 +200,6 @@ export function PollCard({
       </CardContent>
     </Card>
   );
-}
+});
+
+export { PollCard };

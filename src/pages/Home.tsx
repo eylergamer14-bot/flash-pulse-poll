@@ -3,6 +3,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
 import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { MobileTopbar } from '@/components/layout/MobileTopbar';
+import { useBreakpoint } from '@/hooks/use-mobile';
 import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
@@ -53,6 +54,7 @@ function HomeContent() {
   const { user, isGuest, profile } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const breakpoint = useBreakpoint();
 
   const handleGuestContinue = () => {
     setShowAuthModal(false);
@@ -465,11 +467,15 @@ function HomeContent() {
             onAuthClick={() => setShowAuthModal(true)}
           />
 
-          <MobileTopbar
-            onSearch={handleMobileSearch}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
+          {/* Mobile Topbar - Mobile only */}
+          {breakpoint === 'mobile' && (
+            <MobileTopbar
+              onSearch={handleMobileSearch}
+              onAuthClick={() => setShowAuthModal(true)}
+            />
+          )}
 
+          {/* Mobile Navigation - Mobile and Tablet Vertical */}
           <MobileNavigation 
             activeTab={activeTab} 
             onTabChange={setActiveTab}
@@ -479,25 +485,43 @@ function HomeContent() {
 
           <main className="flex-1 flex">
             {/* Central Content */}
-            <div className="flex-1 container mx-auto px-4 py-6 pt-20 md:pt-24 pb-24 md:pb-6">
-              <div className="max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-2xl mx-auto">
+            <div className={`flex-1 container mx-auto py-6 pt-20 md:pt-24 ${
+              breakpoint === 'mobile' ? 'px-4 pb-24' : 
+              breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : 
+              breakpoint === 'tablet-horizontal' ? 'px-8 pb-6' : 
+              'px-4 pb-6'
+            }`}>
+              <div className={`mx-auto ${
+                breakpoint === 'mobile' ? 'max-w-2xl' :
+                breakpoint === 'tablet-vertical' ? 'max-w-3xl' :
+                breakpoint === 'tablet-horizontal' ? 'max-w-4xl' :
+                'max-w-2xl'
+              }`}>
                 {renderMainContent()}
               </div>
             </div>
 
-            {/* Right Sidebar - Large Desktop Only */}
-            <div className="hidden lg:block w-80 xl:w-80 p-4 lg:p-6 pt-24">
-              <div className="space-y-6">
-                {/* Tendencias Widget */}
-                <TrendingWidget />
+            {/* Right Sidebar - Desktop Only */}
+            {breakpoint === 'desktop' && (
+              <div className="w-80 xl:w-80 p-4 lg:p-6 pt-24">
+                <div className="space-y-6">
+                  {/* Tendencias Widget */}
+                  <TrendingWidget />
 
-                {/* Versus del Día */}
-                <VersusOfTheDayWidget />
+                  {/* Estadísticas Globales Widget */}
+                  <GlobalStatsWidget />
 
-                {/* Estadísticas Globales */}
-                <GlobalStatsWidget />
+                  {/* Versus del Día Widget */}
+                  <VersusOfTheDayWidget />
+
+                  {/* Historial del Usuario */}
+                  <UserHistorySection onShowHistory={() => setShowHistory(!showHistory)} />
+
+                  {/* Leaderboard */}
+                  <LeaderboardSection />
+                </div>
               </div>
-            </div>
+            )}
           </main>
         </div>
 

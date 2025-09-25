@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Home, TrendingUp, User, Plus, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProfileMenu } from './ProfileMenu';
+import { useBreakpoint } from '@/hooks/use-mobile';
 
 interface MobileNavigationProps {
   activeTab: string;
@@ -12,6 +13,7 @@ interface MobileNavigationProps {
 
 export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuthClick }: MobileNavigationProps) {
   const { profile, user } = useAuth();
+  const breakpoint = useBreakpoint();
 
   const tabs = [
     { id: 'feed', icon: Home, label: 'Feed' },
@@ -21,10 +23,15 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
     { id: 'avatar', icon: User, label: 'Perfil', isProfileMenu: true }
   ];
 
+  // Show bottom navigation for mobile and tablet vertical
+  const showBottomNav = breakpoint === 'mobile' || breakpoint === 'tablet-vertical';
+  
+  if (!showBottomNav) return null;
+
   return (
     <>
       {/* Bottom Navigation */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav h-20">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 glass-nav h-20">
         <div className="flex items-center justify-center h-full px-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;

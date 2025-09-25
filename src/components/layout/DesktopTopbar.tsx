@@ -29,6 +29,9 @@ import {
 import { NotificationPanel } from '../notifications/NotificationPanel';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useNavigate } from 'react-router-dom';
+import { TabletDrawerNav } from './TabletDrawerNav';
+import { StatsDrawer } from './StatsDrawer';
+import { useBreakpoint } from '@/hooks/use-mobile';
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -44,6 +47,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
   const { user, profile, isGuest, signOut } = useAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
+  const breakpoint = useBreakpoint();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,9 +72,16 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
         <div className="glass-nav bg-background/95 backdrop-blur-md border-b border-border">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between h-16">
-              {/* Sidebar Trigger + Logo */}
+              {/* Left side - Logo + Navigation controls */}
               <div className="flex items-center space-x-3">
+                {/* Desktop Sidebar Trigger */}
                 <SidebarTrigger className="hidden lg:flex" />
+                
+                {/* Tablet Drawer Navigation */}
+                {(breakpoint === 'tablet-vertical' || breakpoint === 'tablet-horizontal') && (
+                  <TabletDrawerNav activeTab={activeTab} onTabChange={onTabChange} />
+                )}
+                
                 <img src="/logo.png" alt="FlashPolls" className="w-10 h-10" />
                 <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                   FlashPolls
@@ -104,6 +115,11 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
 
               {/* Right side actions */}
               <div className="flex items-center space-x-4">
+                {/* Tablet Stats Drawer */}
+                {(breakpoint === 'tablet-vertical' || breakpoint === 'tablet-horizontal') && (
+                  <StatsDrawer />
+                )}
+                
                 {/* Search */}
                 <form onSubmit={handleSearchSubmit} className="hidden md:block">
                   <div className="relative">

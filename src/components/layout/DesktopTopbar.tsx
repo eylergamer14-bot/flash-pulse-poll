@@ -70,10 +70,10 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
     <>
       <header className="hidden md:block fixed top-0 left-0 right-0 z-40">
         <div className="glass-nav bg-background/95 backdrop-blur-md border-b border-border">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between h-16">
+          <div className="container mx-auto px-3 md:px-4">
+            <div className="flex items-center justify-between h-16 min-w-0">
               {/* Left side - Logo + Navigation controls */}
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2 md:space-x-3 shrink-0">
                 {/* Desktop Sidebar Trigger */}
                 <SidebarTrigger className="hidden lg:flex" />
                 
@@ -82,8 +82,8 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   <TabletDrawerNav activeTab={activeTab} onTabChange={onTabChange} />
                 )}
                 
-                <img src="/logo.png" alt="FlashPolls" className="w-10 h-10" />
-                <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                <img src="/logo.png" alt="FlashPolls" className="w-8 h-8 md:w-10 md:h-10" />
+                <span className="text-lg md:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                   FlashPolls
                 </span>
               </div>
@@ -116,7 +116,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
               )}
 
               {/* Right side actions */}
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 md:space-x-3 min-w-0">
                 {/* Tablet Stats Drawer */}
                 {(breakpoint === 'tablet-vertical' || breakpoint === 'tablet-horizontal') && (
                   <StatsDrawer />
@@ -131,7 +131,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                       placeholder="Buscar encuestas..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 w-64"
+                      className={`pl-10 ${breakpoint === 'desktop' ? 'w-64' : 'w-48'}`}
                     />
                   </div>
                 </form>
@@ -139,24 +139,24 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                 {/* Create FAB */}
                 <Button 
                   onClick={onCreateClick}
-                  className="fab-brand"
+                  className="fab-brand shrink-0"
                   size="sm"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Crear
+                  <Plus className="w-4 h-4 mr-1 md:mr-2" />
+                  <span className={breakpoint === 'tablet-vertical' ? 'hidden sm:inline' : ''}>Crear</span>
                 </Button>
 
                 {/* User actions */}
                 {!isGuest ? (
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1 md:space-x-2">
                     {/* Notifications */}
                     <Button 
                       variant="ghost" 
                       size="sm"
                       onClick={() => setShowNotifications(!showNotifications)}
-                      className="relative"
+                      className="relative shrink-0"
                     >
-                      <Bell className="w-5 h-5" />
+                      <Bell className="w-4 h-4 md:w-5 md:h-5" />
                       {unreadCount > 0 && (
                         <Badge 
                           variant="destructive" 
@@ -167,14 +167,16 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                       )}
                     </Button>
                     
-                    {/* Messages */}
-                    <Button variant="ghost" size="sm">
-                      <MessageCircle className="w-5 h-5" />
-                    </Button>
+                    {/* Messages - Desktop only */}
+                    {breakpoint === 'desktop' && (
+                      <Button variant="ghost" size="sm" className="shrink-0">
+                        <MessageCircle className="w-5 h-5" />
+                      </Button>
+                    )}
                     
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                        <Button variant="ghost" className="relative h-8 w-8 rounded-full shrink-0">
                           <Avatar className="h-8 w-8">
                             <AvatarImage src={profile?.avatar_url} />
                             <AvatarFallback>
@@ -217,8 +219,13 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                     </DropdownMenu>
                   </div>
                 ) : (
-                  <Button variant="outline" size="sm" onClick={onAuthClick}>
-                    Iniciar Sesión
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={onAuthClick}
+                    className={`shrink-0 ${breakpoint === 'tablet-vertical' ? 'text-xs px-2' : ''}`}
+                  >
+                    <span className={breakpoint === 'tablet-vertical' ? 'hidden xs:inline' : ''}>Iniciar </span>Sesión
                   </Button>
                 )}
               </div>

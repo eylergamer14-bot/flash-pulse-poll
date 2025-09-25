@@ -1,8 +1,8 @@
 import * as React from "react";
 
 const MOBILE_BREAKPOINT = 640;
-const TABLET_BREAKPOINT = 1024;
-const TABLET_VERTICAL_BREAKPOINT = 900;
+const TABLET_BREAKPOINT = 1080;
+const TABLET_VERTICAL_BREAKPOINT = 834;
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);

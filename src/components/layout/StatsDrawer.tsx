@@ -15,9 +15,10 @@ export function StatsDrawer() {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="sm" className="md:flex lg:hidden">
-          <BarChart3 className="w-4 h-4 mr-2" />
-          Estadísticas
+        <Button variant="ghost" size="sm" className="md:flex lg:hidden shrink-0 text-xs">
+          <BarChart3 className="w-4 h-4 mr-1" />
+          <span className="hidden sm:inline">Estadísticas</span>
+          <span className="sm:hidden">Stats</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-96 overflow-y-auto">

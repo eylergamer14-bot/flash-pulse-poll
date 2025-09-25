@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { AuthProvider } from '@/contexts/AuthContext';
+
 import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
 import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { MobileTopbar } from '@/components/layout/MobileTopbar';
@@ -231,7 +231,7 @@ function HomeContent() {
   };
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-background">
       <DesktopTopbar 
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -244,11 +244,11 @@ function HomeContent() {
         onAuthClick={() => setShowAuthModal(true)}
       />
       
-      <div className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto">
         <div className="container mx-auto px-4 py-6 pb-20">
           {renderContent()}
         </div>
-      </div>
+      </main>
 
       <MobileNavigation 
         activeTab={activeTab} 
@@ -281,14 +281,10 @@ function HomeContent() {
         onComment={handleComment}
         onShare={handleShare}
       />
-    </>
+    </div>
   );
 }
 
-export default function NewHome() {
-  return (
-    <AuthProvider>
-      <HomeContent />
-    </AuthProvider>
-  );
+export default function Home() {
+  return <HomeContent />;
 }

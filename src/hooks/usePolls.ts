@@ -69,6 +69,10 @@ export function usePolls() {
 
         setGlobalDaily({
           ...pollData,
+          options: (pollData.options || []).map((option: any) => ({
+            ...option,
+            votes_count: option.votes_count || 0
+          })),
           user: profileData as any,
           user_vote: userVote,
           user_like: userLike
@@ -115,9 +119,16 @@ export function usePolls() {
         const { data: options } = await supabase
           .from('poll_options')
           .select('*')
-          .eq('poll_id', poll.id);
+          .eq('poll_id', poll.id)
+          .order('order_index');
         
-        return { ...poll, options: options || [] };
+        return { 
+          ...poll, 
+          options: (options || []).map(option => ({
+            ...option,
+            votes_count: option.votes_count || 0
+          }))
+        };
       }));
 
       // Process polls to add user profile and vote/like data

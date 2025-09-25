@@ -32,7 +32,7 @@ const PollCard = memo(function PollCard({
   );
   
   const hasVoted = selectedOption !== null;
-  const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
+  const totalVotes = poll.options.reduce((sum, option) => sum + (option.votes_count || 0), 0);
   
   const handleVote = (optionId: string) => {
     if (hasVoted) return;
@@ -114,7 +114,7 @@ const PollCard = memo(function PollCard({
         {/* Options */}
         <div className="space-y-3 mb-4">
           {poll.options.map((option) => {
-            const percentage = getVotePercentage(option.votes_count);
+            const percentage = getVotePercentage(option.votes_count || 0);
             const isSelected = selectedOption === option.id;
             const showPercentage = hasVoted || showResults;
 
@@ -153,7 +153,7 @@ const PollCard = memo(function PollCard({
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-semibold">{percentage}%</span>
                       <span className="text-xs text-muted-foreground">
-                        ({option.votes_count})
+                        ({option.votes_count || 0})
                       </span>
                     </div>
                   )}

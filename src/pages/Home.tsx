@@ -418,8 +418,8 @@ function HomeContent() {
     <>
       <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        {/* Left Sidebar - Desktop Only */}
-        <Sidebar className="hidden lg:flex w-64" collapsible="icon">
+        {/* Left Sidebar - Tablet & Desktop */}
+        <Sidebar className="hidden md:flex w-64 lg:w-72" collapsible="icon">
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navegación</SidebarGroupLabel>
@@ -480,13 +480,13 @@ function HomeContent() {
           <main className="flex-1 flex">
             {/* Central Content */}
             <div className="flex-1 container mx-auto px-4 py-6 pt-20 md:pt-24 pb-24 md:pb-6">
-              <div className="max-w-2xl mx-auto">
+              <div className="max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-2xl mx-auto">
                 {renderMainContent()}
               </div>
             </div>
 
-            {/* Right Sidebar - Desktop Only */}
-            <div className="hidden xl:block w-80 p-6 pt-24">
+            {/* Right Sidebar - Large Desktop Only */}
+            <div className="hidden lg:block w-80 xl:w-80 p-4 lg:p-6 pt-24">
               <div className="space-y-6">
                 {/* Tendencias Widget */}
                 <TrendingWidget />

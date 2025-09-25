@@ -24,7 +24,7 @@ export function MobileNavigation({ activeTab, onTabChange, onCreateClick, onAuth
   return (
     <>
       {/* Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav h-20">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav h-20">
         <div className="flex items-center justify-center h-full px-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;

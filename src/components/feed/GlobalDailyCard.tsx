@@ -59,7 +59,7 @@ export const GlobalDailyCard = ({
       
       <Card className="relative glass-card border-2 border-global-from/50 animate-smooth hover:border-global-from overflow-hidden">
         {/* Gradient Header */}
-        <div className="global-gradient p-4 text-white">
+        <div className="global-gradient p-4 md:p-6 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
@@ -92,7 +92,7 @@ export const GlobalDailyCard = ({
           </div>
         </div>
 
-        <CardContent className="p-6 space-y-4">
+        <CardContent className="p-4 md:p-6 space-y-4">
           {/* Question */}
           <div>
             <h2 className="font-bold text-xl leading-tight mb-2 text-global-from">

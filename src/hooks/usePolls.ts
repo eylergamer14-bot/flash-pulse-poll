@@ -4,6 +4,33 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PollContent, PollOption, User, Vote, Like } from '@/types/feedTypes';
 
+// Utility functions for batching and retry logic
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+const retryWithBackoff = async (
+  fn: () => Promise<any>, 
+  maxRetries: number = 3, 
+  baseDelay: number = 1000
+): Promise<any> => {
+  let lastError;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error: any) {
+      lastError = error;
+      
+      if (attempt === maxRetries) break;
+      
+      // Exponential backoff with jitter
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 1000;
+      await sleep(delay);
+    }
+  }
+  
+  throw lastError;
+};
+
 export function usePolls() {
   const [polls, setPolls] = useState<PollContent[]>([]);
   const [globalDaily, setGlobalDaily] = useState<PollContent | null>(null);
@@ -15,57 +42,71 @@ export function usePolls() {
   const [retryCount, setRetryCount] = useState(0);
   const { user } = useAuth();
 
-  // Fetch global daily poll
+  // Fetch global daily poll - OPTIMIZED VERSION
   const fetchGlobalDaily = async () => {
     try {
-      // First, get the global poll without trying to join profiles
-      const { data: pollData, error: pollError } = await supabase
-        .from('polls')
-        .select(`
-          *,
-          options:poll_options(*)
-        `)
-        .eq('is_global', true)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (pollError) {
-        throw pollError;
-      }
-
-      if (pollData) {
-        // Get user profile separately
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('username, display_name, avatar_url, is_verified')
-          .eq('user_id', pollData.user_id)
+      const pollData = await retryWithBackoff(async () => {
+        const { data, error } = await supabase
+          .from('polls')
+          .select(`
+            *,
+            options:poll_options(*)
+          `)
+          .eq('is_global', true)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
           .maybeSingle();
 
-        // Get user vote and like if authenticated
-        let userVote = null;
-        let userLike = null;
-        
+        if (error) throw error;
+        return data;
+      }, 2, 500);
+
+      if (pollData) {
+        // Batch fetch profile and user interactions
+        const promises: Promise<any>[] = [
+          // Get user profile
+          retryWithBackoff(async () => {
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('username, display_name, avatar_url, is_verified')
+              .eq('user_id', pollData.user_id)
+              .maybeSingle();
+            
+            if (error) throw error;
+            return data;
+          }, 2, 500)
+        ];
+
+        // Add user vote and like if authenticated
         if (user) {
-          const [voteResult, likeResult] = await Promise.all([
-            supabase
-              .from('votes')
-              .select('option_id')
-              .eq('poll_id', pollData.id)
-              .eq('user_id', user.id)
-              .maybeSingle(),
-            supabase
-              .from('likes')
-              .select('id')
-              .eq('poll_id', pollData.id)
-              .eq('user_id', user.id)
-              .maybeSingle()
-          ]);
-          
-          userVote = voteResult.data;
-          userLike = likeResult.data;
+          promises.push(
+            retryWithBackoff(async () => {
+              const { data, error } = await supabase
+                .from('votes')
+                .select('option_id')
+                .eq('poll_id', pollData.id)
+                .eq('user_id', user.id)
+                .maybeSingle();
+              
+              if (error) throw error;
+              return data;
+            }, 2, 500),
+            retryWithBackoff(async () => {
+              const { data, error } = await supabase
+                .from('likes')
+                .select('id')
+                .eq('poll_id', pollData.id)
+                .eq('user_id', user.id)
+                .maybeSingle();
+              
+              if (error) throw error;
+              return data;
+            }, 2, 500)
+          );
         }
+
+        const [profileData, userVote = null, userLike = null] = await Promise.all(promises);
 
         setGlobalDaily({
           ...pollData,
@@ -73,7 +114,7 @@ export function usePolls() {
             ...option,
             votes_count: option.votes_count || 0
           })),
-          user: profileData as any,
+          user: profileData,
           user_vote: userVote,
           user_like: userLike
         } as any);
@@ -82,11 +123,12 @@ export function usePolls() {
       }
     } catch (err: any) {
       console.error('Error fetching global daily:', err);
+      // Don't show error for global daily - it's optional
       setGlobalDaily(null);
     }
   };
 
-  // Fetch community polls with pagination
+  // Fetch community polls with pagination - OPTIMIZED VERSION
   const fetchPolls = useCallback(async (isLoadMore = false) => {
     try {
       if (isLoadMore) {
@@ -101,74 +143,120 @@ export function usePolls() {
       const currentOffset = isLoadMore ? offset : 0;
       const limitCount = 12;
 
-      // Use RPC with temporal decay for trending polls
-      const { data: pollsData, error } = await supabase
-        .rpc('get_trending_polls_with_decay', { 
-          limit_count: limitCount + 1 // Get one extra to check if there are more
-        });
+      // Step 1: Get polls with retry logic
+      const pollsData = await retryWithBackoff(async () => {
+        const { data, error } = await supabase
+          .rpc('get_trending_polls_with_decay', { 
+            limit_count: limitCount + 1
+          });
+        
+        if (error) throw error;
+        return data;
+      }, 2, 500);
 
-      if (error) throw error;
+      if (!pollsData || pollsData.length === 0) {
+        setPolls([]);
+        setHasMore(false);
+        setError(null);
+        return;
+      }
 
       // Check if there are more polls to load
-      const hasMorePolls = (pollsData?.length || 0) > limitCount;
-      const actualPolls = hasMorePolls ? pollsData?.slice(0, limitCount) : pollsData;
+      const hasMorePolls = pollsData.length > limitCount;
+      const actualPolls = hasMorePolls ? pollsData.slice(0, limitCount) : pollsData;
       setHasMore(hasMorePolls);
 
-      // Get poll options for each poll
-      const pollsWithOptions = await Promise.all((actualPolls || []).map(async (poll) => {
-        const { data: options } = await supabase
+      // Step 2: Batch fetch poll options for all polls at once
+      const pollIds: string[] = actualPolls.map((poll: any) => poll.id);
+      const optionsData = await retryWithBackoff(async () => {
+        const { data, error } = await supabase
           .from('poll_options')
           .select('*')
-          .eq('poll_id', poll.id)
+          .in('poll_id', pollIds)
           .order('order_index');
         
-        return { 
-          ...poll, 
-          options: (options || []).map(option => ({
-            ...option,
-            votes_count: option.votes_count || 0
-          }))
-        };
-      }));
+        if (error) throw error;
+        return data || [];
+      }, 2, 500);
 
-      // Process polls to add user profile and vote/like data
-      const processedPolls = await Promise.all((pollsWithOptions || []).map(async (poll) => {
-        // Get user profile separately
-        const { data: profileData } = await supabase
+      // Group options by poll_id for easier lookup
+      const optionsByPollId = optionsData.reduce((acc: any, option: any) => {
+        if (!acc[option.poll_id]) acc[option.poll_id] = [];
+        acc[option.poll_id].push({
+          ...option,
+          votes_count: option.votes_count || 0
+        });
+        return acc;
+      }, {});
+
+      // Step 3: Batch fetch user profiles
+      const userIds = [...new Set(actualPolls.map((poll: any) => poll.user_id as string))] as string[];
+      const profilesData = await retryWithBackoff(async () => {
+        const { data, error } = await supabase
           .from('profiles')
-          .select('username, display_name, avatar_url, is_verified')
-          .eq('user_id', poll.user_id)
-          .maybeSingle();
-
-        let userVote = null;
-        let userLike = null;
+          .select('user_id, username, display_name, avatar_url, is_verified')
+          .in('user_id', userIds);
         
-        if (user) {
-          const [voteResult, likeResult] = await Promise.all([
-            supabase
-              .from('votes')
-              .select('option_id')
-              .eq('poll_id', poll.id)
-              .eq('user_id', user.id)
-              .maybeSingle(),
-            supabase
-              .from('likes')
-              .select('id')
-              .eq('poll_id', poll.id)
-              .eq('user_id', user.id)
-              .maybeSingle()
-          ]);
-          
-          userVote = voteResult.data;
-          userLike = likeResult.data;
-        }
+        if (error) throw error;
+        return data || [];
+      }, 2, 500);
 
-        return {
-          ...poll,
-          user: profileData as any,
-          user_vote: userVote,
-          user_like: userLike
-        };
+      // Group profiles by user_id for easier lookup
+      const profilesByUserId = profilesData.reduce((acc: any, profile: any) => {
+        acc[profile.user_id] = profile;
+        return acc;
+      }, {});
+
+      // Step 4: Batch fetch user votes and likes if authenticated
+      let votesByPollId: any = {};
+      let likesByPollId: any = {};
+
+      if (user) {
+        try {
+          const [votesData, likesData] = await Promise.all([
+            retryWithBackoff(async () => {
+              const { data, error } = await supabase
+                .from('votes')
+                .select('poll_id, option_id')
+                .in('poll_id', pollIds)
+                .eq('user_id', user.id);
+              
+              if (error) throw error;
+              return data || [];
+            }, 2, 500),
+            retryWithBackoff(async () => {
+              const { data, error } = await supabase
+                .from('likes')
+                .select('poll_id, id')
+                .in('poll_id', pollIds)
+                .eq('user_id', user.id);
+              
+              if (error) throw error;
+              return data || [];
+            }, 2, 500)
+          ]);
+
+          votesByPollId = votesData.reduce((acc: any, vote: any) => {
+            acc[vote.poll_id] = vote;
+            return acc;
+          }, {});
+
+          likesByPollId = likesData.reduce((acc: any, like: any) => {
+            acc[like.poll_id] = like;
+            return acc;
+          }, {});
+        } catch (error) {
+          console.warn('Failed to fetch user interactions, continuing without them:', error);
+        }
+      }
+
+      // Step 5: Combine all data efficiently
+      const processedPolls = actualPolls.map((poll: any) => ({
+        ...poll,
+        options: optionsByPollId[poll.id] || [],
+        user: profilesByUserId[poll.user_id] || null,
+        user_vote: votesByPollId[poll.id] || null,
+        user_like: likesByPollId[poll.id] || null
       }));
 
       if (isLoadMore) {
@@ -183,12 +271,27 @@ export function usePolls() {
       setRetryCount(0);
     } catch (err: any) {
       console.error('Error fetching polls:', err);
-      const errorMessage = isLoadMore ? 'Error al cargar más encuestas' : 'Error al cargar las encuestas';
+      
+      let errorMessage = 'Error al cargar las encuestas';
+      
+      // More specific error messages
+      if (err.message?.includes('fetch')) {
+        errorMessage = 'Error de conexión. Revisa tu internet.';
+      } else if (err.message?.includes('timeout')) {
+        errorMessage = 'Tiempo de espera agotado. Intenta de nuevo.';
+      }
+      
       setError(errorMessage);
       
-      // Only show toast for initial load or if retry count is low
-      if (!isLoadMore || retryCount < 2) {
-        toast.error(errorMessage);
+      // Auto-retry logic with exponential backoff
+      if (retryCount < 2) {
+        setTimeout(() => {
+          console.log(`Auto-retrying fetch polls (attempt ${retryCount + 1})`);
+          fetchPolls(isLoadMore);
+        }, Math.pow(2, retryCount) * 1000);
+      } else {
+        // Only show toast after retries are exhausted
+        toast.error(errorMessage + ' Toca "Reintentar" para volver a cargar.');
       }
       
       setRetryCount(prev => prev + 1);

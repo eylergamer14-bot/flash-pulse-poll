@@ -143,7 +143,7 @@ export function usePolls() {
       const currentOffset = isLoadMore ? offset : 0;
       const limitCount = 12;
 
-      // Step 1: Get polls with retry logic
+      // Step 1: Get polls without aggressive retry
       const pollsData = await retryWithBackoff(async () => {
         const { data, error } = await supabase
           .rpc('get_trending_polls_with_decay', { 
@@ -152,7 +152,7 @@ export function usePolls() {
         
         if (error) throw error;
         return data;
-      }, 2, 500);
+      }, 1, 750);
 
       if (!pollsData || pollsData.length === 0) {
         setPolls([]);
@@ -283,14 +283,15 @@ export function usePolls() {
       
       setError(errorMessage);
       
-      // Auto-retry logic with exponential backoff
-      if (retryCount < 2) {
+      // Simplified auto-retry logic
+      if (retryCount < 1) {
         setTimeout(() => {
           console.log(`Auto-retrying fetch polls (attempt ${retryCount + 1})`);
+          setRetryCount(prev => prev + 1);
           fetchPolls(isLoadMore);
-        }, Math.pow(2, retryCount) * 1000);
+        }, 2000);
       } else {
-        // Only show toast after retries are exhausted
+        // Show toast after single retry fails
         toast.error(errorMessage + ' Toca "Reintentar" para volver a cargar.');
       }
       

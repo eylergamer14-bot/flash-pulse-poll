@@ -18,6 +18,9 @@ import { SearchModal } from '@/components/search/SearchModal';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 import { PollCardSkeleton, VersusCardSkeleton } from '@/components/ui/skeleton';
 import { InfiniteScroll } from '@/components/ui/infinite-scroll';
+import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
+import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
+import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -68,9 +71,12 @@ function HomeContent() {
   }, [polls, selectedCategory, searchQuery]);
 
   const handleCreateClick = useCallback(() => {
-    if (!handleAuthRequired()) return;
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
     setShowCreateModal(true);
-  }, []);
+  }, [user]);
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -237,14 +243,33 @@ function HomeContent() {
         onTabChange={setActiveTab}
         onSearch={handleSearch}
         onAuthClick={() => setShowAuthModal(true)}
-        onCreateClick={() => setShowCreateModal(true)}
+        onCreateClick={handleCreateClick}
       />
       <MobileTopbar 
         onSearch={handleSearch}
         onAuthClick={() => setShowAuthModal(true)}
       />
       
-      <main className="flex-1 overflow-auto">
+      {/* Desktop Layout with Sidebar */}
+      <div className="hidden md:flex flex-1 overflow-hidden">
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto px-4 py-6">
+            {renderContent()}
+          </div>
+        </main>
+        
+        {/* Right Sidebar for Desktop */}
+        <aside className="w-80 border-l border-border overflow-y-auto">
+          <div className="p-4 space-y-4">
+            <TrendingWidget />
+            <GlobalStatsWidget />
+            <LeaderboardSection />
+          </div>
+        </aside>
+      </div>
+
+      {/* Mobile Layout */}
+      <main className="md:hidden flex-1 overflow-auto">
         <div className="container mx-auto px-4 py-6 pb-20">
           {renderContent()}
         </div>
@@ -253,7 +278,7 @@ function HomeContent() {
       <MobileNavigation 
         activeTab={activeTab} 
         onTabChange={setActiveTab}
-        onCreateClick={() => setShowCreateModal(true)}
+        onCreateClick={handleCreateClick}
         onAuthClick={() => setShowAuthModal(true)}
       />
 

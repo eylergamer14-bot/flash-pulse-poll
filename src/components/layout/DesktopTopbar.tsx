@@ -88,8 +88,9 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                 </span>
               </div>
 
-              {/* Navigation */}
-              <nav className="hidden lg:flex items-center space-x-1">
+              {/* Navigation - Desktop Only */}
+              {breakpoint === 'desktop' && (
+                <nav className="flex items-center space-x-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
@@ -111,7 +112,8 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                     </Button>
                   );
                 })}
-              </nav>
+                </nav>
+              )}
 
               {/* Right side actions */}
               <div className="flex items-center space-x-4">

@@ -420,8 +420,9 @@ function HomeContent() {
     <>
       <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        {/* Left Sidebar - Desktop Only */}
-        <Sidebar className="hidden lg:flex w-72" collapsible="icon">
+        {/* Left Sidebar - Desktop Only (≥1024px) */}
+        {breakpoint === 'desktop' && (
+          <Sidebar className="flex w-72" collapsible="icon">
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Navegación</SidebarGroupLabel>
@@ -456,6 +457,7 @@ function HomeContent() {
             </SidebarGroup>
           </SidebarContent>
         </Sidebar>
+        )}
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col">
@@ -485,16 +487,16 @@ function HomeContent() {
 
           <main className="flex-1 flex">
             {/* Central Content */}
-            <div className={`flex-1 container mx-auto py-6 pt-20 md:pt-24 ${
+            <div className={`flex-1 py-6 pt-20 md:pt-24 ${
               breakpoint === 'mobile' ? 'px-4 pb-24' : 
               breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : 
-              breakpoint === 'tablet-horizontal' ? 'px-8 pb-6' : 
-              'px-4 pb-6'
+              breakpoint === 'tablet-horizontal' ? 'px-4 pb-6' : 
+              'container mx-auto px-4 pb-6'
             }`}>
               <div className={`mx-auto ${
                 breakpoint === 'mobile' ? 'max-w-2xl' :
-                breakpoint === 'tablet-vertical' ? 'max-w-3xl' :
-                breakpoint === 'tablet-horizontal' ? 'max-w-4xl' :
+                breakpoint === 'tablet-vertical' ? 'max-w-full' :
+                breakpoint === 'tablet-horizontal' ? 'max-w-full' :
                 'max-w-2xl'
               }`}>
                 {renderMainContent()}

@@ -9,10 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users } from 'lucide-react';
 import { MessagesModal } from '@/components/messages/MessagesModal';
+import { FollowersModal } from '@/components/profile/FollowersModal';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { usePolls } from '@/hooks/usePolls';
+import { useFollows } from '@/hooks/useFollows';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -25,6 +27,8 @@ export default function UserProfile() {
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState("polls");
   const [showMessages, setShowMessages] = useState(false);
+  const [showFollowers, setShowFollowers] = useState(false);
+  const [followersModalTab, setFollowersModalTab] = useState<'followers' | 'following'>('followers');
 
   const { 
     profile, 
@@ -37,6 +41,13 @@ export default function UserProfile() {
   } = useUserProfile(username);
   
   const { vote, like } = usePolls();
+  
+  // Hook for follow/unfollow functionality
+  const { 
+    stats: followStats, 
+    loading: followLoading, 
+    toggleFollow 
+  } = useFollows(profile?.user_id);
 
   if (isLoading) {
     return (
@@ -195,18 +206,34 @@ export default function UserProfile() {
                 </div>
 
                 {/* Quick Stats */}
-                <div className="flex justify-center md:justify-start gap-8 text-sm">
+                <div className="flex justify-center md:justify-start gap-6 md:gap-8 text-sm">
                   <div className="text-center">
                     <div className="font-bold text-xl md:text-2xl">{userStats.polls_created}</div>
                     <div className="text-muted-foreground text-sm">Encuestas</div>
                   </div>
-                  <div className="text-center">
-                    <div className="font-bold text-xl md:text-2xl">{userStats.votes_given}</div>
-                    <div className="text-muted-foreground text-sm">Votos dados</div>
-                  </div>
+                  <button 
+                    className="text-center hover:bg-muted/50 rounded-lg p-2 transition-colors"
+                    onClick={() => {
+                      setFollowersModalTab('followers');
+                      setShowFollowers(true);
+                    }}
+                  >
+                    <div className="font-bold text-xl md:text-2xl">{followStats.followersCount}</div>
+                    <div className="text-muted-foreground text-sm">Seguidores</div>
+                  </button>
+                  <button 
+                    className="text-center hover:bg-muted/50 rounded-lg p-2 transition-colors"
+                    onClick={() => {
+                      setFollowersModalTab('following');
+                      setShowFollowers(true);
+                    }}
+                  >
+                    <div className="font-bold text-xl md:text-2xl">{followStats.followingCount}</div>
+                    <div className="text-muted-foreground text-sm">Siguiendo</div>
+                  </button>
                   <div className="text-center">
                     <div className="font-bold text-xl md:text-2xl">{userStats.likes_received}</div>
-                    <div className="text-muted-foreground text-sm">Likes recibidos</div>
+                    <div className="text-muted-foreground text-sm">Likes</div>
                   </div>
                 </div>
               </div>
@@ -222,15 +249,30 @@ export default function UserProfile() {
                     Editar perfil
                   </Button>
                 ) : (
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setShowMessages(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Enviar mensaje
-                  </Button>
+                  <div className="flex flex-col gap-2">
+                    {/* Follow/Unfollow Button */}
+                    <Button 
+                      variant={followStats.isFollowing ? "outline" : "default"}
+                      size="sm"
+                      onClick={toggleFollow}
+                      disabled={followLoading}
+                      className="flex items-center gap-2"
+                    >
+                      <Users className="h-4 w-4" />
+                      {followLoading ? 'Cargando...' : followStats.isFollowing ? 'Siguiendo' : 'Seguir'}
+                    </Button>
+                    
+                    {/* Message Button */}
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setShowMessages(true)}
+                      className="flex items-center gap-2"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Enviar mensaje
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>
@@ -468,6 +510,14 @@ export default function UserProfile() {
         isOpen={showMessages}
         onClose={() => setShowMessages(false)}
         initialRecipientId={!isOwnProfile ? profile?.user_id : undefined}
+      />
+      
+      <FollowersModal
+        open={showFollowers}
+        onOpenChange={setShowFollowers}
+        userId={profile?.user_id || ''}
+        username={profile?.username || ''}
+        initialTab={followersModalTab}
       />
     </div>
   );

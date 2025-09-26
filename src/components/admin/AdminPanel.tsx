@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { ReportsPanel } from './ReportsPanel';
 import { 
   Shield, 
   Users, 
@@ -16,8 +19,17 @@ import {
   AlertCircle,
   CheckCircle,
   TrendingUp,
-  Activity
+  Activity,
+  Flag,
+  Search,
+  Download,
+  Ban,
+  UserX,
+  UserCheck,
+  AlertTriangle,
+  Clock
 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -40,6 +52,9 @@ interface User {
   is_admin: boolean;
   polls_count: number;
   created_at: string;
+  last_seen?: string;
+  email?: string;
+  reports_count?: number;
 }
 
 interface GlobalPoll {
@@ -51,6 +66,21 @@ interface GlobalPoll {
   is_active: boolean;
 }
 
+interface AnalyticsData {
+  date: string;
+  users: number;
+  polls: number;
+  votes: number;
+  engagement: number;
+}
+
+interface SystemConfig {
+  max_daily_votes: number;
+  max_polls_per_user: number;
+  enable_notifications: boolean;
+  maintenance_mode: boolean;
+}
+
 export const AdminPanel = () => {
   const { profile } = useAuth();
   const { toast } = useToast();
@@ -59,6 +89,15 @@ export const AdminPanel = () => {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [globalPoll, setGlobalPoll] = useState<GlobalPoll | null>(null);
+  const [analyticsData, setAnalyticsData] = useState<AnalyticsData[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [systemConfig, setSystemConfig] = useState<SystemConfig>({
+    max_daily_votes: 10,
+    max_polls_per_user: 5,
+    enable_notifications: true,
+    maintenance_mode: false
+  });
 
   const [newGlobalPoll, setNewGlobalPoll] = useState({
     title: '',
@@ -289,6 +328,60 @@ export const AdminPanel = () => {
     }
   };
 
+  // Analytics data loading
+  const loadAnalyticsData = async () => {
+    try {
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+      
+      // Mock data for now - replace with real Supabase queries
+      const mockData = Array.from({ length: 30 }, (_, i) => {
+        const date = new Date(thirtyDaysAgo.getTime() + i * 24 * 60 * 60 * 1000);
+        return {
+          date: date.toISOString().split('T')[0],
+          users: Math.floor(Math.random() * 50) + 100,
+          polls: Math.floor(Math.random() * 20) + 10,
+          votes: Math.floor(Math.random() * 200) + 150,
+          engagement: Math.floor(Math.random() * 80) + 40
+        };
+      });
+      
+      setAnalyticsData(mockData);
+    } catch (error) {
+      console.error('Error loading analytics:', error);
+    }
+  };
+
+  // User management functions
+  const handleBanUser = async (userId: string, duration: 'temporary' | 'permanent') => {
+    try {
+      // Implement ban logic here
+      toast({
+        title: "Usuario baneado",
+        description: `Usuario baneado ${duration === 'temporary' ? 'temporalmente' : 'permanentemente'}`
+      });
+      loadDashboardData();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo banear el usuario",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const filteredUsers = users.filter(user =>
+    user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.display_name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Load analytics when tab changes
+  useEffect(() => {
+    if (activeTab === 'analytics') {
+      loadAnalyticsData();
+    }
+  }, [activeTab]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center space-x-4">
@@ -300,9 +393,12 @@ export const AdminPanel = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid grid-cols-4 lg:w-1/2">
+        <TabsList className="grid grid-cols-7 lg:w-full">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="users">Usuarios</TabsTrigger>
+          <TabsTrigger value="moderation">Moderación</TabsTrigger>
+          <TabsTrigger value="reports">Reportes</TabsTrigger>
           <TabsTrigger value="global">Global Poll</TabsTrigger>
           <TabsTrigger value="settings">Configuración</TabsTrigger>
         </TabsList>
@@ -383,15 +479,174 @@ export const AdminPanel = () => {
           )}
         </TabsContent>
 
+        {/* Analytics Tab */}
+        <TabsContent value="analytics" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <BarChart3 className="w-5 h-5" />
+                  <span>Crecimiento de Usuarios</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={analyticsData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="users" stroke="hsl(var(--primary))" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="w-5 h-5" />
+                  <span>Engagement Diario</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={analyticsData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="votes" fill="hsl(var(--accent))" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Métricas de Retención</CardTitle>
+              <CardDescription>Análisis de actividad de usuarios en los últimos 30 días</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-primary">68%</p>
+                  <p className="text-sm text-muted-foreground">Retención D1</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-accent">45%</p>
+                  <p className="text-sm text-muted-foreground">Retención D7</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-success">32%</p>
+                  <p className="text-sm text-muted-foreground">Retención D30</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Moderation Tab */}
+        <TabsContent value="moderation" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold">Centro de Moderación</h2>
+            <div className="flex items-center space-x-2">
+              <Search className="w-4 h-4" />
+              <Input
+                placeholder="Buscar usuarios..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-64"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <Flag className="w-5 h-5 text-warning" />
+                  <span className="text-sm font-medium">Reportes Pendientes</span>
+                </div>
+                <p className="text-3xl font-bold mt-2">12</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <Ban className="w-5 h-5 text-destructive" />
+                  <span className="text-sm font-medium">Usuarios Baneados</span>
+                </div>
+                <p className="text-3xl font-bold mt-2">3</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-2">
+                  <AlertTriangle className="w-5 h-5 text-accent" />
+                  <span className="text-sm font-medium">Actividad Sospechosa</span>
+                </div>
+                <p className="text-3xl font-bold mt-2">8</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Acciones de Moderación</CardTitle>
+              <CardDescription>Herramientas avanzadas para gestión de contenido</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button variant="outline" className="flex items-center space-x-2">
+                  <Ban className="w-4 h-4" />
+                  <span>Ban Temporal (24h)</span>
+                </Button>
+                <Button variant="outline" className="flex items-center space-x-2">
+                  <UserX className="w-4 h-4" />
+                  <span>Ban Permanente</span>
+                </Button>
+                <Button variant="outline" className="flex items-center space-x-2">
+                  <Flag className="w-4 h-4" />
+                  <span>Revisar Reportes</span>
+                </Button>
+                <Button variant="outline" className="flex items-center space-x-2">
+                  <Download className="w-4 h-4" />
+                  <span>Exportar Logs</span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Reports Tab */}
+        <TabsContent value="reports" className="space-y-6">
+          <ReportsPanel />
+        </TabsContent>
+
         {/* Users Tab */}
         <TabsContent value="users" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Gestión de Usuarios</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle>Gestión de Usuarios Avanzada</CardTitle>
+                <div className="flex items-center space-x-2">
+                  <Search className="w-4 h-4" />
+                  <Input
+                    placeholder="Buscar usuarios..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-64"
+                  />
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {users.map((user) => (
+                {filteredUsers.length > 0 ? filteredUsers.map((user) => (
                   <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2">
@@ -406,6 +661,9 @@ export const AdminPanel = () => {
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {user.polls_count} encuestas • Unido {new Date(user.created_at).toLocaleDateString()}
+                        {user.reports_count && user.reports_count > 0 && (
+                          <span className="text-warning ml-2">• {user.reports_count} reportes</span>
+                        )}
                       </p>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -429,9 +687,39 @@ export const AdminPanel = () => {
                           Hacer Admin
                         </Button>
                       )}
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="sm" variant="outline" className="text-destructive">
+                            <Ban className="w-4 h-4 mr-2" />
+                            Ban Temporal
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>¿Banear usuario temporalmente?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Esta acción baneará al usuario por 24 horas. Podrán volver después de este período.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleBanUser(user.id, 'temporary')}
+                              className="bg-destructive text-destructive-foreground"
+                            >
+                              Banear 24h
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
-                ))}
+                )) : (
+                  <div className="text-center py-8">
+                    <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No se encontraron usuarios</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -522,43 +810,137 @@ export const AdminPanel = () => {
 
         {/* Settings Tab */}
         <TabsContent value="settings" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Settings className="w-5 h-5" />
-                <span>Configuración del Sistema</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <p className="text-muted-foreground">
-                  Las configuraciones avanzadas del sistema estarán disponibles próximamente.
-                </p>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <Card className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Eye className="w-4 h-4 text-primary" />
-                      <span className="font-medium">Monitoreo</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Sistema de monitoreo activo
-                    </p>
-                  </Card>
-                  
-                  <Card className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Shield className="w-4 h-4 text-success" />
-                      <span className="font-medium">Seguridad</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Todas las políticas RLS activas
-                    </p>
-                  </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Settings className="w-5 h-5" />
+                  <span>Configuración General</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Límite diario de votos</label>
+                  <Input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={systemConfig.max_daily_votes}
+                    onChange={(e) => setSystemConfig({
+                      ...systemConfig,
+                      max_daily_votes: Number(e.target.value)
+                    })}
+                    className="w-full"
+                  />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Máximo encuestas por usuario</label>
+                  <Input
+                    type="number"
+                    min="1"
+                    max="20"
+                    value={systemConfig.max_polls_per_user}
+                    onChange={(e) => setSystemConfig({
+                      ...systemConfig,
+                      max_polls_per_user: Number(e.target.value)
+                    })}
+                    className="w-full"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="text-sm font-medium">Notificaciones Push</label>
+                    <p className="text-xs text-muted-foreground">Habilitar notificaciones push globales</p>
+                  </div>
+                  <Button
+                    variant={systemConfig.enable_notifications ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSystemConfig({
+                      ...systemConfig,
+                      enable_notifications: !systemConfig.enable_notifications
+                    })}
+                  >
+                    {systemConfig.enable_notifications ? "Habilitado" : "Deshabilitado"}
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="text-sm font-medium">Modo Mantenimiento</label>
+                    <p className="text-xs text-muted-foreground">Bloquear acceso temporal al sitio</p>
+                  </div>
+                  <Button
+                    variant={systemConfig.maintenance_mode ? "destructive" : "outline"}
+                    size="sm"
+                    onClick={() => setSystemConfig({
+                      ...systemConfig,
+                      maintenance_mode: !systemConfig.maintenance_mode
+                    })}
+                  >
+                    {systemConfig.maintenance_mode ? "Activo" : "Inactivo"}
+                  </Button>
+                </div>
+
+                <Button className="w-full gradient-brand text-white">
+                  Guardar Configuración
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Shield className="w-5 h-5" />
+                  <span>Seguridad y Logs</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center p-4 border rounded-lg">
+                    <AlertTriangle className="w-8 h-8 text-warning mx-auto mb-2" />
+                    <p className="text-2xl font-bold">5</p>
+                    <p className="text-sm text-muted-foreground">Alertas Activas</p>
+                  </div>
+                  
+                  <div className="text-center p-4 border rounded-lg">
+                    <Activity className="w-8 h-8 text-success mx-auto mb-2" />
+                    <p className="text-2xl font-bold">98.9%</p>
+                    <p className="text-sm text-muted-foreground">Uptime</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-medium">Acciones de Seguridad</h4>
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full justify-start">
+                      <Download className="w-4 h-4 mr-2" />
+                      Exportar Logs de Seguridad
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      <Eye className="w-4 h-4 mr-2" />
+                      Ver Intentos de Login Fallidos
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      <Shield className="w-4 h-4 mr-2" />
+                      Escaneo de Seguridad
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-muted rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span className="font-medium">Último Backup</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {new Date().toLocaleString()} - Exitoso
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

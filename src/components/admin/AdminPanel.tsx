@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
+import { RayoAdminDashboard } from './RayoAdminDashboard';
+import { PerformanceDashboard } from './PerformanceDashboard';
 import { ReportsPanel } from './ReportsPanel';
 import { 
   Shield, 
@@ -36,6 +37,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
+import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
 import { useModerationData } from '@/hooks/useModerationData';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
@@ -448,13 +450,14 @@ export const AdminPanel = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid grid-cols-7 lg:w-full">
+        <TabsList className="grid grid-cols-8 lg:w-full">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="users">Usuarios</TabsTrigger>
           <TabsTrigger value="moderation">Moderación</TabsTrigger>
           <TabsTrigger value="reports">Reportes</TabsTrigger>
           <TabsTrigger value="global">Global Poll</TabsTrigger>
+          <TabsTrigger value="monitoring">Monitoreo</TabsTrigger>
           <TabsTrigger value="settings">Configuración</TabsTrigger>
         </TabsList>
 
@@ -902,6 +905,11 @@ export const AdminPanel = () => {
               </Button>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Monitoreo Tab */}
+        <TabsContent value="monitoring" className="space-y-6">
+          <PerformanceDashboard />
         </TabsContent>
 
         {/* Settings Tab */}

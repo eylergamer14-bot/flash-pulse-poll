@@ -674,6 +674,131 @@ export type Database = {
         }
         Relationships: []
       }
+      system_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string
+          description: string | null
+          id: string
+          is_resolved: boolean
+          metric_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_resolved?: boolean
+          metric_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_resolved?: boolean
+          metric_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_alerts_metric_id_fkey"
+            columns: ["metric_id"]
+            isOneToOne: false
+            referencedRelation: "system_metrics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      system_logs: {
+        Row: {
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: unknown | null
+          log_level: string
+          message: string
+          session_id: string | null
+          source: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: unknown | null
+          log_level: string
+          message: string
+          session_id?: string | null
+          source: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: unknown | null
+          log_level?: string
+          message?: string
+          session_id?: string | null
+          source?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      system_metrics: {
+        Row: {
+          created_at: string
+          id: string
+          metric_name: string
+          metric_type: string
+          metric_value: number
+          tags: Json | null
+          threshold_critical: number | null
+          threshold_warning: number | null
+          unit: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metric_name: string
+          metric_type: string
+          metric_value: number
+          tags?: Json | null
+          threshold_critical?: number | null
+          threshold_warning?: number | null
+          unit?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metric_name?: string
+          metric_type?: string
+          metric_value?: number
+          tags?: Json | null
+          threshold_critical?: number | null
+          threshold_warning?: number | null
+          unit?: string | null
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achieved_at: string
@@ -935,6 +1060,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_system_performance_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_trending_polls_with_decay: {
         Args: { limit_count?: number }
         Returns: {
@@ -1002,6 +1131,19 @@ export type Database = {
         Args: { check_user_id: string }
         Returns: boolean
       }
+      log_system_event: {
+        Args: {
+          p_details?: Json
+          p_ip_address?: unknown
+          p_log_level: string
+          p_message: string
+          p_session_id?: string
+          p_source: string
+          p_user_agent?: string
+          p_user_id?: string
+        }
+        Returns: string
+      }
       mark_conversation_as_read: {
         Args: { conversation_id: string }
         Returns: undefined
@@ -1062,6 +1204,18 @@ export type Database = {
           p_metadata?: Json
           p_metric_type: string
           p_metric_value: number
+        }
+        Returns: string
+      }
+      record_system_metric: {
+        Args: {
+          p_metric_name: string
+          p_metric_type: string
+          p_metric_value: number
+          p_tags?: Json
+          p_threshold_critical?: number
+          p_threshold_warning?: number
+          p_unit?: string
         }
         Returns: string
       }

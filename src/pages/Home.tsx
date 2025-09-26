@@ -17,12 +17,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useGuestSession } from '@/hooks/useGuestSession';
 import { useGuestProgress } from '@/hooks/useGuestProgress';
 import { supabase } from '@/integrations/supabase/client';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell } from 'lucide-react';
+import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell, Crown, Medal, Award } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
 import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
-import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
+import { useLeaderboard } from '@/hooks/useSidebarData';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { LegalFooter } from '@/components/legal/LegalFooter';
@@ -342,11 +342,29 @@ function HomeContent() {
       })}
       </div>
     </div>;
+  const { leaderboard, loading: leaderboardLoading } = useLeaderboard();
+
+  const getRankIcon = (rank: number) => {
+    switch (rank) {
+      case 1:
+        return <Trophy className="h-5 w-5 text-yellow-500" />;
+      case 2:
+        return <Medal className="h-5 w-5 text-gray-400" />;
+      case 3:
+        return <Award className="h-5 w-5 text-amber-600" />;
+      default:
+        return <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center">
+            <span className="text-xs font-medium">{rank}</span>
+          </div>;
+    }
+  };
+
   const renderLeaderboard = () => <div>
       <div className="flex items-center space-x-2 mb-6">
-        <BarChart3 className="w-6 h-6 text-primary" />
+        <Trophy className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold">📈 Leaderboard</h1>
       </div>
+      
       <Card className="glass-card">
         <CardHeader>
           <CardTitle>Tabla de Clasificación</CardTitle>
@@ -355,10 +373,55 @@ function HomeContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
-            El leaderboard completo estará disponible pronto.
-            ¡Sigue participando para escalar posiciones!
-          </p>
+          {leaderboardLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="h-6 w-6 rounded-full bg-muted animate-pulse" />
+                  <div className="h-10 w-10 rounded-full bg-muted animate-pulse" />
+                  <div className="flex-1">
+                    <div className="h-4 w-20 bg-muted animate-pulse rounded mb-1" />
+                    <div className="h-3 w-16 bg-muted animate-pulse rounded" />
+                  </div>
+                  <div className="h-5 w-8 bg-muted animate-pulse rounded" />
+                </div>
+              ))}
+            </div>
+          ) : leaderboard.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Trophy className="h-12 w-12 mx-auto mb-2 opacity-50" />
+              <p>No hay datos de ranking aún</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {leaderboard.map((user, index) => (
+                <div key={user.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center justify-center">
+                    {getRankIcon(index + 1)}
+                  </div>
+                  
+                  <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
+                    <span className="text-sm font-medium text-primary">
+                      {(user.display_name || user.username).charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">
+                      {user.display_name || user.username}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {user.polls_count} encuestas • {user.votes_count} votos
+                    </p>
+                  </div>
+                  
+                  <Badge variant={index < 3 ? "default" : "secondary"} className="shrink-0">
+                    #{index + 1}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>;
@@ -494,8 +557,6 @@ function HomeContent() {
                     {/* Versus del Día Widget */}
                     <VersusOfTheDayWidget />
 
-                    {/* Leaderboard */}
-                    <LeaderboardSection />
                   </div>
                 </div>
               </aside>
@@ -507,7 +568,7 @@ function HomeContent() {
                 <TrendingWidget />
                 <GlobalStatsWidget />
                 <VersusOfTheDayWidget />
-                <LeaderboardSection />
+                
               </section>
             }
           </div>

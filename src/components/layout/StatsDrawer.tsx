@@ -6,7 +6,6 @@ import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
 
-import { LeaderboardSection } from '@/components/sidebar/LeaderboardSection';
 
 export function StatsDrawer() {
   const [isOpen, setIsOpen] = useState(false);
@@ -40,8 +39,6 @@ export function StatsDrawer() {
           <VersusOfTheDayWidget />
           
           
-          {/* Leaderboard Section */}
-          <LeaderboardSection />
         </div>
       </SheetContent>
     </Sheet>

@@ -72,7 +72,7 @@
     
     /* Layout */
     --radius: 1rem;
-    --header-height: 80px; /* 20 * 4px = 80px (pt-20) */
+    --header-height: 64px; /* 16 * 4px = 64px (h-16) - Matches DesktopTopbar height */
     --bottom-nav-height: 5rem;
     
     /* Shadows and effects */

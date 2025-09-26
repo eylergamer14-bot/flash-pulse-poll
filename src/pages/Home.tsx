@@ -427,13 +427,13 @@ function HomeContent() {
         <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
 
         {/* Main Layout Grid - Desktop & Tablet */}
-        <div className="w-full pt-[var(--header-height)]">
-          <div className="grid grid-cols-12 gap-6 xl:gap-8 min-h-[calc(100vh-var(--header-height))]">
+        <div className="w-full pt-16">
+          <div className="grid grid-cols-12 gap-6 xl:gap-8 min-h-[calc(100vh-4rem)]">
             
             {/* Left Sidebar - Sticky (Desktop ≥1280px, Tablet ≥768px) */}
             {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && 
               <aside className="hidden lg:block col-span-3 xl:col-span-2">
-                <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
+                <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto px-4 py-6">
                   <div className="space-y-6">
                     {/* User History Section for authenticated users */}
                     {!isGuest && user && <UserHistorySection onShowHistory={() => setShowHistory(true)} />}

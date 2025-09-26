@@ -11,9 +11,11 @@ import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, U
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
 import { useUserProfile } from '@/hooks/useUserProfile';
+import { usePolls } from '@/hooks/usePolls';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 export default function UserProfile() {
   const { username } = useParams<{ username: string }>();
@@ -28,8 +30,11 @@ export default function UserProfile() {
     userStats, 
     isLoading, 
     error,
-    isOwnProfile
+    isOwnProfile,
+    refetch: refetchProfile
   } = useUserProfile(username);
+  
+  const { vote, like } = usePolls();
 
   if (isLoading) {
     return (
@@ -263,27 +268,64 @@ export default function UserProfile() {
                   </div>
                 ) : (
                   <div className="grid gap-4">
-                    {userPolls.map((poll) => (
-                      poll.type === 'versus' ? (
-                        <VersusCard 
-                          key={poll.id} 
-                          poll={poll as any}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
+                    {userPolls.map((poll) => {
+                      const handleVote = async (optionId: string) => {
+                        try {
+                          await vote(poll.id, optionId);
+                          toast.success('¡Voto registrado!');
+                          refetchProfile();
+                        } catch (error) {
+                          toast.error('Error al votar');
+                        }
+                      };
+
+                      const handleLike = async () => {
+                        try {
+                          await like(poll.id);
+                          toast.success(poll.user_like ? 'Like eliminado' : '¡Te gusta esta encuesta!');
+                          refetchProfile();
+                        } catch (error) {
+                          toast.error('Error al dar like');
+                        }
+                      };
+
+                      const handleComment = () => {
+                        refetchProfile();
+                      };
+
+                      const handleShare = () => {
+                        navigator.clipboard.writeText(`${window.location.origin}/poll/${poll.id}`);
+                        toast.success('Link copiado al portapapeles');
+                      };
+
+                      const handlePollClick = () => {
+                        navigate(`/poll/${poll.id}`);
+                      };
+
+                      return poll.type === 'versus' ? (
+                        <div key={poll.id} onClick={handlePollClick} className="cursor-pointer">
+                          <VersusCard 
+                            poll={poll as any}
+                            onVote={handleVote}
+                            onLike={handleLike}
+                            onComment={handleComment}
+                            onShare={handleShare}
+                            showResults={true}
+                          />
+                        </div>
                       ) : (
-                        <PollCard 
-                          key={poll.id} 
-                          poll={poll as any}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
-                      )
-                    ))}
+                        <div key={poll.id} onClick={handlePollClick} className="cursor-pointer">
+                          <PollCard 
+                            poll={poll as any}
+                            onVote={handleVote}
+                            onLike={handleLike}
+                            onComment={handleComment}
+                            onShare={handleShare}
+                            showResults={true}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { PollContent } from '@/types/feedTypes';
 
 interface UserProfile {
   id: string;
@@ -27,37 +28,10 @@ interface UserStats {
   comments_received: number;
 }
 
-interface Poll {
-  id: string;
-  title: string;
-  description: string | null;
-  type: 'poll' | 'versus';
-  category: string;
-  image_url: string | null;
-  votes_count: number;
-  likes_count: number;
-  comments_count: number;
-  created_at: string;
-  user_id: string;
-  is_global: boolean;
-  poll_options: Array<{
-    id: string;
-    text: string;
-    image_url: string | null;
-    votes_count: number;
-  }>;
-  options?: Array<{
-    id: string;
-    text: string;
-    image_url: string | null;
-    votes_count: number;
-  }>;
-}
-
 export const useUserProfile = (username: string | undefined) => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [userPolls, setUserPolls] = useState<Poll[]>([]);
+  const [userPolls, setUserPolls] = useState<any[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({
     polls_created: 0,
     votes_given: 0,
@@ -96,7 +70,7 @@ export const useUserProfile = (username: string | undefined) => {
 
       setProfile(profileData);
 
-      // Fetch user polls with options
+      // Fetch user polls with options and user interactions
       const { data: pollsData, error: pollsError } = await supabase
         .from('polls')
         .select(`
@@ -126,11 +100,62 @@ export const useUserProfile = (username: string | undefined) => {
 
       if (pollsError) throw pollsError;
 
+      // Get user's votes and likes for these polls (if user is logged in)
+      let userVotes = [];
+      let userLikes = [];
+      
+      if (user && pollsData?.length) {
+        const pollIds = pollsData.map(p => p.id);
+        
+        const [{ data: votes }, { data: likes }] = await Promise.all([
+          supabase
+            .from('votes')
+            .select('poll_id, option_id')
+            .eq('user_id', user.id)
+            .in('poll_id', pollIds),
+          supabase
+            .from('likes')
+            .select('poll_id')
+            .eq('user_id', user.id)
+            .in('poll_id', pollIds)
+        ]);
+        
+        userVotes = votes || [];
+        userLikes = likes || [];
+      }
+
       // Transform the data to match expected format
-      const transformedPolls = pollsData?.map(poll => ({
-        ...poll,
-        options: poll.poll_options // Add options alias for compatibility
-      })) || [];
+      const transformedPolls = pollsData?.map(poll => {
+        const userVote = userVotes.find(v => v.poll_id === poll.id);
+        const userLike = userLikes.find(l => l.poll_id === poll.id);
+        
+        return {
+          ...poll,
+          options: poll.poll_options || [], // Add options alias for compatibility
+          user: {
+            id: profileData.user_id,
+            username: profileData.username,
+            avatar_url: profileData.avatar_url,
+            is_verified: profileData.is_verified,
+            is_admin: false,
+            bio: profileData.bio,
+            created_at: profileData.created_at
+          },
+          user_vote: userVote ? { 
+            id: '', 
+            poll_id: poll.id, 
+            option_id: userVote.option_id, 
+            user_id: user?.id,
+            created_at: new Date().toISOString()
+          } : undefined,
+          user_like: userLike ? { 
+            id: '', 
+            poll_id: poll.id, 
+            user_id: user?.id || '', 
+            created_at: new Date().toISOString()
+          } : undefined,
+        };
+      }) || [];
 
       setUserPolls(transformedPolls);
 

@@ -11,6 +11,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
+import { useAdminUsers } from '@/hooks/useAdminUsers';
 import { ReportsPanel } from './ReportsPanel';
 import { 
   Shield, 
@@ -49,15 +50,20 @@ interface AdminStats {
 
 interface User {
   id: string;
+  user_id: string;
   username: string;
-  display_name: string;
+  display_name?: string;
+  avatar_url?: string;
   is_verified: boolean;
   is_admin: boolean;
-  polls_count: number;
   created_at: string;
-  last_seen?: string;
-  email?: string;
+  polls_count: number;
+  votes_count: number;
+  followers_count: number;
+  following_count: number;
   reports_count?: number;
+  is_banned?: boolean;
+  ban_expires_at?: string;
 }
 
 interface GlobalPoll {
@@ -96,10 +102,21 @@ export const AdminPanel = () => {
     getTopUsers, 
     getRetentionMetrics 
   } = useAdminAnalytics();
+  
+  // Use the real admin users hook
+  const { 
+    users, 
+    loading: usersLoading, 
+    fetchUsers, 
+    verifyUser, 
+    promoteToAdmin, 
+    banUser, 
+    unbanUser 
+  } = useAdminUsers();
+  
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [users, setUsers] = useState<User[]>([]);
   const [globalPoll, setGlobalPoll] = useState<GlobalPoll | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [topUsers, setTopUsers] = useState<any[]>([]);
@@ -122,8 +139,16 @@ export const AdminPanel = () => {
   useEffect(() => {
     if (profile?.is_admin) {
       loadDashboardData();
+      fetchUsers(searchTerm);
     }
   }, [profile?.is_admin]);
+
+  // Fetch users when search term changes
+  useEffect(() => {
+    if (profile?.is_admin) {
+      fetchUsers(searchTerm);
+    }
+  }, [searchTerm]);
 
   // Check admin access - render conditional content instead of early return
   if (!profile?.is_admin) {
@@ -148,24 +173,17 @@ export const AdminPanel = () => {
         setStats(systemStats as unknown as AdminStats);
       }
 
-      // Load users
-      const { data: usersData } = await supabase
-        .from('profiles')
-        .select('user_id, username, display_name, is_verified, is_admin, polls_count, created_at')
-        .order('created_at', { ascending: false })
-        .limit(20);
+  const handleVerifyUser = async (userId: string) => {
+    await verifyUser(userId);
+  };
 
-      if (usersData) {
-        setUsers(usersData.map(user => ({
-          id: user.user_id,
-          username: user.username,
-          display_name: user.display_name,
-          is_verified: user.is_verified,
-          is_admin: user.is_admin,
-          polls_count: user.polls_count,
-          created_at: user.created_at
-        })));
-      }
+  const handlePromoteAdmin = async (userId: string) => {
+    await promoteToAdmin(userId);
+  };
+
+  const handleBanUser = async (userId: string, type: 'temporary' | 'permanent') => {
+    await banUser(userId, type);
+  };
 
       // Load current global poll
       const { data: currentGlobal } = await supabase
@@ -372,10 +390,8 @@ export const AdminPanel = () => {
     }
   };
 
-  const filteredUsers = users.filter(user =>
-    user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.display_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Users are already filtered by the hook based on search term
+  const filteredUsers = users;
 
   // Load analytics when tab changes
   useEffect(() => {
@@ -664,11 +680,11 @@ export const AdminPanel = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {filteredUsers.length > 0 ? filteredUsers.map((user) => (
-                  <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
+                 {filteredUsers.length > 0 ? filteredUsers.map((user) => (
+                   <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex-1">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium">{user.display_name}</span>
+                       <div className="flex items-center space-x-2">
+                        <span className="font-medium">{user.display_name || user.username}</span>
                         <span className="text-muted-foreground">@{user.username}</span>
                         {user.is_verified && (
                           <CheckCircle className="w-4 h-4 text-success" />
@@ -676,9 +692,12 @@ export const AdminPanel = () => {
                         {user.is_admin && (
                           <Badge variant="secondary">Admin</Badge>
                         )}
+                        {user.is_banned && (
+                          <Badge variant="destructive">Baneado</Badge>
+                        )}
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        {user.polls_count} encuestas • Unido {new Date(user.created_at).toLocaleDateString()}
+                        {user.polls_count || 0} encuestas • Unido {new Date(user.created_at).toLocaleDateString()}
                         {user.reports_count && user.reports_count > 0 && (
                           <span className="text-warning ml-2">• {user.reports_count} reportes</span>
                         )}
@@ -689,7 +708,7 @@ export const AdminPanel = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleVerifyUser(user.id)}
+                          onClick={() => handleVerifyUser(user.user_id)}
                         >
                           <CheckCircle className="w-4 h-4 mr-2" />
                           Verificar
@@ -699,37 +718,48 @@ export const AdminPanel = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handlePromoteAdmin(user.id)}
+                          onClick={() => handlePromoteAdmin(user.user_id)}
                         >
                           <Shield className="w-4 h-4 mr-2" />
                           Hacer Admin
                         </Button>
                       )}
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button size="sm" variant="outline" className="text-destructive">
-                            <Ban className="w-4 h-4 mr-2" />
-                            Ban Temporal
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>¿Banear usuario temporalmente?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Esta acción baneará al usuario por 24 horas. Podrán volver después de este período.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleBanUser(user.id, 'temporary')}
-                              className="bg-destructive text-destructive-foreground"
-                            >
-                              Banear 24h
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      {user.is_banned ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => unbanUser(user.user_id)}
+                        >
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Desbanear
+                        </Button>
+                      ) : (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="sm" variant="outline" className="text-destructive">
+                              <Ban className="w-4 h-4 mr-2" />
+                              Ban Temporal
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>¿Banear usuario temporalmente?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Esta acción baneará al usuario por 24 horas. Podrán volver después de este período.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleBanUser(user.user_id, 'temporary')}
+                                className="bg-destructive text-destructive-foreground"
+                              >
+                                Banear 24h
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
                     </div>
                   </div>
                 )) : (

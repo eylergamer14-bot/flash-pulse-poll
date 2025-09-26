@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_access_log: {
+        Row: {
+          action: string
+          created_at: string | null
+          details: Json | null
+          id: string
+          resource: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          resource: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          resource?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           content: string
@@ -440,6 +467,10 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          ban_expires_at: string | null
+          ban_reason: string | null
+          banned_at: string | null
+          banned_by: string | null
           bio: string | null
           created_at: string
           display_name: string | null
@@ -447,6 +478,7 @@ export type Database = {
           following_count: number
           id: string
           is_admin: boolean
+          is_banned: boolean | null
           is_verified: boolean
           polls_count: number
           updated_at: string
@@ -456,6 +488,10 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          ban_expires_at?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
           bio?: string | null
           created_at?: string
           display_name?: string | null
@@ -463,6 +499,7 @@ export type Database = {
           following_count?: number
           id?: string
           is_admin?: boolean
+          is_banned?: boolean | null
           is_verified?: boolean
           polls_count?: number
           updated_at?: string
@@ -472,6 +509,10 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          ban_expires_at?: string | null
+          ban_reason?: string | null
+          banned_at?: string | null
+          banned_by?: string | null
           bio?: string | null
           created_at?: string
           display_name?: string | null
@@ -479,6 +520,7 @@ export type Database = {
           following_count?: number
           id?: string
           is_admin?: boolean
+          is_banned?: boolean | null
           is_verified?: boolean
           polls_count?: number
           updated_at?: string
@@ -767,6 +809,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      ban_user: {
+        Args: {
+          ban_duration?: string
+          ban_reason?: string
+          target_user_id: string
+        }
+        Returns: undefined
+      }
       check_and_award_badges: {
         Args: { target_user_id: string }
         Returns: undefined
@@ -915,6 +965,10 @@ export type Database = {
         Args: { user_uuid?: string }
         Returns: boolean
       }
+      is_user_banned: {
+        Args: { check_user_id: string }
+        Returns: boolean
+      }
       mark_conversation_as_read: {
         Args: { conversation_id: string }
         Returns: undefined
@@ -1010,6 +1064,10 @@ export type Database = {
           target_user_id: string
         }
         Returns: string
+      }
+      unban_user: {
+        Args: { target_user_id: string }
+        Returns: undefined
       }
       validate_mfa_token: {
         Args: {

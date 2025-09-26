@@ -45,9 +45,7 @@ export function useAdminUsers() {
           polls_count,
           votes_count,
           followers_count,
-          following_count,
-          is_banned,
-          ban_expires_at
+          following_count
         `)
         .order('created_at', { ascending: false });
 
@@ -59,7 +57,7 @@ export function useAdminUsers() {
 
       if (fetchError) throw fetchError;
 
-      // Get reports count for each user
+      // Get reports count for each user and check ban status
       const usersWithReports = await Promise.all(
         (data || []).map(async (user) => {
           const { count } = await supabase
@@ -67,9 +65,18 @@ export function useAdminUsers() {
             .select('*', { count: 'exact', head: true })
             .eq('reported_user_id', user.user_id);
 
+          // Try to get ban status from raw query since types might not be updated
+          const { data: banData } = await supabase
+            .from('profiles')
+            .select('is_banned, ban_expires_at')
+            .eq('user_id', user.user_id)
+            .single();
+
           return {
             ...user,
-            reports_count: count || 0
+            reports_count: count || 0,
+            is_banned: banData?.is_banned || false,
+            ban_expires_at: banData?.ban_expires_at || null
           };
         })
       );
@@ -154,7 +161,7 @@ export function useAdminUsers() {
 
   const banUser = async (userId: string, duration: 'temporary' | 'permanent') => {
     try {
-      const { error } = await supabase.rpc('ban_user', {
+      const { error } = await supabase.rpc('ban_user' as any, {
         target_user_id: userId,
         ban_duration: duration,
         ban_reason: 'Banned by admin'
@@ -194,7 +201,7 @@ export function useAdminUsers() {
 
   const unbanUser = async (userId: string) => {
     try {
-      const { error } = await supabase.rpc('unban_user', {
+      const { error } = await supabase.rpc('unban_user' as any, {
         target_user_id: userId
       });
 

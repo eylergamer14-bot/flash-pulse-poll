@@ -49,6 +49,51 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          moderator_id: string | null
+          moderator_notes: string | null
+          report_description: string | null
+          report_reason: string
+          reported_user_id: string | null
+          reporter_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          moderator_id?: string | null
+          moderator_notes?: string | null
+          report_description?: string | null
+          report_reason: string
+          reported_user_id?: string | null
+          reporter_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          moderator_id?: string | null
+          moderator_notes?: string | null
+          report_description?: string | null
+          report_reason?: string
+          reported_user_id?: string | null
+          reporter_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           created_at: string
@@ -251,6 +296,45 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      poll_analytics_events: {
+        Row: {
+          country_code: string | null
+          created_at: string
+          device_type: string | null
+          event_data: Json | null
+          event_type: string
+          id: string
+          ip_address: unknown | null
+          poll_id: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          country_code?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_data?: Json | null
+          event_type: string
+          id?: string
+          ip_address?: unknown | null
+          poll_id: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          country_code?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_data?: Json | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown | null
+          poll_id?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       poll_options: {
         Row: {
@@ -515,6 +599,75 @@ export type Database = {
         }
         Relationships: []
       }
+      user_achievements: {
+        Row: {
+          achieved_at: string
+          achievement_type: string
+          created_at: string
+          description: string | null
+          id: string
+          points_awarded: number | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          achieved_at?: string
+          achievement_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          points_awarded?: number | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          achievement_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          points_awarded?: number | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_points: {
+        Row: {
+          created_at: string
+          daily_points: number
+          id: string
+          last_daily_reset: string | null
+          level_number: number
+          points_to_next_level: number
+          total_points: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          daily_points?: number
+          id?: string
+          last_daily_reset?: string | null
+          level_number?: number
+          points_to_next_level?: number
+          total_points?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          daily_points?: number
+          id?: string
+          last_daily_reset?: string | null
+          level_number?: number
+          points_to_next_level?: number
+          total_points?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_subscriptions: {
         Row: {
           created_at: string
@@ -606,6 +759,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      award_points_and_achievements: {
+        Args: {
+          action_type: string
+          points_to_award?: number
+          target_user_id: string
+        }
+        Returns: undefined
+      }
       check_and_award_badges: {
         Args: { target_user_id: string }
         Returns: undefined

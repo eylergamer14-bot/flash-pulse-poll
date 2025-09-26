@@ -39,6 +39,10 @@ import { useToast } from '@/hooks/use-toast';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
 import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
 import { useModerationData } from '@/hooks/useModerationData';
+import { AlertsPanel } from './AlertsPanel';
+import { SystemLogs } from './SystemLogs';
+import { MetricChart } from './MetricChart';
+import BackupsPanel from './BackupsPanel';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -450,7 +454,7 @@ export const AdminPanel = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid grid-cols-8 lg:w-full">
+        <TabsList className="grid grid-cols-9 lg:w-full">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="users">Usuarios</TabsTrigger>
@@ -458,6 +462,7 @@ export const AdminPanel = () => {
           <TabsTrigger value="reports">Reportes</TabsTrigger>
           <TabsTrigger value="global">Global Poll</TabsTrigger>
           <TabsTrigger value="monitoring">Monitoreo</TabsTrigger>
+          <TabsTrigger value="backups">Backups</TabsTrigger>
           <TabsTrigger value="settings">Configuración</TabsTrigger>
         </TabsList>
 
@@ -1047,6 +1052,10 @@ export const AdminPanel = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+
+        <TabsContent value="backups">
+          <BackupsPanel />
         </TabsContent>
       </Tabs>
     </div>

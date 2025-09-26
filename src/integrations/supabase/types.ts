@@ -74,6 +74,51 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_schedules: {
+        Row: {
+          backup_scope: string
+          created_at: string
+          created_by: string
+          cron_expression: string
+          description: string | null
+          id: string
+          is_active: boolean
+          last_run_at: string | null
+          name: string
+          next_run_at: string | null
+          retention_days: number
+          updated_at: string
+        }
+        Insert: {
+          backup_scope: string
+          created_at?: string
+          created_by: string
+          cron_expression: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name: string
+          next_run_at?: string | null
+          retention_days?: number
+          updated_at?: string
+        }
+        Update: {
+          backup_scope?: string
+          created_at?: string
+          created_by?: string
+          cron_expression?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name?: string
+          next_run_at?: string | null
+          retention_days?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           content: string
@@ -724,6 +769,63 @@ export type Database = {
           },
         ]
       }
+      system_backups: {
+        Row: {
+          backup_path: string | null
+          backup_scope: string
+          backup_type: string
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          expires_at: string | null
+          file_size_bytes: number | null
+          id: string
+          initiated_by: string | null
+          metadata: Json | null
+          records_count: number | null
+          scheduled_for: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          backup_path?: string | null
+          backup_scope: string
+          backup_type: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          expires_at?: string | null
+          file_size_bytes?: number | null
+          id?: string
+          initiated_by?: string | null
+          metadata?: Json | null
+          records_count?: number | null
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          backup_path?: string | null
+          backup_scope?: string
+          backup_type?: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          expires_at?: string | null
+          file_size_bytes?: number | null
+          id?: string
+          initiated_by?: string | null
+          metadata?: Json | null
+          records_count?: number | null
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       system_logs: {
         Row: {
           created_at: string
@@ -1011,6 +1113,14 @@ export type Database = {
         }
         Returns: Json
       }
+      export_compliance_data: {
+        Args: {
+          p_date_from?: string
+          p_date_to?: string
+          p_export_type: string
+        }
+        Returns: Json
+      }
       get_active_global_poll_with_countdown: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1024,6 +1134,10 @@ export type Database = {
           title: string
           vote_count: number
         }[]
+      }
+      get_backup_statistics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       get_current_global_poll: {
         Args: Record<PropertyKey, never>
@@ -1122,6 +1236,14 @@ export type Database = {
       increment_template_usage: {
         Args: { template_id: string }
         Returns: undefined
+      }
+      initiate_backup: {
+        Args: {
+          p_backup_scope: string
+          p_backup_type: string
+          p_scheduled_for?: string
+        }
+        Returns: string
       }
       is_user_admin: {
         Args: { user_uuid?: string }

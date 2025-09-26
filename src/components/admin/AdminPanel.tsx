@@ -37,6 +37,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
 import { useModerationData } from '@/hooks/useModerationData';
+import { useAppSettings } from '@/hooks/useAppSettings';
+import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AdminStats {
@@ -121,6 +123,22 @@ export const AdminPanel = () => {
     loading: moderationLoading, 
     handleModerationAction 
   } = useModerationData();
+
+  // Use the app settings hook
+  const { 
+    settings, 
+    loading: settingsLoading, 
+    updateSetting, 
+    getSetting 
+  } = useAppSettings();
+
+  // Use the system security hook
+  const { 
+    metrics: securityMetrics, 
+    loading: securityLoading, 
+    exportSecurityLogs, 
+    runSecurityScan 
+  } = useSystemSecurity();
   
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
@@ -130,12 +148,13 @@ export const AdminPanel = () => {
   const [topUsers, setTopUsers] = useState<any[]>([]);
   const [retentionMetrics, setRetentionMetrics] = useState<any>(null);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-  const [systemConfig, setSystemConfig] = useState<SystemConfig>({
-    max_daily_votes: 10,
-    max_polls_per_user: 5,
-    enable_notifications: true,
-    maintenance_mode: false
-  });
+  // System config now comes from settings
+  const systemConfig = {
+    max_daily_votes: getSetting('daily_vote_limit', 10),
+    max_polls_per_user: getSetting('polls_per_user_limit', 5),
+    enable_notifications: getSetting('registration_enabled', true),
+    maintenance_mode: getSetting('maintenance_mode', false)
+  };
 
   const [newGlobalPoll, setNewGlobalPoll] = useState({
     title: '',
@@ -903,10 +922,7 @@ export const AdminPanel = () => {
                     min="1"
                     max="50"
                     value={systemConfig.max_daily_votes}
-                    onChange={(e) => setSystemConfig({
-                      ...systemConfig,
-                      max_daily_votes: Number(e.target.value)
-                    })}
+                    onChange={(e) => updateSetting('daily_vote_limit', Number(e.target.value))}
                     className="w-full"
                   />
                 </div>
@@ -918,10 +934,7 @@ export const AdminPanel = () => {
                     min="1"
                     max="20"
                     value={systemConfig.max_polls_per_user}
-                    onChange={(e) => setSystemConfig({
-                      ...systemConfig,
-                      max_polls_per_user: Number(e.target.value)
-                    })}
+                    onChange={(e) => updateSetting('polls_per_user_limit', Number(e.target.value))}
                     className="w-full"
                   />
                 </div>
@@ -934,10 +947,7 @@ export const AdminPanel = () => {
                   <Button
                     variant={systemConfig.enable_notifications ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setSystemConfig({
-                      ...systemConfig,
-                      enable_notifications: !systemConfig.enable_notifications
-                    })}
+                    onClick={() => updateSetting('registration_enabled', !systemConfig.enable_notifications)}
                   >
                     {systemConfig.enable_notifications ? "Habilitado" : "Deshabilitado"}
                   </Button>
@@ -951,10 +961,7 @@ export const AdminPanel = () => {
                   <Button
                     variant={systemConfig.maintenance_mode ? "destructive" : "outline"}
                     size="sm"
-                    onClick={() => setSystemConfig({
-                      ...systemConfig,
-                      maintenance_mode: !systemConfig.maintenance_mode
-                    })}
+                    onClick={() => updateSetting('maintenance_mode', !systemConfig.maintenance_mode)}
                   >
                     {systemConfig.maintenance_mode ? "Activo" : "Inactivo"}
                   </Button>
@@ -977,29 +984,43 @@ export const AdminPanel = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="text-center p-4 border rounded-lg">
                     <AlertTriangle className="w-8 h-8 text-warning mx-auto mb-2" />
-                    <p className="text-2xl font-bold">5</p>
+                    <p className="text-2xl font-bold">{securityLoading ? '...' : securityMetrics.activeAlerts}</p>
                     <p className="text-sm text-muted-foreground">Alertas Activas</p>
                   </div>
                   
                   <div className="text-center p-4 border rounded-lg">
                     <Activity className="w-8 h-8 text-success mx-auto mb-2" />
-                    <p className="text-2xl font-bold">98.9%</p>
+                    <p className="text-2xl font-bold">{securityLoading ? '...' : `${securityMetrics.uptime}%`}</p>
                     <p className="text-sm text-muted-foreground">Uptime</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center p-4 border rounded-lg">
+                    <Shield className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <p className="text-2xl font-bold">{securityLoading ? '...' : securityMetrics.securityScore}</p>
+                    <p className="text-sm text-muted-foreground">Security Score</p>
+                  </div>
+                  
+                  <div className="text-center p-4 border rounded-lg">
+                    <AlertCircle className="w-8 h-8 text-destructive mx-auto mb-2" />
+                    <p className="text-2xl font-bold">{securityLoading ? '...' : securityMetrics.suspiciousActivity}</p>
+                    <p className="text-sm text-muted-foreground">Actividad Sospechosa</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <h4 className="font-medium">Acciones de Seguridad</h4>
                   <div className="space-y-2">
-                    <Button variant="outline" className="w-full justify-start">
+                    <Button variant="outline" className="w-full justify-start" onClick={exportSecurityLogs}>
                       <Download className="w-4 h-4 mr-2" />
                       Exportar Logs de Seguridad
                     </Button>
-                    <Button variant="outline" className="w-full justify-start">
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab('reports')}>
                       <Eye className="w-4 h-4 mr-2" />
-                      Ver Intentos de Login Fallidos
+                      Ver Reportes Pendientes
                     </Button>
-                    <Button variant="outline" className="w-full justify-start">
+                    <Button variant="outline" className="w-full justify-start" onClick={runSecurityScan}>
                       <Shield className="w-4 h-4 mr-2" />
                       Escaneo de Seguridad
                     </Button>

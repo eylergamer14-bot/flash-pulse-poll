@@ -15,7 +15,7 @@ interface ProfileMenuProps {
 }
 
 export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuProps) {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -97,7 +97,7 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 </Button>
 
                 {/* Admin Option - Only for admins */}
-                {profile?.is_admin && (
+                {(profile?.is_admin || isAdmin) && (
                   <Button
                     variant="ghost"
                     className="w-full justify-start"

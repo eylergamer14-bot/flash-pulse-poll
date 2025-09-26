@@ -4,9 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AdminRoute } from "@/components/auth/AdminRoute";
+import { AdminPanel } from "@/components/admin/AdminPanel";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
-import Admin from "./pages/Admin";
 import { Poll } from "./pages/Poll";
 import UserProfile from "./pages/UserProfile";
 import Terminos from "./pages/legal/Terminos";
@@ -25,7 +26,14 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route 
+              path="/admin" 
+              element={
+                <AdminRoute>
+                  <AdminPanel />
+                </AdminRoute>
+              } 
+            />
             <Route path="/poll/:pollId" element={<Poll />} />
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/profile/:userId" element={<UserProfile />} />

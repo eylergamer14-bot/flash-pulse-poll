@@ -46,7 +46,7 @@ function HomeContent() {
   const [isSearching, setIsSearching] = useState(false);
   
   const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
-  const { user, isGuest, profile, guestProgress, updateGuestProgress } = useAuth();
+  const { user, isGuest, profile, isAdmin, guestProgress, updateGuestProgress } = useAuth();
   const { guestSession, markOnboardingSeen } = useGuestSession();
   const { progress: guestProgressData, recordVote, recordPollView, shouldShowConversionPrompt } = useGuestProgress();
   const { toast } = useToast();
@@ -402,7 +402,12 @@ function HomeContent() {
       case 'notifications':
         return renderNotifications();
       case 'admin':
-        return profile?.is_admin ? renderAdmin() : renderFeed();
+        // Redirect to dedicated admin route instead of rendering inline
+        if (isAdmin) {
+          window.location.href = '/admin';
+          return renderFeed(); // Show feed while redirecting
+        }
+        return renderFeed();
       default:
         return renderFeed();
     }

@@ -1,0 +1,73 @@
+import { ReactNode, useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { Card, CardContent } from '@/components/ui/card';
+import { AlertCircle, Shield, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+interface AdminRouteProps {
+  children: ReactNode;
+}
+
+export const AdminRoute = ({ children }: AdminRouteProps) => {
+  const { user, isAdmin, loading, checkAdminStatus } = useAuth();
+  const [verifying, setVerifying] = useState(false);
+
+  useEffect(() => {
+    // Re-verify admin status when accessing admin route
+    if (user && !loading) {
+      setVerifying(true);
+      checkAdminStatus().finally(() => setVerifying(false));
+    }
+  }, [user, loading, checkAdminStatus]);
+
+  // Show loading while checking auth or admin status
+  if (loading || verifying) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="p-8 text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary" />
+          <p className="text-muted-foreground">Verificando permisos...</p>
+        </Card>
+      </div>
+    );
+  }
+
+  // User not authenticated
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="p-8 text-center max-w-md">
+          <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">Acceso Restringido</h2>
+          <p className="text-muted-foreground mb-4">
+            Necesitas iniciar sesión para acceder al panel de administración
+          </p>
+          <Button onClick={() => window.location.href = '/'}>
+            Ir al Inicio
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  // User authenticated but not admin
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="p-8 text-center max-w-md">
+          <Shield className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">Acceso Denegado</h2>
+          <p className="text-muted-foreground mb-4">
+            No tienes permisos de administrador para acceder a esta sección
+          </p>
+          <Button onClick={() => window.location.href = '/'}>
+            Volver al Inicio
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  // User is admin, render the protected content
+  return <>{children}</>;
+};

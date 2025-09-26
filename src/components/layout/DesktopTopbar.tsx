@@ -44,7 +44,7 @@ interface DesktopTopbarProps {
 export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick, onAuthClick }: DesktopTopbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
-  const { user, profile, isGuest, signOut } = useAuth();
+  const { user, profile, isGuest, isAdmin, signOut } = useAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
@@ -62,7 +62,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
   ];
 
   // Add admin tab if user is admin
-  if (profile?.is_admin) {
+  if (profile?.is_admin || isAdmin) {
     navItems.push({ id: 'admin', icon: Shield, label: 'Admin' });
   }
 

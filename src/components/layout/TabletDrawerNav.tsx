@@ -11,7 +11,7 @@ interface TabletDrawerNavProps {
 
 export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { profile, user } = useAuth();
+  const { profile, user, isAdmin } = useAuth();
 
   const mainNavItems = [
     { id: 'feed', icon: Home, label: 'Feed' },
@@ -28,7 +28,7 @@ export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps
   ];
 
   // Add admin tab if user is admin
-  if (profile?.is_admin) {
+  if (profile?.is_admin || isAdmin) {
     mainNavItems.push({ id: 'admin', icon: Shield, label: 'Admin' });
   }
 

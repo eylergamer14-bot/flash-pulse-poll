@@ -8,6 +8,7 @@ interface AuthContextType {
   session: Session | null;
   profile: any | null;
   isGuest: boolean;
+  isAdmin: boolean;
   guestProgress: {
     votesUsed: number;
     maxVotes: number;
@@ -19,6 +20,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   sendMagicLink: (email: string) => Promise<{ error: any }>;
   updateGuestProgress: (votes: number) => void;
+  checkAdminStatus: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [guestProgress, setGuestProgress] = useState({
     votesUsed: 0,
     maxVotes: 10,
@@ -44,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user profile
+          // Fetch user profile and verify admin status
           setTimeout(async () => {
             const { data: profile } = await supabase
               .from('profiles')
@@ -52,9 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .eq('user_id', session.user.id)
               .single();
             setProfile(profile);
+            
+            // Server-side admin verification
+            const { data: adminStatus } = await supabase.rpc('is_user_admin');
+            setIsAdmin(adminStatus || false);
           }, 0);
         } else {
           setProfile(null);
+          setIsAdmin(false);
         }
         
         setLoading(false);
@@ -145,11 +153,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const checkAdminStatus = async (): Promise<boolean> => {
+    try {
+      const { data: adminStatus } = await supabase.rpc('is_user_admin');
+      setIsAdmin(adminStatus || false);
+      return adminStatus || false;
+    } catch (error) {
+      console.error('Error checking admin status:', error);
+      setIsAdmin(false);
+      return false;
+    }
+  };
+
   const value = {
     user,
     session,
     profile,
     isGuest,
+    isAdmin,
     guestProgress,
     loading,
     signIn,
@@ -157,6 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
     sendMagicLink,
     updateGuestProgress,
+    checkAdminStatus,
   };
 
   return (

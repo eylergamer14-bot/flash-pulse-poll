@@ -202,10 +202,13 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
           {commentsCount > 0 && <span>{commentsCount}</span>}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col">
+      <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col" aria-describedby="comments-description">
         <DialogHeader>
           <DialogTitle>Comentarios ({commentsCount})</DialogTitle>
         </DialogHeader>
+        <div id="comments-description" className="sr-only">
+          Sección de comentarios para interactuar con otros usuarios sobre esta encuesta
+        </div>
         
         <div className="flex-1 overflow-y-auto space-y-4 py-4">
           {comments.length === 0 ? (

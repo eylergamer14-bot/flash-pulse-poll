@@ -10,6 +10,7 @@ import { Users, UserCheck, UserPlus } from 'lucide-react';
 import { useFollows } from '@/hooks/useFollows';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { FollowButton } from '@/components/ui/follow-button';
 
 interface FollowersModalProps {
   open: boolean;
@@ -120,17 +121,15 @@ export function FollowersModal({
         
         {/* Follow button for non-own profiles */}
         {user && userInfo.user_id !== user.id && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-2 shrink-0"
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: Implement follow/unfollow for individual users in list
-            }}
-          >
-            <UserPlus className="h-3 w-3" />
-          </Button>
+          <div onClick={(e) => e.stopPropagation()}>
+            <FollowButton 
+              userId={userInfo.user_id}
+              size="sm"
+              variant="outline"
+              className="ml-2 shrink-0"
+              showText={false}
+            />
+          </div>
         )}
       </div>
     );
@@ -152,13 +151,16 @@ export function FollowersModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby="followers-modal-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
             @{username}
           </DialogTitle>
         </DialogHeader>
+        <div id="followers-modal-description" className="sr-only">
+          Modal para ver seguidores y usuarios seguidos por @{username}
+        </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab as any} className="w-full">
           <TabsList className="grid w-full grid-cols-2">

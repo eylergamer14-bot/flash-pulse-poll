@@ -157,7 +157,7 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby="auth-modal-description">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center gap-3 text-2xl">
             <img src="/logo.png" alt="FlashPolls" className="w-8 h-8" />
@@ -166,6 +166,9 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
             </span>
           </DialogTitle>
         </DialogHeader>
+        <div id="auth-modal-description" className="sr-only">
+          Modal de autenticación para iniciar sesión o crear cuenta en FlashPolls
+        </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3">

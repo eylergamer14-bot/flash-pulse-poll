@@ -412,7 +412,7 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto" aria-describedby="create-content-description">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span className="flex items-center gap-2">
@@ -434,6 +434,9 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
             </Button>
           </DialogTitle>
         </DialogHeader>
+        <div id="create-content-description" className="sr-only">
+          Formulario para crear nuevo contenido: {contentType === 'poll' ? 'encuestas' : 'comparaciones versus'}
+        </div>
 
         <div className={`grid ${showPreview ? 'grid-cols-2' : 'grid-cols-1'} gap-6`}>
           <div className="space-y-6">

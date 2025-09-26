@@ -28,10 +28,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { NotificationPanel } from '../notifications/NotificationPanel';
 import { useNotifications } from '@/hooks/useNotifications';
+import { useUnreadMessages } from '@/hooks/useUnreadMessages';
 import { useNavigate } from 'react-router-dom';
 import { TabletDrawerNav } from './TabletDrawerNav';
 import { StatsDrawer } from './StatsDrawer';
 import { useBreakpoint } from '@/hooks/use-mobile';
+import { MessagesModal } from "@/components/messages/MessagesModal";
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -44,8 +46,10 @@ interface DesktopTopbarProps {
 export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick, onAuthClick }: DesktopTopbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
   const { user, profile, isGuest, isAdmin, signOut } = useAuth();
   const { unreadCount } = useNotifications();
+  const { unreadCount: unreadMessagesCount } = useUnreadMessages();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
 
@@ -169,8 +173,21 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                     
                     {/* Messages - Desktop only */}
                     {breakpoint === 'desktop' && (
-                      <Button variant="ghost" size="sm" className="shrink-0">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="shrink-0 relative"
+                        onClick={() => setShowMessages(true)}
+                      >
                         <MessageCircle className="w-5 h-5" />
+                        {unreadMessagesCount > 0 && (
+                          <Badge 
+                            variant="destructive" 
+                            className="absolute -top-1 -right-1 h-4 w-4 text-xs p-0 flex items-center justify-center"
+                          >
+                            {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
+                          </Badge>
+                        )}
                       </Button>
                     )}
                     
@@ -244,6 +261,11 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
       <NotificationPanel 
         isOpen={showNotifications} 
         onClose={() => setShowNotifications(false)} 
+      />
+      
+      <MessagesModal 
+        isOpen={showMessages}
+        onClose={() => setShowMessages(false)}
       />
     </>
   );

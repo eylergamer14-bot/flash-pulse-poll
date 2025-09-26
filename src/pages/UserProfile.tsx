@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users } from 'lucide-react';
+import { MessagesModal } from '@/components/messages/MessagesModal';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -23,6 +24,7 @@ export default function UserProfile() {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState("polls");
+  const [showMessages, setShowMessages] = useState(false);
 
   const { 
     profile, 
@@ -210,8 +212,8 @@ export default function UserProfile() {
               </div>
 
               {/* Actions */}
-              {isOwnProfile && (
-                <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
+                {isOwnProfile ? (
                   <Button 
                     variant="outline" 
                     size="sm"
@@ -219,8 +221,18 @@ export default function UserProfile() {
                   >
                     Editar perfil
                   </Button>
-                </div>
-              )}
+                ) : (
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowMessages(true)}
+                    className="flex items-center gap-2"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Enviar mensaje
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -451,6 +463,12 @@ export default function UserProfile() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      <MessagesModal 
+        isOpen={showMessages}
+        onClose={() => setShowMessages(false)}
+        initialRecipientId={!isOwnProfile ? profile?.user_id : undefined}
+      />
     </div>
   );
 }

@@ -14,6 +14,8 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationPanel } from "../notifications/NotificationPanel";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { MessagesModal } from "@/components/messages/MessagesModal";
 
 interface MobileTopbarProps {
   onSearch: (query: string) => void;
@@ -23,7 +25,9 @@ interface MobileTopbarProps {
 export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
   const { user, profile, isGuest, signOut } = useAuth();
   const { unreadCount } = useNotifications();
+  const { unreadCount: unreadMessagesCount } = useUnreadMessages();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
 
   const handleSearchClick = () => {
     onSearch('');
@@ -50,8 +54,21 @@ export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
               </Button>
 
               {/* Messages */}
-              <Button variant="ghost" size="sm">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowMessages(true)}
+                className="relative"
+              >
                 <MessageSquare className="w-5 h-5" />
+                {unreadMessagesCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-1 -right-1 h-4 w-4 text-xs p-0 flex items-center justify-center"
+                  >
+                    {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
+                  </Badge>
+                )}
               </Button>
 
               {/* Notifications */}
@@ -122,6 +139,11 @@ export function MobileTopbar({ onSearch, onAuthClick }: MobileTopbarProps) {
       <NotificationPanel 
         isOpen={showNotifications} 
         onClose={() => setShowNotifications(false)} 
+      />
+      
+      <MessagesModal 
+        isOpen={showMessages}
+        onClose={() => setShowMessages(false)}
       />
     </header>
   );

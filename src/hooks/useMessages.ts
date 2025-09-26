@@ -1,0 +1,195 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+
+export interface Message {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  recipient_id: string;
+  content: string;
+  message_type: string;
+  poll_id?: string;
+  image_url?: string;
+  is_read: boolean;
+  created_at: string;
+  updated_at: string;
+  sender?: {
+    username: string;
+    display_name: string;
+    avatar_url?: string;
+  };
+}
+
+export const useMessages = (conversationId?: string) => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
+
+  const fetchMessages = async () => {
+    if (!conversationId || !user) return;
+
+    try {
+      setLoading(true);
+      
+      const { data, error } = await supabase
+        .from('messages')
+        .select(`
+          *,
+          sender:profiles!messages_sender_id_fkey (
+            username,
+            display_name,
+            avatar_url
+          )
+        `)
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: true })
+        .limit(50);
+
+      if (error) throw error;
+
+      const messagesWithSender = (data || []).map(msg => ({
+        ...msg,
+        sender: msg.sender ? {
+          username: msg.sender.username,
+          display_name: msg.sender.display_name,
+          avatar_url: msg.sender.avatar_url,
+        } : undefined,
+      }));
+
+      setMessages(messagesWithSender);
+    } catch (err) {
+      console.error('Error fetching messages:', err);
+      setError(err instanceof Error ? err.message : 'Failed to fetch messages');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendMessage = async (
+    recipientId: string, 
+    content: string, 
+    type: string = 'text',
+    pollId?: string,
+    imageUrl?: string
+  ) => {
+    if (!user) throw new Error('User not authenticated');
+
+    try {
+      const { data, error } = await supabase.rpc('send_message', {
+        recipient_id: recipientId,
+        message_content: content,
+        msg_type: type,
+        poll_ref_id: pollId,
+        image_ref_url: imageUrl,
+      });
+
+      if (error) throw error;
+
+      // Refresh messages to show the new message
+      await fetchMessages();
+
+      return data;
+    } catch (err) {
+      console.error('Error sending message:', err);
+      throw err;
+    }
+  };
+
+  const loadMoreMessages = async () => {
+    if (!conversationId || messages.length === 0) return;
+
+    try {
+      const oldestMessage = messages[0];
+      
+      const { data, error } = await supabase
+        .from('messages')
+        .select(`
+          *,
+          sender:profiles!messages_sender_id_fkey (
+            username,
+            display_name,
+            avatar_url
+          )
+        `)
+        .eq('conversation_id', conversationId)
+        .lt('created_at', oldestMessage.created_at)
+        .order('created_at', { ascending: true })
+        .limit(20);
+
+      if (error) throw error;
+
+      const olderMessages = (data || []).map(msg => ({
+        ...msg,
+        sender: msg.sender ? {
+          username: msg.sender.username,
+          display_name: msg.sender.display_name,
+          avatar_url: msg.sender.avatar_url,
+        } : undefined,
+      }));
+
+      setMessages(prev => [...olderMessages, ...prev]);
+    } catch (err) {
+      console.error('Error loading more messages:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (conversationId) {
+      fetchMessages();
+    } else {
+      setMessages([]);
+    }
+  }, [conversationId, user]);
+
+  // Set up real-time subscriptions for new messages
+  useEffect(() => {
+    if (!conversationId || !user) return;
+
+    const channel = supabase
+      .channel(`messages-${conversationId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${conversationId}`,
+        },
+        (payload) => {
+          const newMessage = payload.new as Message;
+          
+          // Only add if it's not from current user (to avoid duplicates)
+          if (newMessage.sender_id !== user.id) {
+            // Fetch sender info and add to messages
+            supabase
+              .from('profiles')
+              .select('username, display_name, avatar_url')
+              .eq('user_id', newMessage.sender_id)
+              .single()
+              .then(({ data: sender }) => {
+                setMessages(prev => [...prev, {
+                  ...newMessage,
+                  sender: sender || undefined,
+                }]);
+              });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [conversationId, user]);
+
+  return {
+    messages,
+    loading,
+    error,
+    sendMessage,
+    loadMoreMessages,
+    refetch: fetchMessages,
+  };
+};

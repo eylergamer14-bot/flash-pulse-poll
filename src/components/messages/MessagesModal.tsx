@@ -1,0 +1,92 @@
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ConversationsList } from './ConversationsList';
+import { ChatWindow } from './ChatWindow';
+import { useConversations } from '@/hooks/useConversations';
+
+interface MessagesModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialConversationId?: string;
+  initialRecipientId?: string;
+}
+
+export const MessagesModal: React.FC<MessagesModalProps> = ({
+  isOpen,
+  onClose,
+  initialConversationId,
+  initialRecipientId,
+}) => {
+  const [selectedConversationId, setSelectedConversationId] = useState<string | undefined>(
+    initialConversationId
+  );
+  const [recipientId, setRecipientId] = useState<string | undefined>(initialRecipientId);
+  const { conversations } = useConversations();
+
+  const selectedConversation = selectedConversationId 
+    ? conversations.find(c => c.id === selectedConversationId)
+    : undefined;
+
+  const handleConversationSelect = (conversationId: string) => {
+    setSelectedConversationId(conversationId);
+    setRecipientId(undefined); // Clear recipient when selecting existing conversation
+  };
+
+  const handleBackToList = () => {
+    setSelectedConversationId(undefined);
+    setRecipientId(undefined);
+  };
+
+  const handleNewConversation = (newRecipientId: string) => {
+    setRecipientId(newRecipientId);
+    setSelectedConversationId(undefined);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
+          <DialogTitle className="flex items-center gap-2">
+            {(selectedConversationId || recipientId) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleBackToList}
+                className="mr-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+            )}
+            <MessageCircle className="h-5 w-5" />
+            {selectedConversation 
+              ? `Chat con ${selectedConversation.other_user?.display_name || selectedConversation.other_user?.username}`
+              : recipientId 
+              ? 'Nueva conversación'
+              : 'Mensajes'
+            }
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-hidden">
+          {selectedConversationId || recipientId ? (
+            <ChatWindow 
+              conversationId={selectedConversationId}
+              recipientId={recipientId}
+              onConversationCreated={(newConversationId) => {
+                setSelectedConversationId(newConversationId);
+                setRecipientId(undefined);
+              }}
+            />
+          ) : (
+            <ConversationsList 
+              onConversationSelect={handleConversationSelect}
+              onNewConversation={handleNewConversation}
+            />
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

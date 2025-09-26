@@ -49,6 +49,45 @@ export type Database = {
           },
         ]
       }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          last_message_at: string | null
+          last_message_id: string | null
+          updated_at: string
+          user1_id: string
+          user1_unread_count: number
+          user2_id: string
+          user2_unread_count: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_message_at?: string | null
+          last_message_id?: string | null
+          updated_at?: string
+          user1_id: string
+          user1_unread_count?: number
+          user2_id: string
+          user2_unread_count?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_message_at?: string | null
+          last_message_id?: string | null
+          updated_at?: string
+          user1_id?: string
+          user1_unread_count?: number
+          user2_id?: string
+          user2_unread_count?: number
+        }
+        Relationships: []
+      }
       likes: {
         Row: {
           created_at: string
@@ -71,6 +110,63 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "likes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          image_url: string | null
+          is_read: boolean
+          message_type: string
+          poll_id: string | null
+          recipient_id: string
+          sender_id: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_read?: boolean
+          message_type?: string
+          poll_id?: string | null
+          recipient_id: string
+          sender_id: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_read?: boolean
+          message_type?: string
+          poll_id?: string | null
+          recipient_id?: string
+          sender_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_poll_id_fkey"
             columns: ["poll_id"]
             isOneToOne: false
             referencedRelation: "polls"
@@ -549,6 +645,10 @@ export type Database = {
           vote_count: number
         }[]
       }
+      get_or_create_conversation: {
+        Args: { recipient_id: string }
+        Returns: string
+      }
       get_poll_statistics: {
         Args: { poll_uuid: string }
         Returns: {
@@ -629,6 +729,10 @@ export type Database = {
       is_user_admin: {
         Args: { user_uuid?: string }
         Returns: boolean
+      }
+      mark_conversation_as_read: {
+        Args: { conversation_id: string }
+        Returns: undefined
       }
       monitor_security_events: {
         Args: Record<PropertyKey, never>

@@ -26,6 +26,19 @@ interface SendNotificationRequest {
   notification: PushNotificationPayload;
 }
 
+// Map frontend notification types to database enum values
+function mapNotificationType(frontendType?: string): string {
+  const typeMap: Record<string, string> = {
+    'poll_vote': 'vote',
+    'poll_like': 'like', 
+    'poll_comment': 'comment',
+    'comment': 'comment',
+    'global_poll': 'vote'
+  };
+  
+  return typeMap[frontendType || ''] || 'vote';
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -152,7 +165,7 @@ serve(async (req) => {
       .from('notifications')
       .insert({
         user_id: userId,
-        type: notification.data?.type || 'push',
+        type: mapNotificationType(notification.data?.type),
         title: notification.title,
         message: notification.body,
         related_poll_id: notification.data?.poll_id || null,
@@ -181,7 +194,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         error: 'Internal server error',
-        details: error.message 
+        details: error instanceof Error ? error.message : 'Unknown error'
       }),
       { 
         status: 500, 

@@ -129,7 +129,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   className="hidden md:flex shrink-0"
                 >
                   <Search className="w-4 h-4 mr-2" />
-                  Buscar
+                  <span className="hidden lg:inline">Buscar</span>
                 </Button>
 
                 {/* Create FAB */}
@@ -139,7 +139,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   size="sm"
                 >
                   <Plus className="w-4 h-4 mr-1 md:mr-2" />
-                  <span className={breakpoint === 'tablet-vertical' ? 'hidden' : ''}>Crear</span>
+                  <span className="hidden sm:inline">Crear</span>
                 </Button>
 
                 {/* User actions */}
@@ -163,8 +163,8 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                       )}
                     </Button>
                     
-                    {/* Messages - Desktop and Tablet Horizontal */}
-                    {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && (
+                    {/* Messages - Desktop and Tablet */}
+                    {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal' || breakpoint === 'tablet-vertical') && (
                       <Button 
                         variant="ghost" 
                         size="sm" 

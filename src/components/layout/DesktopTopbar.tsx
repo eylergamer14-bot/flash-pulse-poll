@@ -139,7 +139,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   size="sm"
                 >
                   <Plus className="w-4 h-4 mr-1 md:mr-2" />
-                  <span className={breakpoint === 'tablet-vertical' ? 'hidden sm:inline' : ''}>Crear</span>
+                  <span className={breakpoint === 'tablet-vertical' ? 'hidden' : ''}>Crear</span>
                 </Button>
 
                 {/* User actions */}
@@ -163,15 +163,15 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                       )}
                     </Button>
                     
-                    {/* Messages - Desktop only */}
-                    {breakpoint === 'desktop' && (
+                    {/* Messages - Desktop and Tablet Horizontal */}
+                    {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && (
                       <Button 
                         variant="ghost" 
                         size="sm" 
                         className="shrink-0 relative"
                         onClick={() => setShowMessages(true)}
                       >
-                        <MessageCircle className="w-5 h-5" />
+                        <MessageCircle className="w-4 h-4 md:w-5 md:h-5" />
                         {unreadMessagesCount > 0 && (
                           <Badge 
                             variant="destructive" 
@@ -239,7 +239,7 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                       onClick={onAuthClick}
                       className={`shrink-0 ${breakpoint === 'tablet-vertical' ? 'text-xs px-2' : ''}`}
                     >
-                      <span className={breakpoint === 'tablet-vertical' ? 'hidden xs:inline' : ''}>Iniciar </span>Sesión
+                      {breakpoint === 'tablet-vertical' ? 'Login' : 'Iniciar Sesión'}
                     </Button>
                   </div>
                 )}

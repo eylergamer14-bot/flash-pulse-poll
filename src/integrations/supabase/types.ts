@@ -490,6 +490,10 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: undefined
       }
+      check_guest_daily_votes: {
+        Args: { guest_device_id: string }
+        Returns: Json
+      }
       check_guest_vote_limit: {
         Args: { guest_device_id: string }
         Returns: Json

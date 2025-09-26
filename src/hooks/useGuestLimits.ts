@@ -23,7 +23,7 @@ export function useGuestLimits() {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .rpc('check_guest_vote_limit', { guest_device_id: deviceId });
+        .rpc('check_guest_daily_votes', { guest_device_id: deviceId });
 
       if (error) throw error;
 

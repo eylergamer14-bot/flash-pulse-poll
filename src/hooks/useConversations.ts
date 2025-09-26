@@ -41,29 +41,34 @@ export const useConversations = () => {
       
       const { data, error } = await supabase
         .from('conversations')
-        .select(`
-          *,
-          messages:last_message_id (
-            id,
-            content,
-            sender_id,
-            created_at
-          )
-        `)
+        .select('*')
         .order('last_message_at', { ascending: false });
 
       if (error) throw error;
 
-      // For each conversation, fetch the other user's profile
+      // For each conversation, fetch the other user's profile and last message
       const conversationsWithUsers = await Promise.all(
         (data || []).map(async (conv) => {
           const otherUserId = conv.user1_id === user.id ? conv.user2_id : conv.user1_id;
           
+          // Fetch other user's profile
           const { data: profile } = await supabase
             .from('profiles')
             .select('user_id, username, display_name, avatar_url')
             .eq('user_id', otherUserId)
             .single();
+
+          // Fetch last message if exists
+          let lastMessage = null;
+          if (conv.last_message_id) {
+            const { data: messageData } = await supabase
+              .from('messages')
+              .select('id, content, sender_id, created_at')
+              .eq('id', conv.last_message_id)
+              .single();
+            
+            lastMessage = messageData;
+          }
 
           return {
             ...conv,
@@ -73,12 +78,7 @@ export const useConversations = () => {
               display_name: profile.display_name,
               avatar_url: profile.avatar_url,
             } : undefined,
-            last_message: conv.messages ? {
-              id: conv.messages.id,
-              content: conv.messages.content,
-              sender_id: conv.messages.sender_id,
-              created_at: conv.messages.created_at,
-            } : undefined,
+            last_message: lastMessage,
           };
         })
       );

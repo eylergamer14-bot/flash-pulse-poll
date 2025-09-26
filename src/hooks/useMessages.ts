@@ -35,28 +35,28 @@ export const useMessages = (conversationId?: string) => {
       
       const { data, error } = await supabase
         .from('messages')
-        .select(`
-          *,
-          sender:profiles!messages_sender_id_fkey (
-            username,
-            display_name,
-            avatar_url
-          )
-        `)
+        .select('*')
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true })
         .limit(50);
 
       if (error) throw error;
 
-      const messagesWithSender = (data || []).map(msg => ({
-        ...msg,
-        sender: msg.sender ? {
-          username: msg.sender.username,
-          display_name: msg.sender.display_name,
-          avatar_url: msg.sender.avatar_url,
-        } : undefined,
-      }));
+      // For each message, fetch sender profile
+      const messagesWithSender = await Promise.all(
+        (data || []).map(async (msg) => {
+          const { data: senderProfile } = await supabase
+            .from('profiles')
+            .select('username, display_name, avatar_url')
+            .eq('user_id', msg.sender_id)
+            .single();
+
+          return {
+            ...msg,
+            sender: senderProfile || undefined,
+          };
+        })
+      );
 
       setMessages(messagesWithSender);
     } catch (err) {
@@ -105,14 +105,7 @@ export const useMessages = (conversationId?: string) => {
       
       const { data, error } = await supabase
         .from('messages')
-        .select(`
-          *,
-          sender:profiles!messages_sender_id_fkey (
-            username,
-            display_name,
-            avatar_url
-          )
-        `)
+        .select('*')
         .eq('conversation_id', conversationId)
         .lt('created_at', oldestMessage.created_at)
         .order('created_at', { ascending: true })
@@ -120,14 +113,20 @@ export const useMessages = (conversationId?: string) => {
 
       if (error) throw error;
 
-      const olderMessages = (data || []).map(msg => ({
-        ...msg,
-        sender: msg.sender ? {
-          username: msg.sender.username,
-          display_name: msg.sender.display_name,
-          avatar_url: msg.sender.avatar_url,
-        } : undefined,
-      }));
+      const olderMessages = await Promise.all(
+        (data || []).map(async (msg) => {
+          const { data: senderProfile } = await supabase
+            .from('profiles')
+            .select('username, display_name, avatar_url')
+            .eq('user_id', msg.sender_id)
+            .single();
+
+          return {
+            ...msg,
+            sender: senderProfile || undefined,
+          };
+        })
+      );
 
       setMessages(prev => [...olderMessages, ...prev]);
     } catch (err) {

@@ -38,13 +38,12 @@ import { MessagesModal } from "@/components/messages/MessagesModal";
 interface DesktopTopbarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
-  onSearch: (query: string) => void;
+  onSearch: () => void;
   onCreateClick: () => void;
   onAuthClick: () => void;
 }
 
 export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick, onAuthClick }: DesktopTopbarProps) {
-  const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const { user, profile, isGuest, isAdmin, signOut } = useAuth();
@@ -53,10 +52,6 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(searchQuery);
-  };
 
   const navItems = [
     { id: 'feed', icon: Home, label: 'Feed' },
@@ -126,19 +121,16 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                   <StatsDrawer />
                 )}
                 
-                {/* Search */}
-                <form onSubmit={handleSearchSubmit} className="hidden md:block">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                    <Input
-                      type="search"
-                      placeholder="Buscar encuestas..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className={`pl-10 ${breakpoint === 'desktop' ? 'w-64' : 'w-48'}`}
-                    />
-                  </div>
-                </form>
+                {/* Search Button */}
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={onSearch}
+                  className="hidden md:flex shrink-0"
+                >
+                  <Search className="w-4 h-4 mr-2" />
+                  Buscar
+                </Button>
 
                 {/* Create FAB */}
                 <Button 

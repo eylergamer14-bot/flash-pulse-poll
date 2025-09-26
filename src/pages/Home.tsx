@@ -111,7 +111,7 @@ function HomeContent() {
       setShowSearchModal(false);
     }
   };
-  const handleMobileSearch = () => {
+  const handleOpenSearch = () => {
     setShowSearchModal(true);
   };
   // Guest mode effects
@@ -417,10 +417,10 @@ function HomeContent() {
       <div className="min-h-screen flex w-full bg-background">
         {/* Header - Fixed for all screens */}
         <div className="fixed top-0 left-0 right-0 z-50">
-          <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
+          <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleOpenSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
           
           {/* Mobile Topbar - Mobile only */}
-          {breakpoint === 'mobile' && <MobileTopbar onSearch={handleMobileSearch} onAuthClick={() => setShowAuthModal(true)} />}
+          {breakpoint === 'mobile' && <MobileTopbar onSearch={handleOpenSearch} onAuthClick={() => setShowAuthModal(true)} />}
         </div>
 
         {/* Mobile Navigation - Mobile and Tablet Vertical */}
@@ -518,7 +518,15 @@ function HomeContent() {
         
         <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refetch} />
 
-        <SearchModal open={showSearchModal} onClose={() => setShowSearchModal(false)} onVote={handleVote} onLike={handleLike} onComment={handleComment} onShare={handleShare} />
+        <SearchModal 
+          open={showSearchModal} 
+          onClose={() => setShowSearchModal(false)} 
+          onVote={handleVote} 
+          onLike={handleLike} 
+          onComment={handleComment} 
+          onShare={handleShare} 
+          onUserSelect={() => {}} 
+        />
       </div>
     </SidebarProvider>
     </>;

@@ -236,7 +236,19 @@ export function usePolls() {
       }, 100);
     } catch (err: any) {
       console.error('Error voting:', err);
-      toast.error('Error al votar');
+      
+      // Check if it's a duplicate vote error
+      const isDuplicateVote = err?.code === '23505' || 
+                              err?.message?.includes('duplicate key') ||
+                              err?.message?.includes('unique constraint') ||
+                              err?.details?.includes('already exists');
+      
+      if (isDuplicateVote) {
+        toast.error('Ya votaste en esta encuesta. Solo se permite un voto por persona.');
+      } else {
+        toast.error('Error al votar');
+      }
+      
       // Revert optimistic update
       fetchPolls();
       fetchGlobalDaily();

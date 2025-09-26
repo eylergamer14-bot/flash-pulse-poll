@@ -35,8 +35,7 @@ const App = () => (
               } 
             />
             <Route path="/poll/:pollId" element={<Poll />} />
-            <Route path="/profile" element={<UserProfile />} />
-            <Route path="/profile/:userId" element={<UserProfile />} />
+            <Route path="/profile/:username" element={<UserProfile />} />
             <Route path="/settings" element={<Settings />} />
             
             {/* Legal Pages */}

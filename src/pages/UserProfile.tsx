@@ -1,461 +1,413 @@
-import { useState } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import { 
-  User, 
-  Calendar, 
-  Trophy, 
-  Vote, 
-  Heart, 
-  MessageCircle, 
-  Share2,
-  TrendingUp,
-  Award,
-  Target,
-  Activity,
-  BarChart3,
-  Crown,
-  Medal,
-  Star,
-  ChevronLeft
-} from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useUserHistory } from '@/hooks/useSidebarData';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users } from 'lucide-react';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useNavigate } from 'react-router-dom';
+import { useUserProfile } from '@/hooks/useUserProfile';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-interface UserProfileProps {
-  userId?: string;
-}
-
-export default function UserProfile({ userId }: UserProfileProps) {
-  const { userId: paramUserId } = useParams();
+export default function UserProfile() {
+  const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
-  const { user, profile, isGuest } = useAuth();
-  const { history, loading } = useUserHistory();
-  const [activeTab, setActiveTab] = useState('overview');
+  const { user } = useAuth();
+  const isMobile = useIsMobile();
+  const [activeTab, setActiveTab] = useState("polls");
 
-  const targetUserId = userId || paramUserId;
-  const isOwnProfile = !targetUserId || targetUserId === user?.id;
+  const { 
+    profile, 
+    userPolls, 
+    userStats, 
+    isLoading, 
+    error,
+    isOwnProfile
+  } = useUserProfile(username);
 
-  // Redirect guests to home
-  if (isGuest && !targetUserId) {
-    return <Navigate to="/" replace />;
-  }
-
-  const displayProfile = profile; // For now, only show current user's profile
-
-  if (loading) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="container max-w-6xl mx-auto px-4 py-6">
-          <div className="mb-6">
-            <Skeleton className="h-8 w-32" />
-          </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-1">
-              <Card className="glass-card">
-                <CardContent className="p-6">
-                  <div className="text-center space-y-4">
-                    <Skeleton className="w-24 h-24 rounded-full mx-auto" />
-                    <div className="space-y-2">
-                      <Skeleton className="h-6 w-32 mx-auto" />
-                      <Skeleton className="h-4 w-24 mx-auto" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            
-            <div className="lg:col-span-2 space-y-6">
-              <Skeleton className="h-32" />
-              <Skeleton className="h-64" />
+      <div className={`min-h-screen bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
+        {/* Header Skeleton */}
+        <div className={`border-b bg-card/50 backdrop-blur-sm sticky ${isMobile ? 'top-16' : 'top-0'} z-10`}>
+          <div className="max-w-4xl mx-auto px-4 py-3 md:py-4">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-8 w-20" />
+              <Skeleton className="h-8 w-40" />
             </div>
           </div>
+        </div>
+
+        {/* Profile Skeleton */}
+        <div className="max-w-4xl mx-auto p-4 space-y-6">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex flex-col md:flex-row gap-6">
+                <Skeleton className="h-24 w-24 rounded-full mx-auto md:mx-0" />
+                <div className="space-y-3 flex-1 text-center md:text-left">
+                  <Skeleton className="h-8 w-48 mx-auto md:mx-0" />
+                  <Skeleton className="h-4 w-32 mx-auto md:mx-0" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     );
   }
 
-  const stats = {
-    totalPolls: history.totalCreated,
-    totalVotes: history.totalVotes,
-    avgVotesPerPoll: history.totalCreated > 0 ? Math.round(history.createdPolls.reduce((acc, poll) => acc + poll.votes_count, 0) / history.totalCreated) : 0,
-    totalLikes: history.createdPolls.reduce((acc, poll) => acc + poll.likes_count, 0),
-    totalComments: history.createdPolls.reduce((acc, poll) => acc + poll.comments_count, 0),
-    engagementRate: history.totalCreated > 0 ? Math.round(((history.createdPolls.reduce((acc, poll) => acc + poll.likes_count + poll.comments_count, 0) / history.totalCreated) * 100)) : 0
-  };
+  if (error || !profile) {
+    return (
+      <div className={`min-h-screen bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
+        <div className="max-w-4xl mx-auto p-4">
+          <Card className="glass-card">
+            <CardContent className="pt-6 text-center">
+              <h2 className="text-xl font-semibold mb-2">Usuario no encontrado</h2>
+              <p className="text-muted-foreground mb-4">
+                El perfil que buscas no existe o no está disponible.
+              </p>
+              <Button onClick={() => navigate('/')}>
+                Volver al inicio
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const achievements = [
-    { 
-      id: 1, 
-      name: 'Creador Activo', 
-      description: 'Creó más de 10 encuestas', 
-      icon: Trophy, 
-      unlocked: stats.totalPolls >= 10,
-      progress: Math.min(stats.totalPolls, 10)
+    {
+      id: 'first_poll',
+      name: 'Primera Encuesta',
+      description: 'Creaste tu primera encuesta',
+      icon: '🎯',
+      unlocked: userStats.polls_created > 0
     },
-    { 
-      id: 2, 
-      name: 'Votante Comprometido', 
-      description: 'Votó en más de 50 encuestas', 
-      icon: Vote, 
-      unlocked: stats.totalVotes >= 50,
-      progress: Math.min(stats.totalVotes, 50)
+    {
+      id: 'poll_master',
+      name: 'Maestro de Encuestas',
+      description: 'Creaste 10 encuestas',
+      icon: '🏆',
+      unlocked: userStats.polls_created >= 10
     },
-    { 
-      id: 3, 
-      name: 'Influencer', 
-      description: 'Recibió más de 100 likes', 
-      icon: Heart, 
-      unlocked: stats.totalLikes >= 100,
-      progress: Math.min(stats.totalLikes, 100)
+    {
+      id: 'voter',
+      name: 'Votante Activo',
+      description: 'Votaste en 50 encuestas',
+      icon: '🗳️',
+      unlocked: userStats.votes_given >= 50
     },
-    { 
-      id: 4, 
-      name: 'Conversador', 
-      description: 'Generó más de 25 comentarios', 
-      icon: MessageCircle, 
-      unlocked: stats.totalComments >= 25,
-      progress: Math.min(stats.totalComments, 25)
+    {
+      id: 'popular',
+      name: 'Popular',
+      description: 'Recibiste 100 likes',
+      icon: '❤️',
+      unlocked: userStats.likes_received >= 100
     }
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container max-w-6xl mx-auto px-4 py-6">
-        {/* Header with back button */}
-        <div className="flex items-center gap-4 mb-6">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Volver
-          </Button>
-          <h1 className="text-2xl font-bold">Perfil de Usuario</h1>
+    <div className={`min-h-screen bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
+      {/* Header */}
+      <div className={`border-b bg-card/50 backdrop-blur-sm sticky ${isMobile ? 'top-16' : 'top-0'} z-10`}>
+        <div className="max-w-4xl mx-auto px-4 py-3 md:py-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => navigate(-1)}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Volver
+            </Button>
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold">
+                Perfil de {profile.display_name || profile.username}
+              </h1>
+              {isOwnProfile && (
+                <p className="text-xs md:text-sm text-muted-foreground">
+                  Este es tu perfil público
+                </p>
+              )}
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Profile Info */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Profile Card */}
-            <Card className="glass-card">
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
-                  <Avatar className="w-24 h-24 mx-auto">
-                    <AvatarImage src={displayProfile?.avatar_url} />
-                    <AvatarFallback className="text-xl">
-                      {displayProfile?.display_name?.charAt(0) || displayProfile?.username?.charAt(0) || 'U'}
-                    </AvatarFallback>
-                  </Avatar>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-center gap-2">
-                      <h2 className="text-xl font-bold">
-                        {displayProfile?.display_name || displayProfile?.username}
-                      </h2>
-                      {displayProfile?.is_verified && (
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
-                          <Star className="w-3 h-3 mr-1" />
-                          Verificado
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    <p className="text-sm text-muted-foreground">
-                      @{displayProfile?.username}
-                    </p>
-                    
-                    {displayProfile?.bio && (
-                      <p className="text-sm text-muted-foreground mt-3 px-2">
-                        {displayProfile.bio}
-                      </p>
-                    )}
-                  </div>
+      {/* Content */}
+      <div className="max-w-4xl mx-auto p-3 md:p-4 space-y-4 md:space-y-6">
+        {/* Profile Card */}
+        <Card className="glass-card">
+          <CardContent className="pt-6">
+            <div className="flex flex-col md:flex-row gap-6">
+              {/* Avatar */}
+              <div className="flex justify-center md:justify-start">
+                <Avatar className="h-24 w-24 ring-2 ring-primary/20">
+                  <AvatarImage 
+                    src={profile.avatar_url} 
+                    alt={profile.display_name || profile.username}
+                  />
+                  <AvatarFallback className="text-2xl font-bold bg-primary/10">
+                    {(profile.display_name || profile.username).charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
 
-                  <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>Miembro desde {new Date().getFullYear()}</span>
+              {/* Info */}
+              <div className="flex-1 text-center md:text-left">
+                <div className="flex flex-col md:flex-row md:items-center gap-2 mb-2">
+                  <h2 className="text-2xl font-bold">
+                    {profile.display_name || profile.username}
+                  </h2>
+                  {profile.is_verified && (
+                    <Badge variant="secondary" className="w-fit mx-auto md:mx-0">
+                      ✓ Verificado
+                    </Badge>
+                  )}
+                </div>
+
+                <p className="text-muted-foreground mb-2">@{profile.username}</p>
+
+                {profile.bio && (
+                  <p className="text-sm mb-4">{profile.bio}</p>
+                )}
+
+                <div className="flex items-center justify-center md:justify-start gap-4 text-sm text-muted-foreground mb-4">
+                  <div className="flex items-center gap-1">
+                    <Calendar className="h-4 w-4" />
+                    Se unió {format(new Date(profile.created_at), 'MMMM yyyy', { locale: es })}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
 
-            {/* Quick Stats */}
+                {/* Quick Stats */}
+                <div className="flex justify-center md:justify-start gap-6 text-sm">
+                  <div className="text-center">
+                    <div className="font-bold text-lg">{userStats.polls_created}</div>
+                    <div className="text-muted-foreground">Encuestas</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-bold text-lg">{userStats.votes_given}</div>
+                    <div className="text-muted-foreground">Votos dados</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-bold text-lg">{userStats.likes_received}</div>
+                    <div className="text-muted-foreground">Likes recibidos</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              {isOwnProfile && (
+                <div className="flex flex-col gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => navigate('/settings')}
+                  >
+                    Editar perfil
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tabs Content */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 glass-card">
+            <TabsTrigger value="polls" className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4" />
+              <span className="hidden sm:inline">Encuestas</span>
+            </TabsTrigger>
+            <TabsTrigger value="stats" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              <span className="hidden sm:inline">Estadísticas</span>
+            </TabsTrigger>
+            <TabsTrigger value="achievements" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              <span className="hidden sm:inline">Logros</span>
+            </TabsTrigger>
+            <TabsTrigger value="activity" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Actividad</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Polls Tab */}
+          <TabsContent value="polls" className="space-y-4">
             <Card className="glass-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5" />
-                  Estadísticas Rápidas
+                  <BarChart3 className="h-5 w-5" />
+                  Encuestas Creadas ({userPolls.length})
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">
-                      {stats.totalPolls}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Encuestas Creadas
-                    </div>
+              <CardContent>
+                {userPolls.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>
+                      {isOwnProfile 
+                        ? 'Aún no has creado ninguna encuesta' 
+                        : 'Este usuario no ha creado encuestas aún'
+                      }
+                    </p>
                   </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">
-                      {stats.totalVotes}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Votos Emitidos
-                    </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {userPolls.map((poll) => (
+                      poll.type === 'versus' ? (
+                        <VersusCard 
+                          key={poll.id} 
+                          poll={poll as any}
+                          onVote={() => {}}
+                          onLike={() => {}}
+                          onComment={() => {}}
+                          onShare={() => {}}
+                        />
+                      ) : (
+                        <PollCard 
+                          key={poll.id} 
+                          poll={poll as any}
+                          onVote={() => {}}
+                          onLike={() => {}}
+                          onComment={() => {}}
+                          onShare={() => {}}
+                        />
+                      )
+                    ))}
                   </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">
-                      {stats.totalLikes}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Likes Recibidos
-                    </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Stats Tab */}
+          <TabsContent value="stats" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card className="glass-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" />
+                    Estadísticas de Creación
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span>Encuestas creadas:</span>
+                    <span className="font-bold">{userStats.polls_created}</span>
                   </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-primary">
-                      {stats.engagementRate}%
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Engagement
-                    </div>
+                  <div className="flex justify-between">
+                    <span>Votos recibidos:</span>
+                    <span className="font-bold">{userStats.votes_received}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span>Likes recibidos:</span>
+                    <span className="font-bold">{userStats.likes_received}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Comentarios recibidos:</span>
+                    <span className="font-bold">{userStats.comments_received}</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="glass-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    Estadísticas de Participación
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span>Votos dados:</span>
+                    <span className="font-bold">{userStats.votes_given}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Likes dados:</span>
+                    <span className="font-bold">{userStats.likes_given}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Comentarios hechos:</span>
+                    <span className="font-bold">{userStats.comments_made}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Achievements Tab */}
+          <TabsContent value="achievements" className="space-y-4">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5" />
+                  Logros y Badges
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {achievements.map((achievement) => (
+                    <div
+                      key={achievement.id}
+                      className={`p-4 rounded-lg border transition-colors ${
+                        achievement.unlocked
+                          ? 'bg-primary/5 border-primary/20'
+                          : 'bg-muted/20 border-muted opacity-60'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="text-2xl">{achievement.icon}</span>
+                        <div>
+                          <h4 className={`font-semibold ${
+                            achievement.unlocked ? 'text-foreground' : 'text-muted-foreground'
+                          }`}>
+                            {achievement.name}
+                          </h4>
+                          <p className="text-sm text-muted-foreground">
+                            {achievement.description}
+                          </p>
+                          {achievement.unlocked && (
+                            <Badge variant="secondary" className="mt-2">
+                              ✓ Desbloqueado
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </TabsContent>
 
-          {/* Right Column - Main Content */}
-          <div className="lg:col-span-2">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="overview">General</TabsTrigger>
-                <TabsTrigger value="polls">Encuestas</TabsTrigger>
-                <TabsTrigger value="activity">Actividad</TabsTrigger>
-                <TabsTrigger value="achievements">Logros</TabsTrigger>
-              </TabsList>
-
-              {/* Overview Tab */}
-              <TabsContent value="overview" className="space-y-6">
-                {/* Detailed Stats */}
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle>Estadísticas Detalladas</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-4">
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Promedio de votos por encuesta</span>
-                          <span className="text-sm font-bold">{stats.avgVotesPerPoll}</span>
-                        </div>
-                        
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Total de comentarios generados</span>
-                          <span className="text-sm font-bold">{stats.totalComments}</span>
-                        </div>
-                        
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Tasa de engagement</span>
-                          <span className="text-sm font-bold">{stats.engagementRate}%</span>
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <div>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span>Actividad de creación</span>
-                            <span>{stats.totalPolls}/50</span>
-                          </div>
-                          <Progress value={(stats.totalPolls / 50) * 100} className="h-2" />
-                        </div>
-                        
-                        <div>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span>Participación en votaciones</span>
-                            <span>{stats.totalVotes}/100</span>
-                          </div>
-                          <Progress value={(stats.totalVotes / 100) * 100} className="h-2" />
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Recent Activity Preview */}
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Activity className="w-5 h-5" />
-                      Actividad Reciente
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {history.createdPolls.slice(0, 3).map((poll) => (
-                      <div key={poll.id} className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
-                        <div className="flex-1">
-                          <p className="font-medium text-sm">{poll.title}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="secondary" className="text-xs">
-                              {poll.votes_count} votos
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {poll.likes_count} likes
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              {/* Polls Tab */}
-              <TabsContent value="polls" className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-semibold">Mis Encuestas ({history.totalCreated})</h3>
+          {/* Activity Tab */}
+          <TabsContent value="activity" className="space-y-4">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Actividad Reciente
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-muted-foreground">
+                  <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>Función de actividad reciente próximamente</p>
                 </div>
-                
-                {history.createdPolls.length === 0 ? (
-                  <Card className="glass-card">
-                    <CardContent className="p-8 text-center">
-                      <Trophy className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                      <p className="text-muted-foreground">
-                        Aún no has creado ninguna encuesta
-                      </p>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <div className="space-y-4">
-                    {history.createdPolls.map((poll) => (
-                      poll.type === 'versus' ? (
-                        <VersusCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
-                      ) : (
-                        <PollCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
-                      )
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* Activity Tab */}
-              <TabsContent value="activity" className="space-y-4">
-                <h3 className="text-lg font-semibold">Historial de Votaciones ({history.totalVotes})</h3>
-                
-                {history.votedPolls.length === 0 ? (
-                  <Card className="glass-card">
-                    <CardContent className="p-8 text-center">
-                      <Vote className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                      <p className="text-muted-foreground">
-                        Aún no has votado en ninguna encuesta
-                      </p>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <div className="space-y-4">
-                    {history.votedPolls.map((poll) => (
-                      poll.type === 'versus' ? (
-                        <VersusCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
-                      ) : (
-                        <PollCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={() => {}}
-                          onLike={() => {}}
-                          onComment={() => {}}
-                          onShare={() => {}}
-                        />
-                      )
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* Achievements Tab */}
-              <TabsContent value="achievements" className="space-y-4">
-                <h3 className="text-lg font-semibold">Logros y Badges</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {achievements.map((achievement) => (
-                    <Card key={achievement.id} className={`glass-card transition-all ${achievement.unlocked ? 'border-primary/50 bg-primary/5' : 'opacity-60'}`}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-3">
-                          <div className={`p-2 rounded-lg ${achievement.unlocked ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                            <achievement.icon className="w-5 h-5" />
-                          </div>
-                          
-                          <div className="flex-1 space-y-2">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-medium">{achievement.name}</h4>
-                              {achievement.unlocked && (
-                                <Badge variant="secondary" className="text-xs">
-                                  Desbloqueado
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            <p className="text-sm text-muted-foreground">
-                              {achievement.description}
-                            </p>
-                            
-                            {!achievement.unlocked && (
-                              <div className="space-y-1">
-                                <div className="flex justify-between text-xs">
-                                  <span>Progreso</span>
-                                  <span>{achievement.progress}/10</span>
-                                </div>
-                                <Progress 
-                                  value={(achievement.progress / 10) * 100} 
-                                  className="h-1.5" 
-                                />
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-        </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

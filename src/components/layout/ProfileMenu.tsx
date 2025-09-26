@@ -81,7 +81,11 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                 <Button
                   variant="ghost"
                   className="w-full justify-start"
-                  onClick={() => navigate('/profile')}
+                  onClick={() => {
+                    if (profile?.username) {
+                      navigate(`/profile/${profile.username}`);
+                    }
+                  }}
                 >
                   <User className="w-4 h-4 mr-2" />
                   Ver Perfil

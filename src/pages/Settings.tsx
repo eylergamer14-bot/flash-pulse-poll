@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye, Settings2 } from 'lucide-react';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
-import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
+import { exportUserData, requestAccountDeletion, getUserConsents, updateConsents } from '@/utils/legalHelpers';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -13,6 +15,13 @@ export default function Settings() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const [privacySettings, setPrivacySettings] = useState({
+    marketingOptIn: false,
+    notificationsOptIn: true,
+    profileVisible: true,
+    statsVisible: true,
+  });
+  const [isLoadingConsents, setIsLoadingConsents] = useState(true);
 
   const handleExportData = async (format: 'json' | 'csv') => {
     try {
@@ -35,6 +44,43 @@ export default function Settings() {
       toast.error('Error al procesar la solicitud');
     }
   };
+
+  const handlePrivacySettingChange = async (setting: string, value: boolean) => {
+    setPrivacySettings(prev => ({ ...prev, [setting]: value }));
+    
+    try {
+      await updateConsents({ [setting]: value });
+    } catch (error) {
+      // Revert on error
+      setPrivacySettings(prev => ({ ...prev, [setting]: !value }));
+      toast.error('Error al actualizar configuración');
+    }
+  };
+
+  // Load privacy settings on mount
+  useEffect(() => {
+    const loadPrivacySettings = async () => {
+      try {
+        const consents = await getUserConsents();
+        if (consents) {
+          setPrivacySettings({
+            marketingOptIn: consents.marketingOptIn || false,
+            notificationsOptIn: consents.notificationsOptIn !== false,
+            profileVisible: true, // This would come from profile settings
+            statsVisible: true,   // This would come from profile settings
+          });
+        }
+      } catch (error) {
+        console.error('Error loading privacy settings:', error);
+      } finally {
+        setIsLoadingConsents(false);
+      }
+    };
+
+    if (user) {
+      loadPrivacySettings();
+    }
+  }, [user]);
 
   if (!user) {
     navigate('/');
@@ -82,7 +128,7 @@ export default function Settings() {
             <Button
               variant="outline"
               className="w-full justify-start text-sm md:text-base"
-              onClick={() => navigate('/profile')}
+              onClick={() => navigate(`/profile/${profile?.username}`)}
             >
               <Eye className="w-4 h-4 mr-2" />
               Ver mi perfil público
@@ -141,6 +187,95 @@ export default function Settings() {
                   Descargar CSV
                 </Button>
               </div>
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-border/20">
+              <h4 className="font-medium text-sm md:text-base">Configuraciones de Privacidad</h4>
+              <p className="text-xs md:text-sm text-muted-foreground">
+                Gestiona cómo otros pueden interactuar contigo y ver tu información
+              </p>
+
+              {isLoadingConsents ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1">
+                      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+                      <div className="h-3 w-48 bg-muted rounded animate-pulse" />
+                    </div>
+                    <div className="h-6 w-10 bg-muted rounded animate-pulse" />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-sm font-medium">
+                        Emails de marketing
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Recibir noticias y promociones por email
+                      </p>
+                    </div>
+                    <Switch
+                      checked={privacySettings.marketingOptIn}
+                      onCheckedChange={(checked) => 
+                        handlePrivacySettingChange('marketingOptIn', checked)
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-sm font-medium">
+                        Notificaciones por email
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Recibir notificaciones importantes por email
+                      </p>
+                    </div>
+                    <Switch
+                      checked={privacySettings.notificationsOptIn}
+                      onCheckedChange={(checked) => 
+                        handlePrivacySettingChange('notificationsOptIn', checked)
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-sm font-medium">
+                        Perfil público visible
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Permitir que otros vean tu perfil público
+                      </p>
+                    </div>
+                    <Switch
+                      checked={privacySettings.profileVisible}
+                      onCheckedChange={(checked) => 
+                        handlePrivacySettingChange('profileVisible', checked)
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-sm font-medium">
+                        Estadísticas públicas
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Mostrar tus estadísticas en tu perfil público
+                      </p>
+                    </div>
+                    <Switch
+                      checked={privacySettings.statsVisible}
+                      onCheckedChange={(checked) => 
+                        handlePrivacySettingChange('statsVisible', checked)
+                      }
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

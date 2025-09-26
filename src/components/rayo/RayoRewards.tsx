@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
+import { usePoints } from '@/hooks/usePoints';
 import { toast } from 'sonner';
 
 interface RayoReward {
@@ -30,45 +31,48 @@ interface RayoStats {
 export const RayoRewards = () => {
   const { user } = useAuth();
   const { isPro } = useSubscription();
-  const [stats, setStats] = useState<RayoStats>({
-    total_points: 150,
-    daily_usage: 3,
+  const { points, achievements, loading } = usePoints();
+  
+  // Use real data from the points system
+  const stats = {
+    total_points: points?.total_points || 0,
+    daily_usage: points?.daily_points || 0,
     daily_limit: isPro ? 20 : 5,
-    badges_earned: ['first_suggestion', 'insight_seeker'],
-    level: 2,
-    next_level_points: 250
-  });
+    badges_earned: achievements.map(a => a.achievement_type) || [],
+    level: points?.level_number || 1,
+    next_level_points: points ? (points.level_number * 100) : 100
+  };
 
   const rewards: RayoReward[] = [
     {
+      id: 'first_poll',
+      type: 'badge',
+      title: 'Primera Encuesta',
+      description: 'Has creado tu primera encuesta',
+      icon: <Zap className="w-4 h-4" />,
+      earned: stats.badges_earned.includes('first_poll')
+    },
+    {
+      id: 'first_vote',
+      type: 'badge', 
+      title: 'Primer Voto',
+      description: 'Has votado en tu primera encuesta',
+      icon: <Star className="w-4 h-4" />,
+      earned: stats.badges_earned.includes('first_vote')
+    },
+    {
       id: 'suggestion_master',
       type: 'badge',
-      title: 'Suggestion Master',
-      description: 'Use Rayo ⚡ suggestions 10 times',
-      icon: <Zap className="w-4 h-4" />,
-      earned: stats.badges_earned.includes('suggestion_master')
-    },
-    {
-      id: 'insight_collector',
-      type: 'badge', 
-      title: 'Insight Collector',
-      description: 'View 25 post-vote insights',
-      icon: <Star className="w-4 h-4" />,
-      earned: stats.badges_earned.includes('insight_collector')
-    },
-    {
-      id: 'ai_powered',
-      type: 'badge',
-      title: 'AI Powered',
-      description: 'Create your first AI-enhanced poll',
+      title: 'Maestro de Sugerencias',
+      description: 'Usa sugerencias de Rayo ⚡ 10 veces',
       icon: <Trophy className="w-4 h-4" />,
-      earned: stats.badges_earned.includes('ai_powered')
+      earned: stats.badges_earned.includes('suggestion_master')
     },
     {
       id: 'premium_features',
       type: 'feature_unlock',
-      title: 'Premium AI Features',
-      description: 'Unlock unlimited Rayo ⚡ usage',
+      title: 'Funciones Premium',
+      description: 'Desbloquea uso ilimitado de Rayo ⚡',
       icon: <Gift className="w-4 h-4" />,
       points_required: 500
     }
@@ -91,13 +95,13 @@ export const RayoRewards = () => {
     });
   };
 
-  if (!user) {
+  if (!user || loading) {
     return (
       <Card className="glass-card">
         <CardContent className="p-6 text-center">
           <Zap className="w-12 h-12 mx-auto mb-4 text-primary" />
           <p className="text-muted-foreground">
-            Inicia sesión para ver tus recompensas Rayo ⚡
+            {!user ? 'Inicia sesión para ver tus recompensas Rayo ⚡' : 'Cargando...'}
           </p>
         </CardContent>
       </Card>

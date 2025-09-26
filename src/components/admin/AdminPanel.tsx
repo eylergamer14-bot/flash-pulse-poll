@@ -8,6 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
 import { ReportsPanel } from './ReportsPanel';
 import { 
   Shield, 
@@ -33,8 +36,6 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
 
 interface AdminStats {
   total_users: number;
@@ -87,13 +88,22 @@ export const AdminPanel = () => {
   const { profile } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { 
+    analyticsData, 
+    userGrowthData, 
+    engagementData, 
+    loading: analyticsLoading, 
+    getTopUsers, 
+    getRetentionMetrics 
+  } = useAdminAnalytics();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [globalPoll, setGlobalPoll] = useState<GlobalPoll | null>(null);
-  const [analyticsData, setAnalyticsData] = useState<AnalyticsData[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [topUsers, setTopUsers] = useState<any[]>([]);
+  const [retentionMetrics, setRetentionMetrics] = useState<any>(null);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [systemConfig, setSystemConfig] = useState<SystemConfig>({
     max_daily_votes: 10,
@@ -331,27 +341,16 @@ export const AdminPanel = () => {
     }
   };
 
-  // Analytics data loading
+  // Analytics data loading - now handled by useAdminAnalytics hook
   const loadAnalyticsData = async () => {
     try {
-      const today = new Date();
-      const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const users = await getTopUsers(10);
+      setTopUsers(users);
       
-      // Mock data for now - replace with real Supabase queries
-      const mockData = Array.from({ length: 30 }, (_, i) => {
-        const date = new Date(thirtyDaysAgo.getTime() + i * 24 * 60 * 60 * 1000);
-        return {
-          date: date.toISOString().split('T')[0],
-          users: Math.floor(Math.random() * 50) + 100,
-          polls: Math.floor(Math.random() * 20) + 10,
-          votes: Math.floor(Math.random() * 200) + 150,
-          engagement: Math.floor(Math.random() * 80) + 40
-        };
-      });
-      
-      setAnalyticsData(mockData);
+      const retention = await getRetentionMetrics();
+      setRetentionMetrics(retention);
     } catch (error) {
-      console.error('Error loading analytics:', error);
+      console.error('Error loading additional analytics:', error);
     }
   };
 
@@ -541,22 +540,28 @@ export const AdminPanel = () => {
               <CardTitle>Métricas de Retención</CardTitle>
               <CardDescription>Análisis de actividad de usuarios en los últimos 30 días</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">68%</p>
-                  <p className="text-sm text-muted-foreground">Retención D1</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-accent">45%</p>
-                  <p className="text-sm text-muted-foreground">Retención D7</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-success">32%</p>
-                  <p className="text-sm text-muted-foreground">Retención D30</p>
-                </div>
-              </div>
-            </CardContent>
+             <CardContent>
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <div className="text-center">
+                   <p className="text-2xl font-bold text-primary">
+                     {retentionMetrics ? `${retentionMetrics.retentionRate}%` : '0%'}
+                   </p>
+                   <p className="text-sm text-muted-foreground">Retención 30D</p>
+                 </div>
+                 <div className="text-center">
+                   <p className="text-2xl font-bold text-accent">
+                     {retentionMetrics ? retentionMetrics.newUsers : 0}
+                   </p>
+                   <p className="text-sm text-muted-foreground">Nuevos Usuarios</p>
+                 </div>
+                 <div className="text-center">
+                   <p className="text-2xl font-bold text-success">
+                     {retentionMetrics ? retentionMetrics.retainedUsers : 0}
+                   </p>
+                   <p className="text-sm text-muted-foreground">Usuarios Activos</p>
+                 </div>
+               </div>
+             </CardContent>
           </Card>
         </TabsContent>
 

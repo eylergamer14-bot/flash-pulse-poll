@@ -17,7 +17,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useGuestSession } from '@/hooks/useGuestSession';
 import { useGuestProgress } from '@/hooks/useGuestProgress';
 import { supabase } from '@/integrations/supabase/client';
-import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell, Crown, Medal, Award } from 'lucide-react';
+import { 
+  TrendingUp, Users, Building2, Shield, Loader2, MapPin, 
+  Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, 
+  Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, 
+  Download, Trash2, Settings, Bell, Crown, Medal, Award 
+} from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';

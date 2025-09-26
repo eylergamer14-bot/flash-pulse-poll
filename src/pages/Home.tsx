@@ -393,82 +393,102 @@ function HomeContent() {
   return <>
       <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        {/* Left Sidebar - Desktop Only (≥1024px) */}
-        {breakpoint === 'desktop' && <Sidebar className="flex w-72" collapsible="icon">
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Navegación</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => setActiveTab('categories')}>
-                      <Tag className="w-4 h-4" />
-                      <span>Categorías</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  {!isGuest && <SidebarMenuItem>
-                      <SidebarMenuButton onClick={() => setActiveTab('history')}>
-                        <Clock className="w-4 h-4" />
-                        <span>Mi Historial</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>}
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => setActiveTab('rewards')}>
-                      <Trophy className="w-4 h-4" />
-                      <span>Recompensas</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => setActiveTab('leaderboard')}>
-                      <BarChart3 className="w-4 h-4" />
-                      <span>Leaderboard</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </SidebarContent>
-        </Sidebar>}
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col">
+        {/* Header - Fixed for all screens */}
+        <div className="fixed top-0 left-0 right-0 z-50">
           <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
-
+          
           {/* Mobile Topbar - Mobile only */}
           {breakpoint === 'mobile' && <MobileTopbar onSearch={handleMobileSearch} onAuthClick={() => setShowAuthModal(true)} />}
+        </div>
 
-          {/* Mobile Navigation - Mobile and Tablet Vertical */}
-          <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
+        {/* Mobile Navigation - Mobile and Tablet Vertical */}
+        <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
 
-          <main className="flex-1 flex">
-            {/* Central Content */}
-            <div className={`flex-1 py-6 pt-20 md:pt-24 ${breakpoint === 'mobile' ? 'px-4 pb-24' : breakpoint === 'tablet-vertical' ? 'px-4 pb-24' : breakpoint === 'tablet-horizontal' ? 'px-4 pb-6' : 'container mx-auto px-4 pb-6'}`}>
-              <div className={`mx-auto ${breakpoint === 'mobile' ? 'max-w-2xl' : breakpoint === 'tablet-vertical' ? 'max-w-full' : breakpoint === 'tablet-horizontal' ? 'max-w-full' : 'max-w-2xl'}`}>
+        {/* Main Layout Grid - Desktop & Tablet */}
+        <div className="w-full pt-[var(--header-height)]">
+          <div className="grid grid-cols-12 gap-6 xl:gap-8 min-h-[calc(100vh-var(--header-height))]">
+            
+            {/* Left Sidebar - Sticky (Desktop ≥1280px, Tablet ≥768px) */}
+            {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && 
+              <aside className="hidden lg:block col-span-3 xl:col-span-2">
+                <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
+                  <div className="space-y-6">
+                    {/* User History Section for authenticated users */}
+                    {!isGuest && user && <UserHistorySection onShowHistory={() => setShowHistory(true)} />}
+                    
+                    {/* Navigation Menu */}
+                    <div>
+                      <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-2">Navegación</h3>
+                      <div className="space-y-1">
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('categories')}>
+                          <Tag className="w-4 h-4 mr-2" />
+                          <span>Categorías</span>
+                        </Button>
+                        
+                        {!isGuest && (
+                          <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('history')}>
+                            <Clock className="w-4 h-4 mr-2" />
+                            <span>Mi Historial</span>
+                          </Button>
+                        )}
+                        
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('rewards')}>
+                          <Trophy className="w-4 h-4 mr-2" />
+                          <span>Recompensas</span>
+                        </Button>
+                        
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('leaderboard')}>
+                          <BarChart3 className="w-4 h-4 mr-2" />
+                          <span>Leaderboard</span>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            }
+
+            {/* Central Feed - Independently Scrollable */}
+            <main className={`col-span-12 ${(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') ? 'lg:col-span-6 xl:col-span-7' : 'col-span-12'}`}>
+              <div className="max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
                 {renderMainContent()}
                 
                 {/* Legal Footer - positioned at bottom of main content */}
                 <LegalFooter className="hidden lg:block mt-8" variant="minimal" />
               </div>
-            </div>
+            </main>
 
-            {/* Right Sidebar - Desktop Only */}
-            {breakpoint === 'desktop' && <div className="w-80 xl:w-80 pt-20 px-6 pb-6">
-                <div className="space-y-6">
-                  {/* Tendencias Widget */}
-                  <TrendingWidget />
+            {/* Right Sidebar - Sticky (Desktop ≥1280px only) */}
+            {breakpoint === 'desktop' && 
+              <aside className="hidden xl:block col-span-3">
+                <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
+                  <div className="space-y-6">
+                    {/* Tendencias Widget */}
+                    <TrendingWidget />
 
-                  {/* Estadísticas Globales Widget */}
-                  <GlobalStatsWidget />
+                    {/* Estadísticas Globales Widget */}
+                    <GlobalStatsWidget />
 
-                  {/* Versus del Día Widget */}
-                  <VersusOfTheDayWidget />
+                    {/* Versus del Día Widget */}
+                    <VersusOfTheDayWidget />
 
-
-                  {/* Leaderboard */}
-                  <LeaderboardSection />
+                    {/* Leaderboard */}
+                    <LeaderboardSection />
+                  </div>
                 </div>
-              </div>}
-          </main>
+              </aside>
+            }
+
+            {/* Right Sidebar Content for Tablet - Below Feed */}
+            {breakpoint === 'tablet-horizontal' && 
+              <section className="col-span-12 lg:col-span-6 xl:hidden px-4 py-6 space-y-6 border-t border-border">
+                <TrendingWidget />
+                <GlobalStatsWidget />
+                <VersusOfTheDayWidget />
+                <LeaderboardSection />
+              </section>
+            }
+          </div>
         </div>
 
         {/* Modals */}

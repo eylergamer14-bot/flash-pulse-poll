@@ -3,10 +3,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Search, X, Clock, TrendingUp, Hash } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Search, X, Clock, TrendingUp, Hash, Users } from 'lucide-react';
 import { usePolls } from '@/hooks/usePolls';
+import { useUserSearch } from '@/hooks/useUserSearch';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
+import { UserCard } from './UserCard';
 
 interface SearchModalProps {
   open: boolean;
@@ -15,12 +18,25 @@ interface SearchModalProps {
   onLike: (pollId: string) => void;
   onComment: (pollId: string) => void;
   onShare: (pollId: string) => void;
+  onUserSelect?: (userId: string) => void;
+  initialTab?: 'polls' | 'users';
 }
 
-export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare }: SearchModalProps) {
+export function SearchModal({ 
+  open, 
+  onClose, 
+  onVote, 
+  onLike, 
+  onComment, 
+  onShare, 
+  onUserSelect,
+  initialTab = 'polls'
+}: SearchModalProps) {
   const [query, setQuery] = useState('');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const { polls } = usePolls();
+  const { users, loading: usersLoading, searchUsers } = useUserSearch();
 
   // Load recent searches from localStorage
   useEffect(() => {
@@ -52,6 +68,11 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
     setQuery(searchQuery);
     if (searchQuery.trim()) {
       saveToRecent(searchQuery.trim());
+      if (activeTab === 'users') {
+        searchUsers(searchQuery);
+      }
+    } else if (activeTab === 'users') {
+      searchUsers('');
     }
   };
 
@@ -60,24 +81,55 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
     localStorage.removeItem('flashpolls_recent_searches');
   };
 
+  const handleUserSelect = (userId: string) => {
+    if (onUserSelect) {
+      onUserSelect(userId);
+      onClose();
+    }
+  };
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab as 'polls' | 'users');
+    if (tab === 'users' && query.trim()) {
+      searchUsers(query);
+    }
+  };
+
   const popularSearches = ['tecnología', 'deportes', 'entretenimiento', 'versus', 'política'];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl h-[80vh] flex flex-col p-0">
-        <DialogHeader className="p-6 pb-0">
+        <DialogHeader className="p-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
             <Search className="w-5 h-5" />
-            Buscar Encuestas
+            Buscar
           </DialogTitle>
         </DialogHeader>
 
-        <div className="px-6">
+        <div className="px-6 space-y-4">
+          <Tabs value={activeTab} onValueChange={handleTabChange}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="polls" className="flex items-center gap-2">
+                <Hash className="w-4 h-4" />
+                Encuestas
+              </TabsTrigger>
+              <TabsTrigger value="users" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Usuarios
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
               type="text"
-              placeholder="Buscar por título, descripción o categoría..."
+              placeholder={
+                activeTab === 'polls' 
+                  ? "Buscar encuestas por título o categoría..."
+                  : "Buscar usuarios por nombre o @usuario..."
+              }
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
               className="pl-10 pr-10"
@@ -97,68 +149,130 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
         </div>
 
         <div className="flex-1 overflow-auto px-6 pb-6">
-          {!query.trim() ? (
-            <div className="space-y-6 mt-4">
-              {/* Recent Searches */}
-              {recentSearches.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-medium flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      Búsquedas Recientes
+          <Tabs value={activeTab} onValueChange={handleTabChange}>
+            <TabsContent value="polls" className="mt-4">
+              {!query.trim() ? (
+                <div className="space-y-6">
+                  {/* Recent Searches */}
+                  {recentSearches.length > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <h3 className="text-sm font-medium flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          Búsquedas Recientes
+                        </h3>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearRecent}
+                          className="text-xs text-muted-foreground"
+                        >
+                          Limpiar
+                        </Button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {recentSearches.map((search, index) => (
+                          <Badge
+                            key={index}
+                            variant="secondary"
+                            className="cursor-pointer hover:bg-muted/80"
+                            onClick={() => handleSearch(search)}
+                          >
+                            {search}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Popular Searches */}
+                  <div>
+                    <h3 className="text-sm font-medium mb-3 flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4" />
+                      Búsquedas Populares
                     </h3>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearRecent}
-                      className="text-xs text-muted-foreground"
-                    >
-                      Limpiar
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      {popularSearches.map((search, index) => (
+                        <Badge
+                          key={index}
+                          variant="outline"
+                          className="cursor-pointer hover:bg-muted/50"
+                          onClick={() => handleSearch(search)}
+                        >
+                          <Hash className="w-3 h-3 mr-1" />
+                          {search}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {recentSearches.map((search, index) => (
-                      <Badge
-                        key={index}
-                        variant="secondary"
-                        className="cursor-pointer hover:bg-muted/80"
-                        onClick={() => handleSearch(search)}
-                      >
-                        {search}
-                      </Badge>
-                    ))}
-                  </div>
+                </div>
+              ) : (
+                <div>
+                  {filteredPolls.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Search className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                      <p className="text-muted-foreground mb-2">
+                        No se encontraron encuestas para "{query}"
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Intenta con otros términos de búsqueda
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {filteredPolls.length} resultado{filteredPolls.length !== 1 ? 's' : ''} para "{query}"
+                      </p>
+                      <div className="space-y-4">
+                        {filteredPolls.map((poll) => (
+                          poll.type === 'versus' ? (
+                            <VersusCard
+                              key={poll.id}
+                              poll={poll}
+                              onVote={(optionId) => onVote(poll.id, optionId)}
+                              onLike={() => onLike(poll.id)}
+                              onComment={() => onComment(poll.id)}
+                              onShare={() => onShare(poll.id)}
+                            />
+                          ) : (
+                            <PollCard
+                              key={poll.id}
+                              poll={poll}
+                              onVote={(optionId) => onVote(poll.id, optionId)}
+                              onLike={() => onLike(poll.id)}
+                              onComment={() => onComment(poll.id)}
+                              onShare={() => onShare(poll.id)}
+                            />
+                          )
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
+            </TabsContent>
 
-              {/* Popular Searches */}
-              <div>
-                <h3 className="text-sm font-medium mb-3 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4" />
-                  Búsquedas Populares
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {popularSearches.map((search, index) => (
-                    <Badge
-                      key={index}
-                      variant="outline"
-                      className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => handleSearch(search)}
-                    >
-                      <Hash className="w-3 h-3 mr-1" />
-                      {search}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4">
-              {filteredPolls.length === 0 ? (
+            <TabsContent value="users" className="mt-4">
+              {!query.trim() ? (
                 <div className="text-center py-8">
-                  <Search className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                   <p className="text-muted-foreground mb-2">
-                    No se encontraron encuestas para "{query}"
+                    Busca usuarios por nombre o @usuario
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Encuentra personas para iniciar conversaciones
+                  </p>
+                </div>
+              ) : usersLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                  <p className="text-muted-foreground">Buscando usuarios...</p>
+                </div>
+              ) : users.length === 0 ? (
+                <div className="text-center py-8">
+                  <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground mb-2">
+                    No se encontraron usuarios para "{query}"
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Intenta con otros términos de búsqueda
@@ -167,35 +281,21 @@ export function SearchModal({ open, onClose, onVote, onLike, onComment, onShare 
               ) : (
                 <div>
                   <p className="text-sm text-muted-foreground mb-4">
-                    {filteredPolls.length} resultado{filteredPolls.length !== 1 ? 's' : ''} para "{query}"
+                    {users.length} usuario{users.length !== 1 ? 's' : ''} encontrado{users.length !== 1 ? 's' : ''} para "{query}"
                   </p>
-                  <div className="space-y-4">
-                    {filteredPolls.map((poll) => (
-                      poll.type === 'versus' ? (
-                        <VersusCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={(optionId) => onVote(poll.id, optionId)}
-                          onLike={() => onLike(poll.id)}
-                          onComment={() => onComment(poll.id)}
-                          onShare={() => onShare(poll.id)}
-                        />
-                      ) : (
-                        <PollCard
-                          key={poll.id}
-                          poll={poll}
-                          onVote={(optionId) => onVote(poll.id, optionId)}
-                          onLike={() => onLike(poll.id)}
-                          onComment={() => onComment(poll.id)}
-                          onShare={() => onShare(poll.id)}
-                        />
-                      )
+                  <div className="space-y-3">
+                    {users.map((user) => (
+                      <UserCard
+                        key={user.user_id}
+                        user={user}
+                        onClick={() => handleUserSelect(user.user_id)}
+                      />
                     ))}
                   </div>
                 </div>
               )}
-            </div>
-          )}
+            </TabsContent>
+          </Tabs>
         </div>
       </DialogContent>
     </Dialog>

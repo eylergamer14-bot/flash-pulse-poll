@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { SearchModal } from '@/components/search/SearchModal';
 import { useConversations } from '@/hooks/useConversations';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -19,6 +20,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
 }) => {
   const { conversations, loading, getUnreadCount } = useConversations();
   const [searchTerm, setSearchTerm] = useState('');
+  const [showUserSearch, setShowUserSearch] = useState(false);
 
   const filteredConversations = conversations.filter(conv => 
     conv.other_user?.display_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -35,6 +37,11 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     return conversation.user1_id === userId 
       ? conversation.user1_unread_count 
       : conversation.user2_unread_count;
+  };
+
+  const handleUserSelect = (userId: string) => {
+    onNewConversation(userId);
+    setShowUserSearch(false);
   };
 
   if (loading) {
@@ -61,7 +68,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
         
         <Button 
           className="w-full" 
-          onClick={() => {/* TODO: Implement user search for new conversations */}}
+          onClick={() => setShowUserSearch(true)}
         >
           <Plus className="h-4 w-4 mr-2" />
           Nueva conversación
@@ -136,6 +143,18 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
           </div>
         )}
       </div>
+
+      {/* User Search Modal */}
+      <SearchModal
+        open={showUserSearch}
+        onClose={() => setShowUserSearch(false)}
+        onUserSelect={handleUserSelect}
+        initialTab="users"
+        onVote={() => {}}
+        onLike={() => {}}
+        onComment={() => {}}
+        onShare={() => {}}
+      />
     </div>
   );
 };

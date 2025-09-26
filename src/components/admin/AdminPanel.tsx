@@ -43,6 +43,7 @@ import { AlertsPanel } from './AlertsPanel';
 import { SystemLogs } from './SystemLogs';
 import { MetricChart } from './MetricChart';
 import BackupsPanel from './BackupsPanel';
+import { CampaignsPanel } from './CampaignsPanel';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -462,9 +463,10 @@ export const AdminPanel = () => {
           <TabsTrigger value="reports">Reportes</TabsTrigger>
           <TabsTrigger value="global">Global Poll</TabsTrigger>
           <TabsTrigger value="monitoring">Monitoreo</TabsTrigger>
-          <TabsTrigger value="backups">Backups</TabsTrigger>
-          <TabsTrigger value="settings">Configuración</TabsTrigger>
-        </TabsList>
+        <TabsTrigger value="backups">Backups</TabsTrigger>
+        <TabsTrigger value="campaigns">Comunicaciones</TabsTrigger>
+        <TabsTrigger value="settings">Configuración</TabsTrigger>
+      </TabsList>
 
         {/* Dashboard Tab */}
         <TabsContent value="dashboard" className="space-y-6">
@@ -1056,6 +1058,10 @@ export const AdminPanel = () => {
 
         <TabsContent value="backups">
           <BackupsPanel />
+        </TabsContent>
+
+        <TabsContent value="campaigns">
+          <CampaignsPanel />
         </TabsContent>
       </Tabs>
     </div>

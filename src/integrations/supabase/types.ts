@@ -119,6 +119,65 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_recipients: {
+        Row: {
+          campaign_id: string
+          clicked_at: string | null
+          created_at: string
+          delivered_at: string | null
+          failure_reason: string | null
+          id: string
+          opened_at: string | null
+          recipient_email: string | null
+          recipient_phone: string | null
+          sent_at: string | null
+          status: string
+          tracking_data: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          campaign_id: string
+          clicked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          failure_reason?: string | null
+          id?: string
+          opened_at?: string | null
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string
+          tracking_data?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          clicked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          failure_reason?: string | null
+          id?: string
+          opened_at?: string | null
+          recipient_email?: string | null
+          recipient_phone?: string | null
+          sent_at?: string | null
+          status?: string
+          tracking_data?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_recipients_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "notification_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           content: string
@@ -238,6 +297,48 @@ export type Database = {
         }
         Relationships: []
       }
+      email_templates: {
+        Row: {
+          body_html: string
+          body_text: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          subject: string
+          template_variables: Json | null
+          updated_at: string
+        }
+        Insert: {
+          body_html: string
+          body_text?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          subject: string
+          template_variables?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          body_html?: string
+          body_text?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          subject?: string
+          template_variables?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string
@@ -344,6 +445,83 @@ export type Database = {
             columns: ["poll_id"]
             isOneToOne: false
             referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_campaigns: {
+        Row: {
+          campaign_type: string
+          clicked_count: number | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          delivered_count: number | null
+          failed_count: number | null
+          id: string
+          message: string
+          name: string
+          opened_count: number | null
+          scheduled_for: string | null
+          sent_count: number | null
+          started_at: string | null
+          status: string
+          subject: string | null
+          target_audience: Json
+          template_id: string | null
+          total_recipients: number | null
+          updated_at: string
+        }
+        Insert: {
+          campaign_type: string
+          clicked_count?: number | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          delivered_count?: number | null
+          failed_count?: number | null
+          id?: string
+          message: string
+          name: string
+          opened_count?: number | null
+          scheduled_for?: string | null
+          sent_count?: number | null
+          started_at?: string | null
+          status?: string
+          subject?: string | null
+          target_audience?: Json
+          template_id?: string | null
+          total_recipients?: number | null
+          updated_at?: string
+        }
+        Update: {
+          campaign_type?: string
+          clicked_count?: number | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          delivered_count?: number | null
+          failed_count?: number | null
+          id?: string
+          message?: string
+          name?: string
+          opened_count?: number | null
+          scheduled_for?: string | null
+          sent_count?: number | null
+          started_at?: string | null
+          status?: string
+          subject?: string | null
+          target_audience?: Json
+          template_id?: string | null
+          total_recipients?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_campaigns_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -1056,6 +1234,54 @@ export type Database = {
           },
         ]
       }
+      webhook_configs: {
+        Row: {
+          created_at: string
+          created_by: string
+          events: string[]
+          headers: Json | null
+          id: string
+          is_active: boolean
+          last_triggered_at: string | null
+          name: string
+          retry_count: number | null
+          secret_key: string | null
+          timeout_seconds: number | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          events?: string[]
+          headers?: Json | null
+          id?: string
+          is_active?: boolean
+          last_triggered_at?: string | null
+          name: string
+          retry_count?: number | null
+          secret_key?: string | null
+          timeout_seconds?: number | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          events?: string[]
+          headers?: Json | null
+          id?: string
+          is_active?: boolean
+          last_triggered_at?: string | null
+          name?: string
+          retry_count?: number | null
+          secret_key?: string | null
+          timeout_seconds?: number | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1137,6 +1363,10 @@ export type Database = {
       }
       get_backup_statistics: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_campaign_statistics: {
+        Args: { campaign_uuid: string }
         Returns: Json
       }
       get_current_global_poll: {
@@ -1252,6 +1482,10 @@ export type Database = {
       is_user_banned: {
         Args: { check_user_id: string }
         Returns: boolean
+      }
+      launch_campaign: {
+        Args: { campaign_uuid: string }
+        Returns: Json
       }
       log_system_event: {
         Args: {
@@ -1376,6 +1610,15 @@ export type Database = {
       }
       unban_user: {
         Args: { target_user_id: string }
+        Returns: undefined
+      }
+      update_recipient_status: {
+        Args: {
+          p_campaign_id: string
+          p_status: string
+          p_tracking_data?: Json
+          p_user_id: string
+        }
         Returns: undefined
       }
       validate_mfa_token: {

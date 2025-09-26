@@ -8,10 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
-import { useAdminUsers } from '@/hooks/useAdminUsers';
 import { ReportsPanel } from './ReportsPanel';
 import { 
   Shield, 
@@ -37,6 +34,10 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+import { useAdminUsers } from '@/hooks/useAdminUsers';
+import { useModerationData } from '@/hooks/useModerationData';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AdminStats {
   total_users: number;
@@ -113,6 +114,13 @@ export const AdminPanel = () => {
     banUser, 
     unbanUser 
   } = useAdminUsers();
+
+  // Use the moderation data hook
+  const { 
+    stats: moderationStats, 
+    loading: moderationLoading, 
+    handleModerationAction 
+  } = useModerationData();
   
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(false);
@@ -603,7 +611,7 @@ export const AdminPanel = () => {
                   <Flag className="w-5 h-5 text-warning" />
                   <span className="text-sm font-medium">Reportes Pendientes</span>
                 </div>
-                <p className="text-3xl font-bold mt-2">12</p>
+                <p className="text-3xl font-bold mt-2">{moderationStats.pendingReports}</p>
               </CardContent>
             </Card>
 
@@ -613,7 +621,7 @@ export const AdminPanel = () => {
                   <Ban className="w-5 h-5 text-destructive" />
                   <span className="text-sm font-medium">Usuarios Baneados</span>
                 </div>
-                <p className="text-3xl font-bold mt-2">3</p>
+                <p className="text-3xl font-bold mt-2">{moderationStats.bannedUsers}</p>
               </CardContent>
             </Card>
 
@@ -623,7 +631,7 @@ export const AdminPanel = () => {
                   <AlertTriangle className="w-5 h-5 text-accent" />
                   <span className="text-sm font-medium">Actividad Sospechosa</span>
                 </div>
-                <p className="text-3xl font-bold mt-2">8</p>
+                <p className="text-3xl font-bold mt-2">{moderationStats.suspiciousActivity}</p>
               </CardContent>
             </Card>
           </div>
@@ -634,24 +642,45 @@ export const AdminPanel = () => {
               <CardDescription>Herramientas avanzadas para gestión de contenido</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <Ban className="w-4 h-4" />
-                  <span>Ban Temporal (24h)</span>
-                </Button>
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <UserX className="w-4 h-4" />
-                  <span>Ban Permanente</span>
-                </Button>
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <Flag className="w-4 h-4" />
-                  <span>Revisar Reportes</span>
-                </Button>
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <Download className="w-4 h-4" />
-                  <span>Exportar Logs</span>
-                </Button>
-              </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <Button 
+                   variant="outline" 
+                   className="flex items-center space-x-2"
+                   disabled={moderationLoading}
+                 >
+                   <Ban className="w-4 h-4" />
+                   <span>Ban Temporal (24h)</span>
+                 </Button>
+                 <Button 
+                   variant="outline" 
+                   className="flex items-center space-x-2"
+                   disabled={moderationLoading}
+                 >
+                   <UserX className="w-4 h-4" />
+                   <span>Ban Permanente</span>
+                 </Button>
+                 <Button 
+                   variant="outline" 
+                   className="flex items-center space-x-2"
+                   onClick={() => {
+                     handleModerationAction('review_reports');
+                     setActiveTab('reports');
+                   }}
+                   disabled={moderationLoading}
+                 >
+                   <Flag className="w-4 h-4" />
+                   <span>Revisar Reportes</span>
+                 </Button>
+                 <Button 
+                   variant="outline" 
+                   className="flex items-center space-x-2"
+                   onClick={() => handleModerationAction('export_logs')}
+                   disabled={moderationLoading}
+                 >
+                   <Download className="w-4 h-4" />
+                   <span>Exportar Logs</span>
+                 </Button>
+               </div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -85,9 +85,9 @@ serve(async (req) => {
     
     // Log the error
     const { userId, type, data } = await req.json().catch(() => ({}));
-    await logAIRequest(userId, type, data, null, 0, false, error.message);
+    await logAIRequest(userId, type, data, null, 0, false, error instanceof Error ? error.message : 'Unknown error');
 
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
@@ -281,7 +281,7 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
     }
 
     // Validate and clean results data
-    const cleanResults = pollData.results.map(result => ({
+    const cleanResults = pollData.results.map((result: any) => ({
       option: result.option || 'Opción sin nombre',
       votes: typeof result.votes === 'number' ? result.votes : 0,
       percentage: typeof result.percentage === 'number' ? result.percentage : 0

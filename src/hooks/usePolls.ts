@@ -229,11 +229,7 @@ export function usePolls() {
         `¡Voto registrado como invitado!${limitCheck && limitCheck.votes_remaining ? ` ${limitCheck.votes_remaining - 1} votos restantes hoy.` : ''}`;
       toast.success(successMessage);
       
-      // Refetch to get updated counts from database triggers
-      setTimeout(() => {
-        fetchPolls();
-        fetchGlobalDaily();
-      }, 100);
+      // No need to refetch - optimistic updates and real-time subscriptions handle the UI
     } catch (err: any) {
       console.error('Error voting:', err);
       
@@ -293,11 +289,7 @@ export function usePolls() {
 
         toast.success('Like eliminado');
         
-        // Refetch to get updated counts from database triggers
-        setTimeout(() => {
-          fetchPolls();
-          fetchGlobalDaily();
-        }, 100);
+        // No need to refetch - optimistic updates handle the UI
       } else {
         // Like - optimistic update
         const updatePoll = (poll: PollContent) => {
@@ -344,11 +336,7 @@ export function usePolls() {
 
         toast.success('¡Like dado!');
         
-        // Refetch to get updated counts from database triggers
-        setTimeout(() => {
-          fetchPolls();
-          fetchGlobalDaily();
-        }, 100);
+        // No need to refetch - optimistic updates handle the UI
       }
     } catch (err: any) {
       console.error('Error liking:', err);
@@ -363,19 +351,13 @@ export function usePolls() {
     fetchGlobalDaily();
     fetchPolls();
 
-    // Set up real-time subscriptions
+    // Set up real-time subscriptions - only listen to poll updates, not votes
     const pollsSubscription = supabase
       .channel('polls_changes')
       .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'polls' },
+        { event: 'UPDATE', schema: 'public', table: 'polls' },
         () => {
-          fetchPolls();
-          fetchGlobalDaily();
-        }
-      )
-      .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'votes' },
-        () => {
+          // Only refetch for poll structure changes, not vote counts
           fetchPolls();
           fetchGlobalDaily();
         }

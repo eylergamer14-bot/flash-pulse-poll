@@ -100,10 +100,15 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   const handleCreatePoll = async () => {
     if (!user) {
       toast({
-        title: "Error",
-        description: "Debes iniciar sesión para crear encuestas",
-        variant: "destructive"
+        title: "Regístrate para crear encuestas",
+        description: "Como invitado solo puedes votar. ¡Regístrate para crear contenido y desbloquear todas las funciones!",
+        variant: "default"
       });
+      
+      setTimeout(() => {
+        onClose();
+        window.dispatchEvent(new CustomEvent('guest-conversion-needed'));
+      }, 2000);
       return;
     }
 
@@ -182,10 +187,15 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   const handleCreateVersus = async () => {
     if (!user) {
       toast({
-        title: "Error",
-        description: "Debes iniciar sesión para crear encuestas",
-        variant: "destructive"
+        title: "Regístrate para crear versus",
+        description: "Como invitado solo puedes votar. ¡Regístrate para crear batallas épicas y más!",
+        variant: "default"
       });
+      
+      setTimeout(() => {
+        onClose();
+        window.dispatchEvent(new CustomEvent('guest-conversion-needed'));
+      }, 2000);
       return;
     }
 

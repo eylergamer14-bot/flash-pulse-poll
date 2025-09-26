@@ -14,6 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
 import { useAuth } from '@/contexts/AuthContext';
+import { useGuestSession } from '@/hooks/useGuestSession';
+import { useGuestProgress } from '@/hooks/useGuestProgress';
 import { supabase } from '@/integrations/supabase/client';
 import { TrendingUp, Users, Building2, Shield, Loader2, MapPin, Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, Download, Trash2, Settings, Bell } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
@@ -26,6 +28,8 @@ import { useToast } from '@/hooks/use-toast';
 import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
 import { SearchModal } from '@/components/search/SearchModal';
+import { GuestOnboardingModal } from '@/components/guest/GuestOnboardingModal';
+import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
 import { useNavigate } from 'react-router-dom';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
@@ -36,26 +40,16 @@ function HomeContent() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showGuestOnboarding, setShowGuestOnboarding] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const {
-    polls,
-    globalDaily,
-    vote,
-    like,
-    loading,
-    error,
-    refetch
-  } = usePolls();
-  const {
-    user,
-    isGuest,
-    profile
-  } = useAuth();
-  const {
-    toast
-  } = useToast();
+  
+  const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
+  const { user, isGuest, profile, guestProgress, updateGuestProgress } = useAuth();
+  const { guestSession, markOnboardingSeen } = useGuestSession();
+  const { progress: guestProgressData, recordVote, recordPollView, shouldShowConversionPrompt } = useGuestProgress();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
   const handleGuestContinue = () => {
@@ -120,8 +114,31 @@ function HomeContent() {
   const handleMobileSearch = () => {
     setShowSearchModal(true);
   };
+  // Guest mode effects
+  useEffect(() => {
+    if (isGuest && guestSession && !guestSession.preferences.seenOnboarding) {
+      setTimeout(() => setShowGuestOnboarding(true), 2000);
+    }
+  }, [isGuest, guestSession]);
+
+  // Listen for guest conversion events
+  useEffect(() => {
+    const handleConversion = () => {
+      setShowGuestOnboarding(false);
+      setShowAuthModal(true);
+    };
+    
+    window.addEventListener('guest-conversion-needed', handleConversion);
+    return () => window.removeEventListener('guest-conversion-needed', handleConversion);
+  }, []);
+
   const handleVote = async (pollId: string, optionId: string) => {
     try {
+      if (isGuest) {
+        recordVote();
+        recordPollView();
+        updateGuestProgress(guestProgress.votesUsed + 1);
+      }
       await vote(pollId, optionId);
     } catch (error) {
       console.error('Error voting:', error);

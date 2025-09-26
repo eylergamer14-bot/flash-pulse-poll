@@ -8,11 +8,17 @@ interface AuthContextType {
   session: Session | null;
   profile: any | null;
   isGuest: boolean;
+  guestProgress: {
+    votesUsed: number;
+    maxVotes: number;
+    sessionTime: number;
+  };
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string, username?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   sendMagicLink: (email: string) => Promise<{ error: any }>;
+  updateGuestProgress: (votes: number) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,6 +28,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [guestProgress, setGuestProgress] = useState({
+    votesUsed: 0,
+    maxVotes: 10,
+    sessionTime: 0
+  });
 
   const isGuest = !user;
 
@@ -127,16 +138,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error };
   };
 
+  const updateGuestProgress = (votes: number) => {
+    setGuestProgress(prev => ({
+      ...prev,
+      votesUsed: Math.min(votes, prev.maxVotes)
+    }));
+  };
+
   const value = {
     user,
     session,
     profile,
     isGuest,
+    guestProgress,
     loading,
     signIn,
     signUp,
     signOut,
     sendMagicLink,
+    updateGuestProgress,
   };
 
   return (

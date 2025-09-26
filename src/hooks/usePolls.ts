@@ -152,12 +152,31 @@ export function usePolls() {
 
   // Vote on a poll
   const vote = async (pollId: string, optionId: string) => {
+    let limitCheck: any = null;
+    
     try {
       const deviceId = localStorage.getItem('guest_device_id') || 
         `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       if (!user) {
         localStorage.setItem('guest_device_id', deviceId);
+        
+        // Check guest vote limits before proceeding
+        const { data } = await supabase
+          .rpc('check_guest_vote_limit', { guest_device_id: deviceId });
+          
+        limitCheck = data;
+        
+        if (limitCheck && !limitCheck.can_vote) {
+          const remainingTime = limitCheck.votes_remaining === 0 ? 
+            'mañana' : `${limitCheck.votes_remaining} votos restantes`;
+          toast.error(`Límite diario alcanzado. ${remainingTime}. ¡Regístrate para votar sin límites!`);
+          return;
+        }
+        
+        if (limitCheck && limitCheck.votes_remaining <= 2) {
+          toast.warning(`Solo te quedan ${limitCheck.votes_remaining} votos hoy. ¡Regístrate para más!`);
+        }
       }
 
       // Optimistic update - only update user_vote, counters will be handled by DB triggers
@@ -206,7 +225,9 @@ export function usePolls() {
         console.error('Error sending vote notification:', notificationError);
       }
 
-      toast.success('¡Voto registrado!');
+      const successMessage = user ? '¡Voto registrado!' : 
+        `¡Voto registrado como invitado!${limitCheck && limitCheck.votes_remaining ? ` ${limitCheck.votes_remaining - 1} votos restantes hoy.` : ''}`;
+      toast.success(successMessage);
       
       // Refetch to get updated counts from database triggers
       setTimeout(() => {

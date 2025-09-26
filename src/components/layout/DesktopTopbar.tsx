@@ -219,14 +219,20 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                     </DropdownMenu>
                   </div>
                 ) : (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={onAuthClick}
-                    className={`shrink-0 ${breakpoint === 'tablet-vertical' ? 'text-xs px-2' : ''}`}
-                  >
-                    <span className={breakpoint === 'tablet-vertical' ? 'hidden xs:inline' : ''}>Iniciar </span>Sesión
-                  </Button>
+                  <div className="flex items-center space-x-2">
+                    {/* Guest mode indicator */}
+                    <Badge variant="secondary" className="text-xs">
+                      🔓 Invitado
+                    </Badge>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={onAuthClick}
+                      className={`shrink-0 ${breakpoint === 'tablet-vertical' ? 'text-xs px-2' : ''}`}
+                    >
+                      <span className={breakpoint === 'tablet-vertical' ? 'hidden xs:inline' : ''}>Iniciar </span>Sesión
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>

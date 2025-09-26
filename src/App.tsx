@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import { Poll } from "./pages/Poll";
 import UserProfile from "./pages/UserProfile";
+import ProfileRedirect from "./components/profile/ProfileRedirect";
 import Terminos from "./pages/legal/Terminos";
 import Privacidad from "./pages/legal/Privacidad";
 import Licencia from "./pages/legal/Licencia";
@@ -35,6 +36,7 @@ const App = () => (
               } 
             />
             <Route path="/poll/:pollId" element={<Poll />} />
+            <Route path="/profile" element={<ProfileRedirect />} />
             <Route path="/profile/:username" element={<UserProfile />} />
             <Route path="/settings" element={<Settings />} />
             

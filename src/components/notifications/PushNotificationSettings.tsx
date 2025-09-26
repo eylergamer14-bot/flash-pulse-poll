@@ -105,25 +105,25 @@ export const PushNotificationSettings: React.FC = () => {
   const StatusIcon = statusInfo.icon;
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="space-y-6 md:space-y-8">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2">
-          <Bell className="w-4 h-4 md:w-5 md:h-5" />
-          <span className="font-medium text-sm md:text-base">Notificaciones Push</span>
-          <Badge className={`${statusInfo.badge} text-white text-xs`}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center space-x-3">
+          <Bell className="w-5 h-5 md:w-6 md:h-6" />
+          <span className="font-medium text-base md:text-lg">Notificaciones Push</span>
+          <Badge className={`${statusInfo.badge} text-white text-sm px-3 py-1`}>
             {statusInfo.text}
           </Badge>
         </div>
       </div>
 
       {/* Status Section */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 md:space-x-3">
-          <StatusIcon className={`w-4 h-4 md:w-5 md:h-5 ${statusInfo.color}`} />
+      <div className="flex items-center justify-between p-4 rounded-lg bg-card/50">
+        <div className="flex items-center space-x-4">
+          <StatusIcon className={`w-6 h-6 ${statusInfo.color}`} />
           <div>
-            <p className="font-medium text-sm md:text-base">Estado actual</p>
-            <p className="text-xs md:text-sm text-muted-foreground">
+            <p className="font-medium text-base">Estado actual</p>
+            <p className="text-sm text-muted-foreground mt-1">
               {statusInfo.description}
             </p>
           </div>
@@ -133,47 +133,48 @@ export const PushNotificationSettings: React.FC = () => {
           checked={isSubscribed}
           onCheckedChange={handleToggleNotifications}
           disabled={loading || permission === 'denied'}
+          className="scale-110"
         />
       </div>
 
       <Separator />
 
       {/* Features Section */}
-      <div className="space-y-3 md:space-y-4">
-        <h4 className="font-medium text-sm md:text-base">Recibirás notificaciones para:</h4>
+      <div className="space-y-5">
+        <h4 className="font-medium text-base">Recibirás notificaciones para:</h4>
         
-        <div className="grid gap-2 md:gap-3">
-          <div className="flex items-center space-x-2 md:space-x-3">
-            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
-              <Zap className="w-3 h-3 md:w-4 md:h-4 text-blue-500" />
+        <div className="grid gap-4">
+          <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
+            <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0">
+              <Zap className="w-5 h-5 text-blue-500" />
             </div>
-            <div>
-              <p className="font-medium text-xs md:text-sm">Nuevos votos</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="flex-1">
+              <p className="font-medium text-sm">Nuevos votos</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 Cuando alguien vote en tus encuestas
               </p>
             </div>
           </div>
           
-          <div className="flex items-center space-x-2 md:space-x-3">
-            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-green-500/20 flex items-center justify-center">
-              <Bell className="w-3 h-3 md:w-4 md:h-4 text-green-500" />
+          <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
+            <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center shrink-0">
+              <Bell className="w-5 h-5 text-green-500" />
             </div>
-            <div>
-              <p className="font-medium text-xs md:text-sm">Comentarios</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="flex-1">
+              <p className="font-medium text-sm">Comentarios</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 Nuevos comentarios en tus encuestas
               </p>
             </div>
           </div>
           
-          <div className="flex items-center space-x-2 md:space-x-3">
-            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-red-500/20 flex items-center justify-center">
-              <Bell className="w-3 h-3 md:w-4 md:h-4 text-red-500" />
+          <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
+            <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center shrink-0">
+              <Bell className="w-5 h-5 text-red-500" />
             </div>
-            <div>
-              <p className="font-medium text-xs md:text-sm">Me gusta</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="flex-1">
+              <p className="font-medium text-sm">Me gusta</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 Cuando alguien dé like a tus encuestas
               </p>
             </div>
@@ -184,14 +185,14 @@ export const PushNotificationSettings: React.FC = () => {
       <Separator />
 
       {/* Action Buttons */}
-      <div className="flex flex-col space-y-2 md:space-y-3">
+      <div className="flex flex-col space-y-4">
         {permission === 'denied' && (
-          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 md:p-4">
-            <div className="flex items-start space-x-2 md:space-x-3">
-              <Shield className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 mt-0.5" />
+          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
+            <div className="flex items-start space-x-3">
+              <Shield className="w-5 h-5 text-yellow-500 mt-1 shrink-0" />
               <div className="flex-1">
-                <p className="font-medium text-xs md:text-sm">Notificaciones bloqueadas</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="font-medium text-sm">Notificaciones bloqueadas</p>
+                <p className="text-sm text-muted-foreground mt-2">
                   Para activar las notificaciones, ve a la configuración de tu navegador 
                   y permite las notificaciones para este sitio.
                 </p>
@@ -204,9 +205,9 @@ export const PushNotificationSettings: React.FC = () => {
           <Button 
             onClick={requestPermission}
             disabled={loading}
-            className="w-full text-sm"
+            className="w-full text-base py-6"
           >
-            <Smartphone className="w-4 h-4 mr-2" />
+            <Smartphone className="w-5 h-5 mr-2" />
             {loading ? 'Solicitando...' : 'Activar notificaciones'}
           </Button>
         )}
@@ -215,21 +216,21 @@ export const PushNotificationSettings: React.FC = () => {
           <Button 
             onClick={subscribe}
             disabled={loading}
-            className="w-full text-sm"
+            className="w-full text-base py-6"
           >
-            <Bell className="w-4 h-4 mr-2" />
+            <Bell className="w-5 h-5 mr-2" />
             {loading ? 'Activando...' : 'Suscribirse a notificaciones'}
           </Button>
         )}
         
         {isSubscribed && (
-          <div className={`flex ${isMobile ? 'flex-col' : 'flex-row'} gap-2`}>
+          <div className={`flex ${isMobile ? 'flex-col' : 'flex-row'} gap-3`}>
             <Button 
               variant="outline"
               onClick={testNotification}
-              className="flex-1 text-sm"
+              className="flex-1 text-base py-6"
             >
-              <Zap className="w-4 h-4 mr-2" />
+              <Zap className="w-5 h-5 mr-2" />
               Probar
             </Button>
             
@@ -237,9 +238,9 @@ export const PushNotificationSettings: React.FC = () => {
               variant="destructive"
               onClick={unsubscribe}
               disabled={loading}
-              className="flex-1 text-sm"
+              className="flex-1 text-base py-6"
             >
-              <BellOff className="w-4 h-4 mr-2" />
+              <BellOff className="w-5 h-5 mr-2" />
               {loading ? 'Desactivando...' : 'Desactivar'}
             </Button>
           </div>
@@ -247,11 +248,11 @@ export const PushNotificationSettings: React.FC = () => {
       </div>
 
       {/* Privacy Note */}
-      <div className="bg-muted/30 rounded-lg p-3 md:p-4">
-        <div className="flex items-start space-x-2 md:space-x-3">
-          <Shield className="w-3 h-3 md:w-4 md:h-4 text-muted-foreground mt-0.5" />
+      <div className="bg-muted/30 rounded-lg p-4">
+        <div className="flex items-start space-x-3">
+          <Shield className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
           <div className="flex-1">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               <strong>Privacidad:</strong> Solo recibirás notificaciones de tu propia actividad. 
               Puedes desactivar estas notificaciones en cualquier momento.
             </p>

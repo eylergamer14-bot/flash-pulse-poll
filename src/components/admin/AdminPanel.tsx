@@ -67,7 +67,13 @@ export const AdminPanel = () => {
     duration_hours: 24
   });
 
-  // Check admin access
+  useEffect(() => {
+    if (profile?.is_admin) {
+      loadDashboardData();
+    }
+  }, [profile?.is_admin]);
+
+  // Check admin access - render conditional content instead of early return
   if (!profile?.is_admin) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -81,10 +87,6 @@ export const AdminPanel = () => {
       </div>
     );
   }
-
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
 
   const loadDashboardData = async () => {
     setLoading(true);

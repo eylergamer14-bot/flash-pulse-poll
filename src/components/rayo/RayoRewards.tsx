@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePoints } from '@/hooks/usePoints';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 
 interface RayoReward {
   id: string;
@@ -89,8 +89,11 @@ export const RayoRewards = () => {
     return Math.min(progress, 100);
   };
 
+  const { toast } = useToast();
+  
   const handleClaimReward = (rewardId: string) => {
-    toast.success('¡Recompensa reclamada! ⚡', {
+    toast({
+      title: '¡Recompensa reclamada! ⚡',
       description: 'Has desbloqueado una nueva función de Rayo'
     });
   };

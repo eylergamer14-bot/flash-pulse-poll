@@ -9,6 +9,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CommentsModal } from '@/components/comments/CommentsModal';
 import { ShareModal } from '@/components/share/ShareModal';
+import { ReportButton } from '@/components/feed/ReportButton';
+import { usePollAnalytics } from '@/hooks/usePollAnalytics';
 
 interface PollCardProps {
   poll: PollContent;
@@ -30,6 +32,10 @@ export function PollCard({
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
   );
+  const [showComments, setShowComments] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  
+  const { trackView, trackVote, trackLike, trackShare } = usePollAnalytics();
   
   const hasVoted = selectedOption !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
@@ -37,7 +43,18 @@ export function PollCard({
   const handleVote = (optionId: string) => {
     if (hasVoted) return;
     setSelectedOption(optionId);
+    trackVote(optionId, poll.id);
     onVote(optionId);
+  };
+
+  const handleLike = () => {
+    trackLike(poll.id);
+    onLike();
+  };
+
+  const handleShare = () => {
+    trackShare('web', poll.id);
+    onShare();
   };
 
   const getVotePercentage = (votes: number) => {
@@ -169,7 +186,7 @@ export function PollCard({
             <Button
               variant="ghost"
               size="sm"
-              onClick={onLike}
+              onClick={handleLike}
               className={`${
                 poll.user_like 
                   ? 'text-red-500 hover:text-red-600' 
@@ -187,6 +204,7 @@ export function PollCard({
             />
           </div>
           
+          <div className="flex items-center space-x-2">
             <ShareModal 
               pollId={poll.id}
               title={poll.title}
@@ -196,6 +214,15 @@ export function PollCard({
                 <Share2 className="w-4 h-4" />
               </Button>
             </ShareModal>
+            
+            <ReportButton
+              contentType="poll"
+              contentId={poll.id}
+              reportedUserId={poll.user_id}
+              variant="ghost"
+              size="sm"
+            />
+          </div>
         </div>
       </CardContent>
     </Card>

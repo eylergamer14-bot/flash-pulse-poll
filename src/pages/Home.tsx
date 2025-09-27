@@ -693,6 +693,8 @@ function HomeContent() {
           )}
         </>
       )}
+    </div>
+  );
 }
 export default function NewHome() {
   return (

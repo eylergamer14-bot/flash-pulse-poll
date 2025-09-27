@@ -147,10 +147,10 @@ export const useComments = (pollId: string) => {
 
   useEffect(() => {
     fetchComments();
-  }, [pollId, fetchComments]);
+  }, [pollId]); // Removed fetchComments from dependencies
 
-  // Real-time subscription
-  useEffect(() => {
+  // Real-time subscription  
+  useEffect((): (() => void) => {
     const channel = supabase
       .channel('comments-changes')
       .on('postgres_changes', {
@@ -158,11 +158,13 @@ export const useComments = (pollId: string) => {
         schema: 'public',
         table: 'comments',
         filter: `poll_id=eq.${pollId}`
-      }, () => fetchComments())
+      }, () => {
+        void fetchComments(); // Explicitly ignore the promise
+      })
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
-  }, [pollId, fetchComments]);
+    return () => void supabase.removeChannel(channel);
+  }, [pollId]);
 
   const likeComment = async (commentId: string) => {
     if (!user) return false;

@@ -61,6 +61,7 @@ import { useModerationData } from '@/hooks/useModerationData';
 import { AlertsPanel } from './AlertsPanel';
 import { SystemLogs } from './SystemLogs';
 import { MetricChart } from './MetricChart';
+import { UserMetricsDashboard } from './UserMetricsDashboard';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -220,6 +221,7 @@ export const AdminPanel = () => {
     {
       group: "Análisis",
       items: [
+        { id: "user-metrics", label: "Métricas Usuarios", icon: Users },
         { id: "analytics", label: "Analytics", icon: BarChart3 },
         { id: "reports", label: "Reportes", icon: FileText },
         { id: "monitoring", label: "Monitoreo", icon: Monitor },
@@ -603,6 +605,9 @@ export const AdminPanel = () => {
             </Card>
           </div>
         );
+
+      case 'user-metrics':
+        return <UserMetricsDashboard />;
 
       case 'users':
         return <AdvancedUsersPanel />;

@@ -7,7 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users, Crown } from 'lucide-react';
+import { useProVerification } from '@/hooks/useProVerification';
 import { MessagesModal } from '@/components/messages/MessagesModal';
 import { FollowersModal } from '@/components/profile/FollowersModal';
 import { PollCard } from '@/components/feed/PollCard';
@@ -25,6 +26,7 @@ export default function UserProfile() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isMobile = useIsMobile();
+  const { isProVerified, verificationText, verificationBadgeVariant } = useProVerification();
   const [activeTab, setActiveTab] = useState("polls");
   const [showMessages, setShowMessages] = useState(false);
   const [showFollowers, setShowFollowers] = useState(false);
@@ -185,9 +187,14 @@ export default function UserProfile() {
                   <h2 className="text-2xl font-bold">
                     {profile.display_name || profile.username}
                   </h2>
-                  {profile.is_verified && (
-                    <Badge variant="secondary" className="w-fit mx-auto md:mx-0">
-                      ✓ Verificado
+                  {profile.is_verified && verificationText && (
+                    <Badge variant={verificationBadgeVariant} className="w-fit mx-auto md:mx-0 flex items-center gap-1">
+                      {isProVerified ? (
+                        <Crown className="w-3 h-3" />
+                      ) : (
+                        <span>✓</span>
+                      )}
+                      {verificationText}
                     </Badge>
                   )}
                 </div>

@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Heart, MessageCircle, Share2, BarChart3, Clock } from 'lucide-react';
+import { Heart, MessageCircle, Share2, BarChart3, Clock, Crown } from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -97,9 +97,15 @@ export function PollCard({
                   {poll.user?.username || 'Usuario'}
                 </p>
                 {poll.user?.is_verified && (
-                  <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
+                  poll.user?.is_admin ? (
+                    <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
+                  ) : (
+                    <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                      <Crown className="w-2.5 h-2.5 text-white" />
+                    </div>
+                  )
                 )}
               </div>
               <div className="flex items-center space-x-2 text-xs text-muted-foreground">

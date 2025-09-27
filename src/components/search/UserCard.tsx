@@ -1,8 +1,9 @@
+import React from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { FollowButton } from '@/components/ui/follow-button';
-import { CheckCircle, Shield } from 'lucide-react';
+import { CheckCircle, Shield, Crown } from 'lucide-react';
 
 interface User {
   user_id: string;
@@ -19,6 +20,12 @@ interface UserCardProps {
 }
 
 export function UserCard({ user, onClick }: UserCardProps) {
+  // Note: We can't use useProVerification here because we don't have the user's subscription data
+  // Instead, we'll rely on the database sync to keep is_verified accurate for Pro users
+  const isProUser = user.is_verified && !user.is_admin; // Pro users are verified but not admins
+  const verificationText = isProUser ? 'Pro' : user.is_verified ? 'Verificado' : '';
+  const verificationIcon = isProUser ? Crown : CheckCircle;
+  
   return (
     <Card 
       className="cursor-pointer hover:bg-muted/50 transition-colors"
@@ -38,7 +45,9 @@ export function UserCard({ user, onClick }: UserCardProps) {
                 {user.display_name || user.username}
               </h3>
               {user.is_verified && (
-                <CheckCircle className="w-4 h-4 text-blue-500" />
+                React.createElement(verificationIcon, { 
+                  className: `w-4 h-4 ${isProUser ? 'text-primary' : 'text-blue-500'}` 
+                })
               )}
               {user.is_admin && (
                 <Shield className="w-4 h-4 text-orange-500" />
@@ -55,8 +64,8 @@ export function UserCard({ user, onClick }: UserCardProps) {
             />
             <div className="flex flex-col gap-1">
               {user.is_verified && (
-                <Badge variant="secondary" className="text-xs">
-                  Verificado
+                <Badge variant={isProUser ? "default" : "secondary"} className="text-xs">
+                  {verificationText}
                 </Badge>
               )}
               {user.is_admin && (

@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { SubscriptionStatus } from '@/components/subscription/SubscriptionStatus';
+import { useProVerification } from '@/hooks/useProVerification';
 
 interface ProfileMenuProps {
   onTabChange: (tab: string) => void;
@@ -17,6 +18,7 @@ interface ProfileMenuProps {
 
 export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuProps) {
   const { user, profile, isAdmin, signOut } = useAuth();
+  const { isProVerified, verificationText, verificationBadgeVariant } = useProVerification();
   const navigate = useNavigate();
 
   const handleSignOut = async () => {
@@ -69,8 +71,15 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                   <p className="text-sm text-muted-foreground truncate">
                     {user.email}
                   </p>
-                  {profile?.is_verified && (
-                    <span className="text-xs text-primary">✓ Verificado</span>
+                  {profile?.is_verified && verificationText && (
+                    <div className="flex items-center gap-1">
+                      {isProVerified ? (
+                        <Crown className="w-3 h-3 text-primary" />
+                      ) : (
+                        <span className="text-primary">✓</span>
+                      )}
+                      <span className="text-xs text-primary">{verificationText}</span>
+                    </div>
                   )}
                 </div>
                 <SubscriptionStatus compact />

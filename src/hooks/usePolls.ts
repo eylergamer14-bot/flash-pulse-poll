@@ -100,7 +100,7 @@ export function usePolls() {
       setLoading(true);
       // Use RPC with temporal decay for trending polls
       const { data: pollsData, error } = await supabase
-        .rpc('get_trending_polls_with_decay', { limit_count: 12 });
+        .rpc('get_trending_polls_with_decay', { limit_count: 12, offset_param: 0 });
 
       if (error) throw error;
 

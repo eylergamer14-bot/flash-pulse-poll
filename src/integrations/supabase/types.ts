@@ -1664,6 +1664,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      advanced_search_polls: {
+        Args: {
+          category_filter?: Database["public"]["Enums"]["poll_category"]
+          date_from?: string
+          date_to?: string
+          limit_count?: number
+          offset_param?: number
+          poll_type_filter?: Database["public"]["Enums"]["poll_type"]
+          search_query?: string
+          sort_by?: string
+        }
+        Returns: {
+          category: Database["public"]["Enums"]["poll_category"]
+          comments_count: number
+          created_at: string
+          description: string
+          expires_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          is_global: boolean
+          is_sponsored: boolean
+          likes_count: number
+          shares_count: number
+          title: string
+          trending_score: number
+          type: Database["public"]["Enums"]["poll_type"]
+          updated_at: string
+          user_id: string
+          votes_count: number
+        }[]
+      }
       assign_user_role: {
         Args: {
           new_role: Database["public"]["Enums"]["user_role"]

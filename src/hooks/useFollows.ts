@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -24,9 +24,10 @@ export function useFollows(targetUserId?: string) {
     followingCount: 0
   });
   const [loading, setLoading] = useState(false);
+  const debounceRef = useRef<NodeJS.Timeout>();
 
   // Check if current user follows target user
-  const checkFollowStatus = async () => {
+  const checkFollowStatus = useCallback(async () => {
     if (!user || !targetUserId || user.id === targetUserId) return;
 
     try {
@@ -35,9 +36,9 @@ export function useFollows(targetUserId?: string) {
         .select('id')
         .eq('follower_id', user.id)
         .eq('following_id', targetUserId)
-        .single();
+        .maybeSingle(); // Changed from .single() to avoid 406 errors
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
         console.error('Error checking follow status:', error);
         return;
       }
@@ -49,10 +50,10 @@ export function useFollows(targetUserId?: string) {
     } catch (error) {
       console.error('Error checking follow status:', error);
     }
-  };
+  }, [user, targetUserId]);
 
   // Get follower/following counts for target user
-  const getFollowCounts = async () => {
+  const getFollowCounts = useCallback(async () => {
     if (!targetUserId) return;
 
     try {
@@ -60,7 +61,7 @@ export function useFollows(targetUserId?: string) {
         .from('profiles')
         .select('followers_count, following_count')
         .eq('user_id', targetUserId)
-        .single();
+        .maybeSingle();
 
       if (error) {
         console.error('Error fetching follow counts:', error);
@@ -69,17 +70,27 @@ export function useFollows(targetUserId?: string) {
 
       setStats(prev => ({
         ...prev,
-        followersCount: profile.followers_count || 0,
-        followingCount: profile.following_count || 0
+        followersCount: profile?.followers_count || 0,
+        followingCount: profile?.following_count || 0
       }));
     } catch (error) {
       console.error('Error fetching follow counts:', error);
     }
-  };
+  }, [targetUserId]);
 
   // Follow a user
-  const followUser = async () => {
-    if (!user || !targetUserId || user.id === targetUserId) return;
+  const followUser = useCallback(async () => {
+    if (!user?.id || !targetUserId) {
+      toast.error('Debes iniciar sesión para seguir usuarios');
+      return;
+    }
+
+    if (user.id === targetUserId) {
+      toast.error('No puedes seguirte a ti mismo');
+      return;
+    }
+
+    if (loading) return;
 
     setLoading(true);
     try {
@@ -91,11 +102,13 @@ export function useFollows(targetUserId?: string) {
         });
 
       if (error) {
-        if (error.code === '23505') { // Unique constraint violation
+        console.error('Error following user:', error);
+        if (error.code === '23505') {
           toast.error('Ya sigues a este usuario');
+        } else if (error.message.includes('RLS') || error.message.includes('permission')) {
+          toast.error('No tienes permisos para seguir usuarios');
         } else {
-          console.error('Error following user:', error);
-          toast.error(`Error al seguir usuario: ${error.message}`);
+          toast.error('Error al seguir usuario');
         }
         return;
       }
@@ -113,11 +126,16 @@ export function useFollows(targetUserId?: string) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, targetUserId, loading]);
 
   // Unfollow a user
-  const unfollowUser = async () => {
-    if (!user || !targetUserId) return;
+  const unfollowUser = useCallback(async () => {
+    if (!user?.id || !targetUserId) {
+      toast.error('Error de autenticación');
+      return;
+    }
+
+    if (loading) return;
 
     setLoading(true);
     try {
@@ -129,7 +147,11 @@ export function useFollows(targetUserId?: string) {
 
       if (error) {
         console.error('Error unfollowing user:', error);
-        toast.error(`Error al dejar de seguir: ${error.message}`);
+        if (error.message.includes('RLS') || error.message.includes('permission')) {
+          toast.error('No tienes permisos para dejar de seguir usuarios');
+        } else {
+          toast.error('Error al dejar de seguir usuario');
+        }
         return;
       }
 
@@ -146,16 +168,26 @@ export function useFollows(targetUserId?: string) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, targetUserId, loading]);
 
-  // Toggle follow status
-  const toggleFollow = async () => {
-    if (stats.isFollowing) {
-      await unfollowUser();
-    } else {
-      await followUser();
+  // Toggle follow status with debouncing
+  const toggleFollow = useCallback(async () => {
+    // Clear any existing debounce
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
     }
-  };
+
+    // Debounce the follow/unfollow action to prevent rapid clicks
+    debounceRef.current = setTimeout(async () => {
+      if (loading) return;
+      
+      if (stats.isFollowing) {
+        await unfollowUser();
+      } else {
+        await followUser();
+      }
+    }, 300);
+  }, [stats.isFollowing, followUser, unfollowUser, loading]);
 
   // Get followers list
   const getFollowers = async (userId: string) => {
@@ -254,11 +286,27 @@ export function useFollows(targetUserId?: string) {
   };
 
   useEffect(() => {
-    if (targetUserId) {
+    if (user?.id && targetUserId && user.id !== targetUserId) {
       checkFollowStatus();
       getFollowCounts();
     }
-  }, [user, targetUserId]);
+  }, [user?.id, targetUserId, checkFollowStatus, getFollowCounts]);
+
+  // Clean up debounce timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
+
+  const refetch = useCallback(() => {
+    if (user?.id && targetUserId) {
+      checkFollowStatus();
+      getFollowCounts();
+    }
+  }, [user?.id, targetUserId, checkFollowStatus, getFollowCounts]);
 
   return {
     stats,
@@ -268,9 +316,6 @@ export function useFollows(targetUserId?: string) {
     unfollowUser,
     getFollowers,
     getFollowing,
-    refetch: () => {
-      checkFollowStatus();
-      getFollowCounts();
-    }
+    refetch
   };
 }

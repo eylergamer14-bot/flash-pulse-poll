@@ -24,18 +24,31 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
     // Check if mapbox-gl is available
     const loadMapbox = async () => {
       try {
+        console.log('🗺️ Iniciando carga del mapa...');
+        
         // Get Mapbox token from backend
+        console.log('🔑 Solicitando token de Mapbox...');
         const { data, error } = await supabase.functions.invoke('get-mapbox-token');
         
-        if (error || !data?.token) {
-          console.error('Error getting Mapbox token:', error);
-          setMapboxError('Mapbox no configurado. Contacta al administrador.');
+        console.log('📡 Respuesta del servidor:', { data, error });
+        
+        if (error) {
+          console.error('❌ Error en la función:', error);
+          setMapboxError(`Error del servidor: ${error.message}`);
+          return;
+        }
+        
+        if (!data?.success || !data?.token) {
+          console.error('❌ Token no recibido:', data);
+          setMapboxError('Token de Mapbox no configurado. Contacta al administrador.');
           return;
         }
 
+        console.log('✅ Token recibido, iniciando Mapbox...');
         const mapboxgl = await import('mapbox-gl');
         mapboxgl.default.accessToken = data.token;
 
+        console.log('🌍 Creando instancia del mapa...');
         // Initialize map
         map.current = new mapboxgl.default.Map({
           container: mapContainer.current!,
@@ -50,21 +63,28 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
 
         // Wait for map to load
         map.current.on('load', () => {
+          console.log('🎉 Mapa cargado exitosamente!');
           addVotePoints();
         });
 
         // Handle errors
         map.current.on('error', (e: any) => {
-          console.error('Mapbox error:', e);
+          console.error('❌ Error de Mapbox:', e);
           if (e.error?.message?.includes('401') || e.error?.message?.includes('token')) {
-            setMapboxError('Token de Mapbox inválido. Configura un token válido para ver el mapa.');
+            setMapboxError('Token de Mapbox inválido. Verifica que el token sea correcto.');
           } else {
-            setMapboxError('Error cargando el mapa');
+            setMapboxError(`Error del mapa: ${e.error?.message || 'Error desconocido'}`);
           }
         });
+        
+        // Add style load event
+        map.current.on('style.load', () => {
+          console.log('🎨 Estilo del mapa cargado');
+        });
+
       } catch (err) {
-        console.error('Error loading mapbox:', err);
-        setMapboxError('Error inicializando el mapa');
+        console.error('💥 Error crítico cargando mapbox:', err);
+        setMapboxError(`Error inicializando el mapa: ${err instanceof Error ? err.message : 'Error desconocido'}`);
       }
     };
 

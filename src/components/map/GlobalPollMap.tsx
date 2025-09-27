@@ -21,14 +21,34 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
+    // Check container dimensions first
+    const container = mapContainer.current;
+    const rect = container.getBoundingClientRect();
+    console.log('📐 Dimensiones del contenedor:', { width: rect.width, height: rect.height });
+    
+    if (rect.width === 0 || rect.height === 0) {
+      console.warn('⚠️ Contenedor sin dimensiones, esperando...');
+      setTimeout(() => {
+        if (!map.current) {
+          console.log('🔄 Reintentando inicialización del mapa...');
+        }
+      }, 1000);
+      return;
+    }
+
     // Check if mapbox-gl is available
     const loadMapbox = async () => {
       try {
         console.log('🗺️ Iniciando carga del mapa...');
         
-        // Get Mapbox token from backend
+        // Get Mapbox token from backend with timeout
         console.log('🔑 Solicitando token de Mapbox...');
-        const { data, error } = await supabase.functions.invoke('get-mapbox-token');
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Timeout getting token')), 10000)
+        );
+        
+        const tokenPromise = supabase.functions.invoke('get-mapbox-token');
+        const { data, error } = await Promise.race([tokenPromise, timeoutPromise]) as any;
         
         console.log('📡 Respuesta del servidor:', { data, error });
         
@@ -46,11 +66,13 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
 
         console.log('✅ Token recibido, iniciando Mapbox...');
         const mapboxgl = await import('mapbox-gl');
+        console.log('📦 Mapbox GL JS cargado:', mapboxgl.default.version);
+        
         mapboxgl.default.accessToken = data.token;
 
         console.log('🌍 Creando instancia del mapa...');
-        // Initialize map
-        map.current = new mapboxgl.default.Map({
+        // Initialize map with timeout
+        const mapInstance = new mapboxgl.default.Map({
           container: mapContainer.current!,
           style: 'mapbox://styles/mapbox/light-v11',
           center: [0, 20], // Center of the world
@@ -58,20 +80,35 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
           projection: 'mercator'
         });
 
+        map.current = mapInstance;
+
         // Add navigation controls
         map.current.addControl(new mapboxgl.default.NavigationControl());
 
+        // Set loading timeout
+        const loadTimeout = setTimeout(() => {
+          console.error('⏰ Timeout loading map');
+          setMapboxError('El mapa tardó demasiado en cargar. Verifica tu conexión.');
+        }, 15000);
+
         // Wait for map to load
         map.current.on('load', () => {
+          clearTimeout(loadTimeout);
           console.log('🎉 Mapa cargado exitosamente!');
           addVotePoints();
         });
 
         // Handle errors
         map.current.on('error', (e: any) => {
+          clearTimeout(loadTimeout);
           console.error('❌ Error de Mapbox:', e);
-          if (e.error?.message?.includes('401') || e.error?.message?.includes('token')) {
-            setMapboxError('Token de Mapbox inválido. Verifica que el token sea correcto.');
+          
+          if (e.error?.message?.includes('401') || e.error?.message?.includes('Unauthorized')) {
+            setMapboxError('Token de Mapbox inválido o expirado. Verifica la configuración.');
+          } else if (e.error?.message?.includes('403') || e.error?.message?.includes('Forbidden')) {
+            setMapboxError('Token de Mapbox sin permisos. Verifica que el token tenga los scopes necesarios.');
+          } else if (e.error?.message?.includes('network') || e.error?.message?.includes('fetch')) {
+            setMapboxError('Error de conexión. Verifica tu conexión a internet.');
           } else {
             setMapboxError(`Error del mapa: ${e.error?.message || 'Error desconocido'}`);
           }
@@ -80,6 +117,11 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
         // Add style load event
         map.current.on('style.load', () => {
           console.log('🎨 Estilo del mapa cargado');
+        });
+
+        // Add idle event to know when map is ready
+        map.current.on('idle', () => {
+          console.log('💤 Mapa listo y en reposo');
         });
 
       } catch (err) {
@@ -92,6 +134,7 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
 
     return () => {
       if (map.current) {
+        console.log('🧹 Limpiando mapa...');
         map.current.remove();
         map.current = null;
       }
@@ -307,6 +350,7 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
         ref={mapContainer} 
         className="h-96 w-full rounded-b-lg" 
         style={{ minHeight: '384px' }}
+        data-map-container
       />
     </Card>
   );

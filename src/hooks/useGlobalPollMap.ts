@@ -33,26 +33,45 @@ export const useGlobalPollMap = () => {
     setError(null);
 
     try {
-      // Get current global poll
-      const { data: globalPoll, error: pollError } = await supabase
-        .from('polls')
-        .select(`
-          id,
-          title,
-          options:poll_options(id, text)
-        `)
-        .eq('is_global', true)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (pollError) {
-        setError('No se pudo cargar la pregunta global');
-        return;
+      console.log('🔍 Buscando encuesta global activa...');
+      
+      // First try to get from global_polls table
+      const { data: globalPollFromTable, error: globalPollError } = await supabase
+        .rpc('get_current_global_poll');
+      
+      console.log('📊 Resultado de global_polls:', { globalPollFromTable, globalPollError });
+      
+      let globalPoll = null;
+      
+      if (globalPollFromTable && globalPollFromTable.length > 0) {
+        globalPoll = globalPollFromTable[0];
+        console.log('✅ Encuesta global encontrada en global_polls:', globalPoll);
+      } else {
+        // Fallback: try regular polls table with is_global = true
+        console.log('🔄 Buscando en tabla polls...');
+        const { data: pollsData, error: pollError } = await supabase
+          .from('polls')
+          .select(`
+            id,
+            title,
+            options:poll_options(id, text)
+          `)
+          .eq('is_global', true)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .single();
+        
+        if (pollError) {
+          console.warn('⚠️ No se encontró encuesta global en polls:', pollError);
+        } else {
+          globalPoll = pollsData;
+          console.log('✅ Encuesta global encontrada en polls:', globalPoll);
+        }
       }
-
+      
       if (!globalPoll) {
+        console.log('ℹ️ No hay encuesta global activa');
         setMapData({ votes: [], poll: null });
         return;
       }

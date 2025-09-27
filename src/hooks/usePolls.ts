@@ -17,10 +17,10 @@ export function usePolls() {
       poll.id === pollId ? { ...poll, ...updates } : poll
     ));
     
-    if (globalDaily?.id === pollId) {
-      setGlobalDaily(prev => prev ? { ...prev, ...updates } : null);
-    }
-  }, [globalDaily?.id]);
+    setGlobalDaily(prev => 
+      prev && prev.id === pollId ? { ...prev, ...updates } : prev
+    );
+  }, []);
 
   // Helper function to patch global daily poll
   const patchGlobalDaily = useCallback((updates: Partial<any>) => {
@@ -449,9 +449,17 @@ export function usePolls() {
           // Skip if it's our own like (optimistic update already handled)
           if (user && like.user_id === user.id) return;
           
-          patchPoll(like.poll_id, {
-            likes_count: (polls.find(p => p.id === like.poll_id)?.likes_count || 0) + 1
-          });
+          setPolls(prev => prev.map(poll => 
+            poll.id === like.poll_id 
+              ? { ...poll, likes_count: poll.likes_count + 1 }
+              : poll
+          ));
+          
+          setGlobalDaily(prev => 
+            prev && prev.id === like.poll_id 
+              ? { ...prev, likes_count: prev.likes_count + 1 }
+              : prev
+          );
         }
       )
       .on(
@@ -462,9 +470,17 @@ export function usePolls() {
           // Skip if it's our own unlike (optimistic update already handled)
           if (user && like.user_id === user.id) return;
           
-          patchPoll(like.poll_id, {
-            likes_count: Math.max(0, (polls.find(p => p.id === like.poll_id)?.likes_count || 0) - 1)
-          });
+          setPolls(prev => prev.map(poll => 
+            poll.id === like.poll_id 
+              ? { ...poll, likes_count: Math.max(0, poll.likes_count - 1) }
+              : poll
+          ));
+          
+          setGlobalDaily(prev => 
+            prev && prev.id === like.poll_id 
+              ? { ...prev, likes_count: Math.max(0, prev.likes_count - 1) }
+              : prev
+          );
         }
       )
       .on(
@@ -472,9 +488,17 @@ export function usePolls() {
         { event: 'INSERT', schema: 'public', table: 'comments' },
         (payload) => {
           const comment = payload.new as any;
-          patchPoll(comment.poll_id, {
-            comments_count: (polls.find(p => p.id === comment.poll_id)?.comments_count || 0) + 1
-          });
+          setPolls(prev => prev.map(poll => 
+            poll.id === comment.poll_id 
+              ? { ...poll, comments_count: poll.comments_count + 1 }
+              : poll
+          ));
+          
+          setGlobalDaily(prev => 
+            prev && prev.id === comment.poll_id 
+              ? { ...prev, comments_count: prev.comments_count + 1 }
+              : prev
+          );
         }
       )
       .subscribe();
@@ -482,7 +506,7 @@ export function usePolls() {
     return () => {
       supabase.removeChannel(pollsSubscription);
     };
-  }, [user, patchPoll, polls, globalDaily?.id]);
+  }, [user]);
 
   return {
     polls,

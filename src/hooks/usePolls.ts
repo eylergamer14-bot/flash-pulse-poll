@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -10,6 +10,22 @@ export function usePolls() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+
+  // Helper function to patch a specific poll in state
+  const patchPoll = useCallback((pollId: string, updates: Partial<any>) => {
+    setPolls(prev => prev.map(poll => 
+      poll.id === pollId ? { ...poll, ...updates } : poll
+    ));
+    
+    if (globalDaily?.id === pollId) {
+      setGlobalDaily(prev => prev ? { ...prev, ...updates } : null);
+    }
+  }, [globalDaily?.id]);
+
+  // Helper function to patch global daily poll
+  const patchGlobalDaily = useCallback((updates: Partial<any>) => {
+    setGlobalDaily(prev => prev ? { ...prev, ...updates } : null);
+  }, []);
 
   // Fetch global daily poll
   const fetchGlobalDaily = async () => {
@@ -245,9 +261,13 @@ export function usePolls() {
         toast.error('Error al votar');
       }
       
-      // Revert optimistic update
-      fetchPolls();
-      fetchGlobalDaily();
+      // Revert optimistic update without full refetch
+      setPolls(prev => prev.map(poll => 
+        poll.id === pollId ? { ...poll, user_vote: null } : poll
+      ));
+      if (globalDaily?.id === pollId) {
+        setGlobalDaily(prev => prev ? { ...prev, user_vote: null } : null);
+      }
     }
   };
 
@@ -341,9 +361,17 @@ export function usePolls() {
     } catch (err: any) {
       console.error('Error liking:', err);
       toast.error('Error al dar like');
-      // Revert optimistic update
-      fetchPolls();
-      fetchGlobalDaily();
+      // Revert optimistic update without full refetch
+      const currentPoll = polls.find(p => p.id === pollId) || 
+                         (globalDaily?.id === pollId ? globalDaily : null);
+      const originalLike = currentPoll?.user_like;
+      
+      setPolls(prev => prev.map(poll => 
+        poll.id === pollId ? { ...poll, user_like: originalLike } : poll
+      ));
+      if (globalDaily?.id === pollId) {
+        setGlobalDaily(prev => prev ? { ...prev, user_like: originalLike } : null);
+      }
     }
   };
 
@@ -351,39 +379,102 @@ export function usePolls() {
     fetchGlobalDaily();
     fetchPolls();
 
-    // Set up comprehensive real-time subscriptions
+    // Set up intelligent real-time subscriptions with specific updates
     const pollsSubscription = supabase
       .channel('polls_realtime')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'polls' },
-        () => {
-          fetchPolls();
-          fetchGlobalDaily();
+        { event: 'UPDATE', schema: 'public', table: 'polls' },
+        (payload) => {
+          const updatedPoll = payload.new as any;
+          patchPoll(updatedPoll.id, {
+            votes_count: updatedPoll.votes_count,
+            likes_count: updatedPoll.likes_count,
+            comments_count: updatedPoll.comments_count,
+            trending_score: updatedPoll.trending_score,
+            title: updatedPoll.title,
+            description: updatedPoll.description,
+            is_active: updatedPoll.is_active
+          });
         }
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'votes' },
-        () => {
-          fetchPolls();
-          fetchGlobalDaily();
+        { event: 'INSERT', schema: 'public', table: 'votes' },
+        (payload) => {
+          const vote = payload.new as any;
+          // Skip if it's our own vote (optimistic update already handled)
+          if (user && vote.user_id === user.id) return;
+          
+          // Update poll vote count and option vote count
+          setPolls(prev => prev.map(poll => {
+            if (poll.id === vote.poll_id) {
+              const updatedOptions = poll.options?.map(option => 
+                option.id === vote.option_id 
+                  ? { ...option, votes_count: option.votes_count + 1 }
+                  : option
+              );
+              return { 
+                ...poll, 
+                votes_count: poll.votes_count + 1,
+                options: updatedOptions || []
+              } as any;
+            }
+            return poll;
+          }));
+          
+          // Update global daily if it's the same poll
+          if (globalDaily?.id === vote.poll_id) {
+            setGlobalDaily(prev => {
+              if (!prev) return null;
+              const updatedOptions = prev.options?.map(option => 
+                option.id === vote.option_id 
+                  ? { ...option, votes_count: option.votes_count + 1 }
+                  : option
+              );
+              return { 
+                ...prev, 
+                votes_count: prev.votes_count + 1,
+                options: updatedOptions || []
+              } as any;
+            });
+          }
         }
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'likes' },
-        () => {
-          fetchPolls();
-          fetchGlobalDaily();
+        { event: 'INSERT', schema: 'public', table: 'likes' },
+        (payload) => {
+          const like = payload.new as any;
+          // Skip if it's our own like (optimistic update already handled)
+          if (user && like.user_id === user.id) return;
+          
+          patchPoll(like.poll_id, {
+            likes_count: (polls.find(p => p.id === like.poll_id)?.likes_count || 0) + 1
+          });
         }
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'comments' },
-        () => {
-          fetchPolls();
-          fetchGlobalDaily();
+        { event: 'DELETE', schema: 'public', table: 'likes' },
+        (payload) => {
+          const like = payload.old as any;
+          // Skip if it's our own unlike (optimistic update already handled)
+          if (user && like.user_id === user.id) return;
+          
+          patchPoll(like.poll_id, {
+            likes_count: Math.max(0, (polls.find(p => p.id === like.poll_id)?.likes_count || 0) - 1)
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'comments' },
+        (payload) => {
+          const comment = payload.new as any;
+          patchPoll(comment.poll_id, {
+            comments_count: (polls.find(p => p.id === comment.poll_id)?.comments_count || 0) + 1
+          });
         }
       )
       .subscribe();
@@ -391,7 +482,7 @@ export function usePolls() {
     return () => {
       supabase.removeChannel(pollsSubscription);
     };
-  }, [user]);
+  }, [user, patchPoll, polls, globalDaily?.id]);
 
   return {
     polls,

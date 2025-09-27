@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
 export interface RayoRequest {
-  type: 'global_question' | 'poll_suggestion' | 'post_vote_insight' | 'moderation' | 'share_enhancement' | 'trend_analysis' | 'timing_optimization' | 'audience_analysis' | 'popularity_prediction' | 'content_optimization';
+  type: 'global_question' | 'poll_suggestion' | 'post_vote_insight' | 'moderation' | 'share_enhancement' | 'trend_analysis' | 'timing_optimization' | 'audience_analysis' | 'popularity_prediction' | 'content_optimization' | 'image_analysis' | 'sentiment_analysis' | 'hashtag_generation' | 'performance_optimization' | 'safety_scoring' | 'viral_prediction' | 'behavior_analysis';
   data: any;
 }
 
@@ -102,12 +102,68 @@ export function useRayoAI() {
     });
   };
 
+  const analyzeImage = async (imageUrl: string, context?: string) => {
+    return callRayo({
+      type: 'image_analysis',
+      data: { imageUrl, context }
+    });
+  };
+
+  const analyzeSentiment = async (text: string, context?: string) => {
+    return callRayo({
+      type: 'sentiment_analysis',
+      data: { text, context }
+    });
+  };
+
+  const generateHashtags = async (title: string, description?: string, category?: string) => {
+    return callRayo({
+      type: 'hashtag_generation',
+      data: { title, description, category }
+    });
+  };
+
+  const optimizePerformance = async (pollData: any, metrics: any) => {
+    return callRayo({
+      type: 'performance_optimization',
+      data: { pollData, metrics }
+    });
+  };
+
+  const scoreSafety = async (content: string, type: 'poll' | 'comment' | 'message') => {
+    return callRayo({
+      type: 'safety_scoring',
+      data: { content, type }
+    });
+  };
+
+  const predictViral = async (pollData: any, userMetrics?: any) => {
+    return callRayo({
+      type: 'viral_prediction',
+      data: { pollData, userMetrics }
+    });
+  };
+
+  const analyzeBehavior = async (userActions: any[], pollData?: any) => {
+    return callRayo({
+      type: 'behavior_analysis',
+      data: { userActions, pollData }
+    });
+  };
+
   return {
     loading,
     generateGlobalQuestion,
     generatePollSuggestion,
     generatePostVoteInsight,
     moderateContent,
-    enhanceShareText
+    enhanceShareText,
+    analyzeImage,
+    analyzeSentiment,
+    generateHashtags,
+    optimizePerformance,
+    scoreSafety,
+    predictViral,
+    analyzeBehavior
   };
 }

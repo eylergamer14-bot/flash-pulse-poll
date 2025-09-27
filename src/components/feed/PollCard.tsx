@@ -17,6 +17,7 @@ import { es } from 'date-fns/locale';
 import { CommentsModal } from '@/components/comments/CommentsModal';
 import { ShareModal } from '@/components/share/ShareModal';
 import { ReportButton } from '@/components/feed/ReportButton';
+import { ChatModal } from '@/components/chat/ChatModal';
 import { usePollAnalytics } from '@/hooks/usePollAnalytics';
 
 interface PollCardProps {
@@ -214,6 +215,11 @@ export function PollCard({
               pollId={poll.id}
               commentsCount={poll.comments_count}
               onCommentAdded={onComment}
+            />
+            
+            <ChatModal
+              pollId={poll.id}
+              pollTitle={poll.title}
             />
           </div>
           

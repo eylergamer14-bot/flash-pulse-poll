@@ -16,7 +16,8 @@ import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CommentsModal } from '@/components/comments/CommentsModal';
-import { ShareModal } from '@/components/share/ShareModal';
+import { ShareModal } from '@/components/share/ShareModal';  
+import { ChatModal } from '@/components/chat/ChatModal';
 
 interface VersusCardProps {
   poll: PollContent;
@@ -257,6 +258,11 @@ export function VersusCard({
                 pollId={poll.id}
                 commentsCount={poll.comments_count}
                 onCommentAdded={onComment}
+              />
+              
+              <ChatModal
+                pollId={poll.id}
+                pollTitle={poll.title}
               />
             </div>
             

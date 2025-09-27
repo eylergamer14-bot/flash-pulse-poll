@@ -2018,6 +2018,10 @@ export type Database = {
         }
         Returns: string
       }
+      sync_pro_verification: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       unban_user: {
         Args: { target_user_id: string }
         Returns: undefined

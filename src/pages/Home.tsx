@@ -541,7 +541,11 @@ function HomeContent() {
 
             {/* Central Feed - Independently Scrollable */}
             <main className={`col-span-12 ${(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') ? 'lg:col-span-6 xl:col-span-7' : 'col-span-12'}`}>
-              <div className="max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
+              <div className={`${
+                breakpoint === 'mobile' || breakpoint === 'tablet-vertical' 
+                  ? 'max-h-[calc(100vh-var(--header-height)-5rem)] pb-4' 
+                  : 'max-h-[calc(100vh-var(--header-height))]'
+              } overflow-y-auto px-4 py-6`}>
                 {renderMainContent()}
                 
                 {/* Legal Footer - positioned at bottom of main content */}

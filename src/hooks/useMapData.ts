@@ -19,11 +19,14 @@ export const useMapData = (pollId?: string) => {
   useEffect(() => {
     const fetchVoteData = async () => {
       if (!pollId) {
+        console.log('🗺️ useMapData: No pollId provided');
+        setVoteData([]);
         setLoading(false);
         return;
       }
 
       try {
+        console.log('🗺️ useMapData: Fetching vote data for poll:', pollId);
         setLoading(true);
         setError(null);
 
@@ -45,10 +48,12 @@ export const useMapData = (pollId?: string) => {
           .not('longitude', 'is', null);
 
         if (supabaseError) {
-          console.error('Error fetching vote data:', supabaseError);
+          console.error('🗺️ useMapData: Supabase error:', supabaseError);
           setError('Error al cargar datos de votación');
           return;
         }
+
+        console.log('🗺️ useMapData: Raw vote data:', data);
 
         // Transform data to match our interface
         const transformedData: VoteLocation[] = (data || []).map(vote => ({
@@ -61,9 +66,10 @@ export const useMapData = (pollId?: string) => {
           created_at: vote.created_at
         }));
 
+        console.log('🗺️ useMapData: Transformed data:', transformedData);
         setVoteData(transformedData);
       } catch (err) {
-        console.error('Error in fetchVoteData:', err);
+        console.error('🗺️ useMapData: Unexpected error:', err);
         setError('Error inesperado al cargar datos');
       } finally {
         setLoading(false);

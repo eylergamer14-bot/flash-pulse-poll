@@ -17,6 +17,17 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { voteData, loading: dataLoading, error } = useMapData(pollId);
 
+  // Debug logging
+  console.log('🗺️ GlobalPollMap Debug:', {
+    pollId,
+    mapboxToken: mapboxToken ? `${mapboxToken.substring(0, 10)}...` : 'No token',
+    isMapboxConfigured,
+    tokenLoading,
+    dataLoading,
+    voteDataLength: voteData?.length || 0,
+    error
+  });
+
   useEffect(() => {
     if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) return;
 
@@ -91,7 +102,28 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   }, [mapboxToken, isMapboxConfigured, voteData]);
 
   if (tokenLoading || dataLoading) {
-    return <LoadingSkeleton />;
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center space-x-2">
+            <LoadingSkeleton />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!pollId) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Selecciona una Encuesta</CardTitle>
+          <CardDescription>
+            Elige una encuesta para ver los votos geolocalizados en el mapa.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
   }
 
   if (!isMapboxConfigured) {
@@ -113,7 +145,20 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <CardHeader>
           <CardTitle>Error al cargar el mapa</CardTitle>
           <CardDescription>
-            No se pudieron cargar los datos de votación geolocalizados.
+            {error}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  if (!voteData || voteData.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Sin Datos de Ubicación</CardTitle>
+          <CardDescription>
+            Aún no hay votos con geolocalización para esta encuesta.
           </CardDescription>
         </CardHeader>
       </Card>

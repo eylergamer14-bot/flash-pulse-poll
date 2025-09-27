@@ -250,7 +250,7 @@ export function AdvancedLogsPanel() {
                 <SelectValue placeholder="Nivel" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos</SelectItem>
+                <SelectItem value="all">Todos</SelectItem>
                 <SelectItem value="critical">Crítico</SelectItem>
                 <SelectItem value="error">Error</SelectItem>
                 <SelectItem value="warn">Advertencia</SelectItem>
@@ -264,7 +264,7 @@ export function AdvancedLogsPanel() {
                 <SelectValue placeholder="Fuente" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas</SelectItem>
+                <SelectItem value="all">Todas</SelectItem>
                 {uniqueSources.map((source) => (
                   <SelectItem key={source} value={source}>{source}</SelectItem>
                 ))}

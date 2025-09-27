@@ -199,7 +199,7 @@ export function AuditPanel() {
                 <SelectValue placeholder="Tipo de acción" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas las acciones</SelectItem>
+                <SelectItem value="all">Todas las acciones</SelectItem>
                 <SelectItem value="user_banned">Usuario baneado</SelectItem>
                 <SelectItem value="user_verified">Usuario verificado</SelectItem>
                 <SelectItem value="user_promoted">Usuario promovido</SelectItem>
@@ -213,7 +213,7 @@ export function AuditPanel() {
                 <SelectValue placeholder="Nivel de riesgo" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos los riesgos</SelectItem>
+                <SelectItem value="all">Todos los riesgos</SelectItem>
                 <SelectItem value="low">Bajo</SelectItem>
                 <SelectItem value="medium">Medio</SelectItem>
                 <SelectItem value="high">Alto</SelectItem>

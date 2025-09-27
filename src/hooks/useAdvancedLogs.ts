@@ -60,10 +60,10 @@ export const useAdvancedLogs = () => {
 
       // Apply filters
       const filtersToUse = currentFilters || filters;
-      if (filtersToUse.log_level) {
+      if (filtersToUse.log_level && filtersToUse.log_level !== 'all') {
         query = query.eq('log_level', filtersToUse.log_level);
       }
-      if (filtersToUse.source) {
+      if (filtersToUse.source && filtersToUse.source !== 'all') {
         query = query.eq('source', filtersToUse.source);
       }
       if (filtersToUse.user_id) {

@@ -56,13 +56,13 @@ export const useAuditTrail = () => {
 
       // Apply filters
       const filtersToUse = currentFilters || filters;
-      if (filtersToUse.action_type) {
+      if (filtersToUse.action_type && filtersToUse.action_type !== 'all') {
         query = query.eq('action_type', filtersToUse.action_type);
       }
-      if (filtersToUse.target_resource) {
+      if (filtersToUse.target_resource && filtersToUse.target_resource !== 'all') {
         query = query.eq('target_resource', filtersToUse.target_resource);
       }
-      if (filtersToUse.risk_assessment) {
+      if (filtersToUse.risk_assessment && filtersToUse.risk_assessment !== 'all') {
         query = query.eq('risk_assessment', filtersToUse.risk_assessment);
       }
       if (filtersToUse.date_from) {

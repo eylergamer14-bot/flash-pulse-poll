@@ -22,81 +22,93 @@ const Terminos = lazy(() => import("./pages/legal/Terminos"));
 const Privacidad = lazy(() => import("./pages/legal/Privacidad"));
 const Licencia = lazy(() => import("./pages/legal/Licencia"));
 
-const queryClient = new QueryClient();
+const App = () => {
+  // Create QueryClient inside component to ensure React is available
+  const queryClient = React.useMemo(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        retry: 1,
+      },
+    },
+  }), []);
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route 
-              path="/admin" 
-              element={
-                <AdminRoute>
-                  <Suspense fallback={<AdminDashboardSkeleton />}>
-                    <AdminPanel />
-                  </Suspense>
-                </AdminRoute>
-              } 
-            />
-            <Route path="/poll/:pollId" element={<Poll />} />
-            <Route path="/profile" element={<ProfileRedirect />} />
-            <Route path="/profile/:username" element={<UserProfile />} />
-            <Route 
-              path="/settings" 
-              element={
-                <Suspense fallback={<LoadingSkeleton type="form" itemCount={6} />}>
-                  <Settings />
-                </Suspense>
-              } 
-            />
-            <Route 
-              path="/subscription" 
-              element={
-                <Suspense fallback={<LoadingSkeleton type="card" itemCount={3} />}>
-                  <Subscription />
-                </Suspense>
-              } 
-            />
-            <Route path="/subscription/success" element={<SubscriptionSuccess />} />
-            
-            {/* Legal Pages */}
-            <Route 
-              path="/legal/terminos" 
-              element={
-                <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
-                  <Terminos />
-                </Suspense>
-              } 
-            />
-            <Route 
-              path="/legal/privacidad" 
-              element={
-                <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
-                  <Privacidad />
-                </Suspense>
-              } 
-            />
-            <Route 
-              path="/legal/licencia" 
-              element={
-                <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
-                  <Licencia />
-                </Suspense>
-              } 
-            />
-            
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+  return (
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route 
+                  path="/admin" 
+                  element={
+                    <AdminRoute>
+                      <Suspense fallback={<AdminDashboardSkeleton />}>
+                        <AdminPanel />
+                      </Suspense>
+                    </AdminRoute>
+                  } 
+                />
+                <Route path="/poll/:pollId" element={<Poll />} />
+                <Route path="/profile" element={<ProfileRedirect />} />
+                <Route path="/profile/:username" element={<UserProfile />} />
+                <Route 
+                  path="/settings" 
+                  element={
+                    <Suspense fallback={<LoadingSkeleton type="form" itemCount={6} />}>
+                      <Settings />
+                    </Suspense>
+                  } 
+                />
+                <Route 
+                  path="/subscription" 
+                  element={
+                    <Suspense fallback={<LoadingSkeleton type="card" itemCount={3} />}>
+                      <Subscription />
+                    </Suspense>
+                  } 
+                />
+                <Route path="/subscription/success" element={<SubscriptionSuccess />} />
+                
+                {/* Legal Pages */}
+                <Route 
+                  path="/legal/terminos" 
+                  element={
+                    <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
+                      <Terminos />
+                    </Suspense>
+                  } 
+                />
+                <Route 
+                  path="/legal/privacidad" 
+                  element={
+                    <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
+                      <Privacidad />
+                    </Suspense>
+                  } 
+                />
+                <Route 
+                  path="/legal/licencia" 
+                  element={
+                    <Suspense fallback={<LoadingSkeleton type="form" itemCount={4} />}>
+                      <Licencia />
+                    </Suspense>
+                  } 
+                />
+                
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </React.StrictMode>
+  );
+};
 
 export default App;

@@ -197,7 +197,8 @@ export const AdminPanel = () => {
     max_daily_votes: getSetting('daily_vote_limit', 10),
     max_polls_per_user: getSetting('polls_per_user_limit', 5),
     enable_notifications: getSetting('registration_enabled', true),
-    maintenance_mode: getSetting('maintenance_mode', false)
+    maintenance_mode: getSetting('maintenance_mode', false),
+    mapbox_token: getSetting('mapbox_access_token', '')
   };
 
   const [newGlobalPoll, setNewGlobalPoll] = useState({
@@ -945,6 +946,42 @@ export const AdminPanel = () => {
                     <Download className="w-4 h-4 mr-2" />
                     Exportar Logs de Seguridad
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Configuración de Mapas</CardTitle>
+                <CardDescription>Token de acceso para visualización de mapas globales</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Token de Mapbox</label>
+                  <Input
+                    type="password"
+                    placeholder="pk.eyJ1IjoiZXhhbXBsZSIsImEiOiJjbGV4YW1wbGUifQ..."
+                    value={systemConfig.mapbox_token}
+                    onChange={(e) => updateSetting('mapbox_access_token', e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Token público de Mapbox para habilitar la funcionalidad de mapas. 
+                    {systemConfig.mapbox_token ? 
+                      " ✅ Token configurado - Los mapas están habilitados" : 
+                      " ⚠️ Sin token - Los mapas están deshabilitados"
+                    }
+                  </p>
+                </div>
+                
+                <div className="bg-secondary/30 p-4 rounded-lg">
+                  <p className="text-sm font-medium mb-2">Cómo obtener un token de Mapbox:</p>
+                  <ol className="text-xs text-muted-foreground space-y-1">
+                    <li>1. Ve a <a href="https://mapbox.com" target="_blank" rel="noopener" className="text-primary underline">mapbox.com</a></li>
+                    <li>2. Crea una cuenta gratuita</li>
+                    <li>3. Ve a tu dashboard → Tokens</li>
+                    <li>4. Copia tu "Default public token"</li>
+                    <li>5. Pégalo aquí arriba</li>
+                  </ol>
                 </div>
               </CardContent>
             </Card>

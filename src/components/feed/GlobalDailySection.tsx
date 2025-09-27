@@ -38,6 +38,9 @@ export function GlobalDailySection({
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
   );
+  const [voteSuccessful, setVoteSuccessful] = useState<boolean>(
+    poll.user_vote?.option_id ? true : false
+  );
   const { isGuest } = useAuth();
   
   const hasVoted = selectedOption !== null;
@@ -46,6 +49,7 @@ export function GlobalDailySection({
   const handleVote = (optionId: string) => {
     if (hasVoted) return;
     setSelectedOption(optionId);
+    setVoteSuccessful(true);
     onVote(optionId);
   };
 
@@ -196,7 +200,7 @@ export function GlobalDailySection({
         </CardContent>
 
         {/* Post-Vote Insight from Rayo ⚡ */}
-        {hasVoted && (
+        {hasVoted && voteSuccessful && (
           <div className="px-6 pb-6">
             <PostVoteInsight 
               pollData={{

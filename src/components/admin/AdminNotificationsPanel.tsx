@@ -127,7 +127,7 @@ export const AdminNotificationsPanel = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -146,88 +146,105 @@ export const AdminNotificationsPanel = () => {
         </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+      {/* Stats Cards - First Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold">{stats.total}</p>
-                <p className="text-xs text-muted-foreground">Total</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-primary/10 rounded-full">
+                <Bell className="h-6 w-6 text-primary" />
               </div>
-              <Bell className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-3xl font-bold">{stats.total}</p>
+                <p className="text-sm text-muted-foreground">Total</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold text-primary">{stats.unread}</p>
-                <p className="text-xs text-muted-foreground">Sin leer</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-primary/10 rounded-full">
+                <Eye className="h-6 w-6 text-primary" />
               </div>
-              <Eye className="h-4 w-4 text-primary" />
+              <div>
+                <p className="text-3xl font-bold text-primary">{stats.unread}</p>
+                <p className="text-sm text-muted-foreground">Sin leer</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold text-destructive">{stats.critical}</p>
-                <p className="text-xs text-muted-foreground">Críticas</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-destructive/10 rounded-full">
+                <AlertTriangle className="h-6 w-6 text-destructive" />
               </div>
-              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <div>
+                <p className="text-3xl font-bold text-destructive">{stats.critical}</p>
+                <p className="text-sm text-muted-foreground">Críticas</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold text-orange-500">{stats.high}</p>
-                <p className="text-xs text-muted-foreground">Alta</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-orange-100 dark:bg-orange-900/20 rounded-full">
+                <AlertTriangle className="h-6 w-6 text-orange-500" />
               </div>
-              <AlertTriangle className="h-4 w-4 text-orange-500" />
+              <div>
+                <p className="text-3xl font-bold text-orange-500">{stats.high}</p>
+                <p className="text-sm text-muted-foreground">Alta prioridad</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Stats Cards - Second Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-yellow-100 dark:bg-yellow-900/20 rounded-full">
+                <AlertTriangle className="h-6 w-6 text-yellow-500" />
+              </div>
+              <div>
+                <p className="text-3xl font-bold text-yellow-500">{stats.medium}</p>
+                <p className="text-sm text-muted-foreground">Media prioridad</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold text-yellow-500">{stats.medium}</p>
-                <p className="text-xs text-muted-foreground">Media</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-full">
+                <Bell className="h-6 w-6 text-blue-500" />
               </div>
-              <AlertTriangle className="h-4 w-4 text-yellow-500" />
+              <div>
+                <p className="text-3xl font-bold text-blue-500">{stats.today}</p>
+                <p className="text-sm text-muted-foreground">Hoy</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-2xl font-bold text-blue-500">{stats.today}</p>
-                <p className="text-xs text-muted-foreground">Hoy</p>
+          <CardContent className="p-6">
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-full">
+                <Bell className="h-6 w-6 text-green-500" />
               </div>
-              <Bell className="h-4 w-4 text-blue-500" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
               <div>
-                <p className="text-2xl font-bold text-green-500">{stats.this_week}</p>
-                <p className="text-xs text-muted-foreground">Esta semana</p>
+                <p className="text-3xl font-bold text-green-500">{stats.this_week}</p>
+                <p className="text-sm text-muted-foreground">Esta semana</p>
               </div>
-              <Bell className="h-4 w-4 text-green-500" />
             </div>
           </CardContent>
         </Card>
@@ -235,7 +252,7 @@ export const AdminNotificationsPanel = () => {
 
       {/* Filters and Actions */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Filter className="h-5 w-5 text-muted-foreground" />
@@ -256,11 +273,11 @@ export const AdminNotificationsPanel = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center space-x-2">
-              <Label htmlFor="priority-filter">Prioridad:</Label>
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center space-x-3">
+              <Label htmlFor="priority-filter" className="text-sm font-medium">Prioridad:</Label>
               <Select value={filterPriority} onValueChange={setFilterPriority}>
-                <SelectTrigger className="w-32">
+                <SelectTrigger className="w-36">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -273,10 +290,10 @@ export const AdminNotificationsPanel = () => {
               </Select>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Label htmlFor="type-filter">Tipo:</Label>
+            <div className="flex items-center space-x-3">
+              <Label htmlFor="type-filter" className="text-sm font-medium">Tipo:</Label>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -290,13 +307,13 @@ export const AdminNotificationsPanel = () => {
               </Select>
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-3">
               <Switch
                 id="unread-only"
                 checked={showUnreadOnly}
                 onCheckedChange={setShowUnreadOnly}
               />
-              <Label htmlFor="unread-only">Solo sin leer</Label>
+              <Label htmlFor="unread-only" className="text-sm font-medium">Solo sin leer</Label>
             </div>
           </div>
         </CardContent>
@@ -304,7 +321,7 @@ export const AdminNotificationsPanel = () => {
 
       {/* Notifications List */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-4">
           <CardTitle className="flex items-center space-x-2">
             <Bell className="h-5 w-5" />
             <span>Notificaciones ({filteredNotifications.length})</span>
@@ -315,22 +332,22 @@ export const AdminNotificationsPanel = () => {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8">
-              <RefreshCw className="h-8 w-8 mx-auto mb-2 animate-spin" />
+            <div className="text-center py-12">
+              <RefreshCw className="h-8 w-8 mx-auto mb-4 animate-spin" />
               <p className="text-muted-foreground">Cargando notificaciones...</p>
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="text-center py-8">
-              <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <div className="text-center py-12">
+              <Bell className="h-8 w-8 mx-auto mb-4 opacity-50" />
               <p className="text-muted-foreground">No hay notificaciones que mostrar</p>
             </div>
           ) : (
             <ScrollArea className="h-[600px]">
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {filteredNotifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`flex items-start space-x-3 p-4 rounded-lg border transition-colors ${
+                    className={`flex items-start space-x-4 p-5 rounded-lg border transition-colors ${
                       !notification.is_read 
                         ? 'bg-primary/5 border-primary/20' 
                         : 'bg-muted/20 border-border'
@@ -341,9 +358,9 @@ export const AdminNotificationsPanel = () => {
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-1">
+                          <div className="flex items-center space-x-2 mb-2">
                             <h4 className={`text-sm font-medium ${
                               !notification.is_read ? 'text-foreground' : 'text-muted-foreground'
                             }`}>
@@ -357,7 +374,7 @@ export const AdminNotificationsPanel = () => {
                             </Badge>
                           </div>
                           
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="text-sm text-muted-foreground mb-3">
                             {notification.message}
                           </p>
                           
@@ -369,7 +386,7 @@ export const AdminNotificationsPanel = () => {
                           </p>
                         </div>
                         
-                        <div className="flex items-center space-x-1">
+                        <div className="flex items-center space-x-2">
                           {!notification.is_read && (
                             <Button
                               variant="ghost"

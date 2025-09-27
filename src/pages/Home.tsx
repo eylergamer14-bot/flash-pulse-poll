@@ -39,6 +39,7 @@ import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
 import { useNavigate } from 'react-router-dom';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
+import { FeedSkeleton } from '@/components/ui/skeletons';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -205,9 +206,11 @@ function HomeContent() {
             </h2>
           </div>
 
-          {loading ? <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div> : filteredPolls.length === 0 ? isSearching ? <div className="text-center py-12">
+          {loading ? (
+            <div className="py-8">
+              <FeedSkeleton itemCount={4} showGlobalDaily={activeTab === 'feed'} />
+            </div>
+          ) : filteredPolls.length === 0 ? isSearching ? <div className="text-center py-12">
                 <p className="text-muted-foreground">
                   No se encontraron encuestas para "{searchQuery}"
                 </p>

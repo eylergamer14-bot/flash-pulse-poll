@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useNotifications, type Notification } from '@/hooks/useNotifications';
+import { NotificationsSkeleton } from '@/components/ui/skeletons';
 
 interface NotificationPanelProps {
   isOpen: boolean;
@@ -80,8 +81,8 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
         <div className="flex-1 overflow-hidden">
           <ScrollArea className="h-full">
             {isLoading ? (
-              <div className="p-4 text-center text-muted-foreground">
-                Cargando notificaciones...
+              <div className="p-4">
+                <NotificationsSkeleton itemCount={6} />
               </div>
             ) : notifications.length === 0 ? (
               <div className="p-6 text-center text-muted-foreground">

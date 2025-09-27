@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Skeleton } from '@/components/ui/skeleton';
+import { UserProfileSkeleton } from '@/components/ui/skeletons';
 import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users, Crown } from 'lucide-react';
 import { useProVerification } from '@/hooks/useProVerification';
 import { MessagesModal } from '@/components/messages/MessagesModal';
@@ -54,30 +54,8 @@ export default function UserProfile() {
   if (isLoading) {
     return (
       <div className={`min-h-screen bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
-        {/* Header Skeleton */}
-        <div className={`border-b bg-card/50 backdrop-blur-sm sticky ${isMobile ? 'top-16' : 'top-0'} z-10`}>
-          <div className="max-w-4xl mx-auto px-4 py-3 md:py-4">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-8 w-20" />
-              <Skeleton className="h-8 w-40" />
-            </div>
-          </div>
-        </div>
-
-        {/* Profile Skeleton */}
-        <div className="max-w-4xl mx-auto p-4 space-y-6">
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row gap-6">
-                <Skeleton className="h-24 w-24 rounded-full mx-auto md:mx-0" />
-                <div className="space-y-3 flex-1 text-center md:text-left">
-                  <Skeleton className="h-8 w-48 mx-auto md:mx-0" />
-                  <Skeleton className="h-4 w-32 mx-auto md:mx-0" />
-                  <Skeleton className="h-16 w-full" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="max-w-4xl mx-auto p-4">
+          <UserProfileSkeleton />
         </div>
       </div>
     );

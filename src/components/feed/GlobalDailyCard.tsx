@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Share2, Globe, Clock, Crown } from "lucide-react";
+import { Heart, MessageCircle, Share2, Globe, Clock, Crown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ interface GlobalDailyCardProps {
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
+  onViewMap?: () => void;
   isGuest?: boolean;
 }
 
@@ -21,6 +22,7 @@ export const GlobalDailyCard = ({
   onLike, 
   onComment, 
   onShare,
+  onViewMap,
   isGuest = false 
 }: GlobalDailyCardProps) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(
@@ -185,15 +187,29 @@ export const GlobalDailyCard = ({
               </Button>
             </div>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onShare}
-              className="text-muted-foreground hover:text-global-from"
-            >
-              <Share2 className="w-5 h-5" />
-              Share Globally
-            </Button>
+            <div className="flex items-center space-x-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onShare}
+                className="text-muted-foreground hover:text-global-from"
+              >
+                <Share2 className="w-5 h-5" />
+                Share Globally
+              </Button>
+              
+              {onViewMap && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onViewMap}
+                  className="text-muted-foreground hover:text-global-from"
+                >
+                  <MapPin className="w-5 h-5" />
+                  View Map
+                </Button>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>

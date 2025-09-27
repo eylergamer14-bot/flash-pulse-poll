@@ -167,7 +167,7 @@ export function usePolls() {
   };
 
   // Vote on a poll
-  const vote = async (pollId: string, optionId: string) => {
+  const vote = async (pollId: string, optionId: string, locationData?: { latitude: number; longitude: number; country_code?: string; city?: string } | null) => {
     let limitCheck: any = null;
     
     try {
@@ -224,6 +224,10 @@ export function usePolls() {
           option_id: optionId,
           user_id: user?.id,
           device_id: !user ? deviceId : null,
+          latitude: locationData?.latitude,
+          longitude: locationData?.longitude,
+          country_code: locationData?.country_code,
+          city: locationData?.city,
         });
 
       if (error) throw error;

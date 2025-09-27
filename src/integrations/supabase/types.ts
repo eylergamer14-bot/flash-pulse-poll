@@ -1659,28 +1659,40 @@ export type Database = {
       }
       votes: {
         Row: {
+          city: string | null
+          country_code: string | null
           created_at: string
           device_id: string | null
           id: string
           ip_address: unknown | null
+          latitude: number | null
+          longitude: number | null
           option_id: string
           poll_id: string
           user_id: string | null
         }
         Insert: {
+          city?: string | null
+          country_code?: string | null
           created_at?: string
           device_id?: string | null
           id?: string
           ip_address?: unknown | null
+          latitude?: number | null
+          longitude?: number | null
           option_id: string
           poll_id: string
           user_id?: string | null
         }
         Update: {
+          city?: string | null
+          country_code?: string | null
           created_at?: string
           device_id?: string | null
           id?: string
           ip_address?: unknown | null
+          latitude?: number | null
+          longitude?: number | null
           option_id?: string
           poll_id?: string
           user_id?: string | null

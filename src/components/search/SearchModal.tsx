@@ -89,7 +89,7 @@ export function SearchModal({
       resetSearch();
       setHasSearched(false);
     }
-  }, [debouncedQuery, filters, activeTab, searchPolls, resetSearch]);
+  }, [debouncedQuery, filters, activeTab]); // Remove function dependencies to prevent infinite loop
 
   // Handle vote with optimistic updates
   const handleVote = useCallback(async (pollId: string, optionId: string) => {

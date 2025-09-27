@@ -97,7 +97,9 @@ export const useComments = (pollId: string) => {
 
       if (error) throw error;
 
+      // The trigger will automatically update the comments_count
       await fetchComments();
+      
       toast({
         title: "¡Comentario añadido!",
         description: "Tu comentario se ha publicado correctamente"
@@ -127,7 +129,9 @@ export const useComments = (pollId: string) => {
 
       if (error) throw error;
 
+      // The trigger will automatically update the comments_count
       await fetchComments();
+      
       toast({
         title: "Comentario eliminado",
         description: "El comentario se ha eliminado correctamente"

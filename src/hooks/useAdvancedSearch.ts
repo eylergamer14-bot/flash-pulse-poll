@@ -131,7 +131,7 @@ export function useAdvancedSearch() {
       }));
       return [];
     }
-  }, [user]);
+  }, [user?.id]); // Only depend on user.id, not the entire user object
 
   const loadMore = useCallback(async (query: string, filters: SearchFilters) => {
     const nextPage = currentPage + 1;

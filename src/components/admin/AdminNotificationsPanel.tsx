@@ -183,8 +183,8 @@ export const AdminNotificationsPanel = () => {
         </Button>
       </div>
 
-      {/* Statistics Dashboard - 2 Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {/* Statistics Dashboard - Improved Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column - Main Metrics */}
         <div className="space-y-6">
           {/* Total and Unread - Main metrics */}
@@ -198,9 +198,9 @@ export const AdminNotificationsPanel = () => {
                   <div className="p-3 bg-primary/10 rounded-full flex-shrink-0">
                     <Bell className="h-6 w-6 text-primary" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-4xl font-bold text-foreground">{stats.total}</p>
-                    <p className="text-sm text-muted-foreground font-medium">Total de notificaciones</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-3xl font-bold text-foreground mb-1">{stats.total}</p>
+                    <p className="text-sm text-muted-foreground font-medium leading-tight">Total de notificaciones</p>
                   </div>
                 </div>
               </CardContent>
@@ -215,9 +215,9 @@ export const AdminNotificationsPanel = () => {
                   <div className="p-3 bg-primary/20 rounded-full flex-shrink-0">
                     <EyeOff className="h-6 w-6 text-primary" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-4xl font-bold text-primary">{stats.unread}</p>
-                    <p className="text-sm text-muted-foreground font-medium">Sin leer - requieren revisión</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-3xl font-bold text-primary mb-1">{stats.unread}</p>
+                    <p className="text-sm text-muted-foreground font-medium leading-tight">Sin leer - requieren revisión</p>
                   </div>
                 </div>
               </CardContent>
@@ -226,7 +226,7 @@ export const AdminNotificationsPanel = () => {
 
           {/* Time-based metrics */}
           <div>
-            <h3 className="text-lg font-semibold mb-3 text-muted-foreground">Por tiempo</h3>
+            <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Por tiempo</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Card 
                 className="cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
@@ -237,9 +237,9 @@ export const AdminNotificationsPanel = () => {
                     <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-full flex-shrink-0">
                       <Clock className="h-6 w-6 text-blue-500" />
                     </div>
-                    <div className="flex-1">
-                      <p className="text-3xl font-bold text-blue-500">{stats.today}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Hoy - últimas 24 horas</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-3xl font-bold text-blue-500 mb-1">{stats.today}</p>
+                      <p className="text-sm text-muted-foreground font-medium leading-tight">Hoy - últimas 24 horas</p>
                     </div>
                   </div>
                 </CardContent>
@@ -254,9 +254,9 @@ export const AdminNotificationsPanel = () => {
                     <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-full flex-shrink-0">
                       <Calendar className="h-6 w-6 text-green-500" />
                     </div>
-                    <div className="flex-1">
-                      <p className="text-3xl font-bold text-green-500">{stats.this_week}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Esta semana - últimos 7 días</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-3xl font-bold text-green-500 mb-1">{stats.this_week}</p>
+                      <p className="text-sm text-muted-foreground font-medium leading-tight">Esta semana - últimos 7 días</p>
                     </div>
                   </div>
                 </CardContent>
@@ -267,7 +267,7 @@ export const AdminNotificationsPanel = () => {
 
         {/* Right Column - Priority Hierarchy */}
         <div className="space-y-6">
-          <h3 className="text-lg font-semibold text-muted-foreground">Por prioridad</h3>
+          <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Por prioridad</h3>
           
           {/* Critical - Largest, most prominent */}
           <Card 
@@ -276,13 +276,13 @@ export const AdminNotificationsPanel = () => {
           >
             <CardContent className="p-6">
               <div className="flex items-center space-x-4">
-                <div className="p-4 bg-destructive/20 rounded-full flex-shrink-0">
-                  <ShieldAlert className="h-8 w-8 text-destructive" />
+                <div className="p-3 bg-destructive/20 rounded-full flex-shrink-0">
+                  <ShieldAlert className="h-7 w-7 text-destructive" />
                 </div>
-                <div className="flex-1">
-                  <p className="text-5xl font-bold text-destructive">{stats.critical}</p>
-                  <p className="text-base font-semibold text-destructive/90">Críticas</p>
-                  <p className="text-xs text-muted-foreground">Requieren atención inmediata</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-4xl font-bold text-destructive mb-1">{stats.critical}</p>
+                  <p className="text-base font-semibold text-destructive/90 mb-1">Críticas</p>
+                  <p className="text-xs text-muted-foreground leading-tight">Requieren atención inmediata</p>
                 </div>
               </div>
             </CardContent>
@@ -299,10 +299,10 @@ export const AdminNotificationsPanel = () => {
                   <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full flex-shrink-0">
                     <AlertTriangle className="h-6 w-6 text-orange-500" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-4xl font-bold text-orange-500">{stats.high}</p>
-                    <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">Alta</p>
-                    <p className="text-xs text-muted-foreground">Atención pronta</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-3xl font-bold text-orange-500 mb-1">{stats.high}</p>
+                    <p className="text-sm font-semibold text-orange-600 dark:text-orange-400 mb-1">Alta</p>
+                    <p className="text-xs text-muted-foreground leading-tight">Atención pronta</p>
                   </div>
                 </div>
               </CardContent>
@@ -317,10 +317,10 @@ export const AdminNotificationsPanel = () => {
                   <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex-shrink-0">
                     <AlertCircle className="h-6 w-6 text-yellow-500" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-3xl font-bold text-yellow-500">{stats.medium}</p>
-                    <p className="text-sm font-semibold text-yellow-600 dark:text-yellow-400">Media</p>
-                    <p className="text-xs text-muted-foreground">Revisión rutinaria</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-3xl font-bold text-yellow-500 mb-1">{stats.medium}</p>
+                    <p className="text-sm font-semibold text-yellow-600 dark:text-yellow-400 mb-1">Media</p>
+                    <p className="text-xs text-muted-foreground leading-tight">Revisión rutinaria</p>
                   </div>
                 </div>
               </CardContent>

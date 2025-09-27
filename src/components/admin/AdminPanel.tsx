@@ -52,6 +52,7 @@ import {
   Database
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
+import { AdvancedUsersPanel } from './AdvancedUsersPanel';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
@@ -604,118 +605,7 @@ export const AdminPanel = () => {
         );
 
       case 'users':
-        return (
-          <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Gestión de Usuarios Avanzada</CardTitle>
-                  <div className="flex items-center space-x-2">
-                    <Search className="w-4 h-4" />
-                    <Input
-                      placeholder="Buscar usuarios..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-64"
-                    />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {filteredUsers.length > 0 ? filteredUsers.map((user) => (
-                    <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2">
-                          <span className="font-medium">{user.display_name || user.username}</span>
-                          <span className="text-muted-foreground">@{user.username}</span>
-                          {user.is_verified && (
-                            <CheckCircle className="w-4 h-4 text-success" />
-                          )}
-                          {user.is_admin && (
-                            <Badge variant="secondary">Admin</Badge>
-                          )}
-                          {user.is_banned && (
-                            <Badge variant="destructive">Baneado</Badge>
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {user.polls_count || 0} encuestas • Unido {new Date(user.created_at).toLocaleDateString()}
-                          {user.reports_count && user.reports_count > 0 && (
-                            <span className="text-warning ml-2">• {user.reports_count} reportes</span>
-                          )}
-                        </p>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        {!user.is_verified && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleVerifyUser(user.user_id)}
-                          >
-                            <CheckCircle className="w-4 h-4 mr-2" />
-                            Verificar
-                          </Button>
-                        )}
-                        {!user.is_admin && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handlePromoteAdmin(user.user_id)}
-                          >
-                            <Shield className="w-4 h-4 mr-2" />
-                            Hacer Admin
-                          </Button>
-                        )}
-                        {user.is_banned ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => unbanUser(user.user_id)}
-                          >
-                            <CheckCircle className="w-4 h-4 mr-2" />
-                            Desbanear
-                          </Button>
-                        ) : (
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button size="sm" variant="outline" className="text-destructive">
-                                <Ban className="w-4 h-4 mr-2" />
-                                Ban Temporal
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>¿Banear usuario temporalmente?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Esta acción baneará al usuario por 24 horas. Podrán volver después de este período.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => handleBanUser(user.user_id, 'temporary')}
-                                  className="bg-destructive text-destructive-foreground"
-                                >
-                                  Banear 24h
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        )}
-                      </div>
-                    </div>
-                  )) : (
-                    <div className="text-center py-8">
-                      <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">No se encontraron usuarios</p>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        );
+        return <AdvancedUsersPanel />;
 
       case 'moderation':
         return (

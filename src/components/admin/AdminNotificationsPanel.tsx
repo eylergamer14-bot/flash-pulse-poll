@@ -146,115 +146,196 @@ export const AdminNotificationsPanel = () => {
         </Button>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-6">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-primary/10 rounded-full">
-                <Bell className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{stats.total}</p>
-                <p className="text-sm text-muted-foreground">Total</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Statistics Dashboard - 2 Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Left Column - Main Metrics */}
+        <div className="space-y-6">
+          {/* Total and Unread - Main metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex flex-col items-center text-center space-y-3">
+                  <div className="p-3 bg-primary/10 rounded-full">
+                    <Bell className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold">{stats.total}</p>
+                    <p className="text-sm text-muted-foreground">Total</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-primary/10 rounded-full">
-                <Eye className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-primary">{stats.unread}</p>
-                <p className="text-sm text-muted-foreground">Sin leer</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            <Card className="border-primary/20 bg-primary/5">
+              <CardContent className="p-6">
+                <div className="flex flex-col items-center text-center space-y-3">
+                  <div className="p-3 bg-primary/20 rounded-full">
+                    <EyeOff className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-primary">{stats.unread}</p>
+                    <p className="text-sm text-muted-foreground">Sin leer</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-destructive/10 rounded-full">
-                <AlertTriangle className="h-5 w-5 text-destructive" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-destructive">{stats.critical}</p>
-                <p className="text-sm text-muted-foreground">Críticas</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Time-based metrics */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3 text-muted-foreground">Por tiempo</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="p-5">
+                  <div className="flex flex-col items-center text-center space-y-2">
+                    <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-full">
+                      <Bell className="h-5 w-5 text-blue-500" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-blue-500">{stats.today}</p>
+                      <p className="text-sm text-muted-foreground">Hoy</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-full">
-                <AlertTriangle className="h-5 w-5 text-orange-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-orange-500">{stats.high}</p>
-                <p className="text-sm text-muted-foreground">Alta prioridad</p>
-              </div>
+              <Card>
+                <CardContent className="p-5">
+                  <div className="flex flex-col items-center text-center space-y-2">
+                    <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-full">
+                      <Bell className="h-5 w-5 text-green-500" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-green-500">{stats.this_week}</p>
+                      <p className="text-sm text-muted-foreground">Esta semana</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-full">
-                <AlertTriangle className="h-5 w-5 text-yellow-500" />
+        {/* Right Column - Priority Hierarchy */}
+        <div className="space-y-6">
+          <h3 className="text-lg font-semibold text-muted-foreground">Por prioridad</h3>
+          
+          {/* Critical - Largest, most prominent */}
+          <Card className="border-destructive/30 bg-destructive/5">
+            <CardContent className="p-6">
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="p-4 bg-destructive/20 rounded-full">
+                  <AlertTriangle className="h-8 w-8 text-destructive" />
+                </div>
+                <div>
+                  <p className="text-4xl font-bold text-destructive">{stats.critical}</p>
+                  <p className="text-base font-medium text-destructive/80">Críticas</p>
+                  <p className="text-xs text-muted-foreground">Requieren atención inmediata</p>
+                </div>
               </div>
-              <div>
-                <p className="text-2xl font-bold text-yellow-500">{stats.medium}</p>
-                <p className="text-sm text-muted-foreground">Media prioridad</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-full">
-                <Bell className="h-5 w-5 text-blue-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-blue-500">{stats.today}</p>
-                <p className="text-sm text-muted-foreground">Hoy</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          {/* High and Medium - Side by side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card className="border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-900/10">
+              <CardContent className="p-5">
+                <div className="flex flex-col items-center text-center space-y-2">
+                  <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full">
+                    <AlertTriangle className="h-6 w-6 text-orange-500" />
+                  </div>
+                  <div>
+                    <p className="text-3xl font-bold text-orange-500">{stats.high}</p>
+                    <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Alta</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-full">
-                <Bell className="h-5 w-5 text-green-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-green-500">{stats.this_week}</p>
-                <p className="text-sm text-muted-foreground">Esta semana</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            <Card className="border-yellow-200 dark:border-yellow-900/50 bg-yellow-50 dark:bg-yellow-900/10">
+              <CardContent className="p-5">
+                <div className="flex flex-col items-center text-center space-y-2">
+                  <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full">
+                    <AlertTriangle className="h-6 w-6 text-yellow-500" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-yellow-500">{stats.medium}</p>
+                    <p className="text-sm font-medium text-yellow-600 dark:text-yellow-400">Media</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
 
-      {/* Filters and Actions */}
+      {/* Integrated Filters as Chips */}
       <Card>
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Filter className="h-5 w-5 text-muted-foreground" />
-              <span className="font-medium">Filtros</span>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center space-x-6">
+              <span className="text-sm font-medium text-muted-foreground">Filtros:</span>
+              
+              {/* Priority Filter Chips */}
+              <div className="flex items-center space-x-2">
+                <span className="text-xs text-muted-foreground">Prioridad:</span>
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    { value: 'all', label: 'Todas', color: 'secondary' },
+                    { value: 'critical', label: 'Crítica', color: 'destructive' },
+                    { value: 'high', label: 'Alta', color: 'default' },
+                    { value: 'medium', label: 'Media', color: 'secondary' },
+                  ].map(({ value, label, color }) => (
+                    <Button
+                      key={value}
+                      variant={filterPriority === value ? color as any : 'outline'}
+                      size="sm"
+                      onClick={() => setFilterPriority(value)}
+                      className="h-7 px-3 text-xs"
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Type Filter Chips */}
+              <div className="flex items-center space-x-2">
+                <span className="text-xs text-muted-foreground">Tipo:</span>
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    { value: 'all', label: 'Todos' },
+                    { value: 'new_user', label: 'Usuarios' },
+                    { value: 'user_banned', label: 'Baneados' },
+                    { value: 'new_report', label: 'Reportes' },
+                    { value: 'system_alert', label: 'Sistema' },
+                  ].map(({ value, label }) => (
+                    <Button
+                      key={value}
+                      variant={filterType === value ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setFilterType(value)}
+                      className="h-7 px-3 text-xs"
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Unread Toggle */}
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="unread-only"
+                  checked={showUnreadOnly}
+                  onCheckedChange={setShowUnreadOnly}
+                  className="scale-90"
+                />
+                <Label htmlFor="unread-only" className="text-xs font-medium">Solo sin leer</Label>
+              </div>
             </div>
+
+            {/* Actions */}
             <div className="flex items-center space-x-2">
               {stats.unread > 0 && (
                 <Button
@@ -266,51 +347,6 @@ export const AdminNotificationsPanel = () => {
                   Marcar todo como leído
                 </Button>
               )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-6">
-            <div className="flex items-center space-x-3">
-              <Label htmlFor="priority-filter" className="text-sm font-medium">Prioridad:</Label>
-              <Select value={filterPriority} onValueChange={setFilterPriority}>
-                <SelectTrigger className="w-36">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
-                  <SelectItem value="critical">Crítica</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                  <SelectItem value="medium">Media</SelectItem>
-                  <SelectItem value="low">Baja</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <Label htmlFor="type-filter" className="text-sm font-medium">Tipo:</Label>
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="new_user">Nuevos usuarios</SelectItem>
-                  <SelectItem value="user_banned">Usuarios baneados</SelectItem>
-                  <SelectItem value="new_report">Reportes</SelectItem>
-                  <SelectItem value="system_alert">Alertas de sistema</SelectItem>
-                  <SelectItem value="system">Sistema</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <Switch
-                id="unread-only"
-                checked={showUnreadOnly}
-                onCheckedChange={setShowUnreadOnly}
-              />
-              <Label htmlFor="unread-only" className="text-sm font-medium">Solo sin leer</Label>
             </div>
           </div>
         </CardContent>

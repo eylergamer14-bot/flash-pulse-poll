@@ -404,7 +404,7 @@ export function usePolls() {
         (payload) => {
           const vote = payload.new as any;
           // Skip if it's our own vote (optimistic update already handled)
-          if (user && vote.user_id === user.id) return;
+          if (user?.id && vote.user_id === user.id) return;
           
           // Update poll vote count and option vote count
           setPolls(prev => prev.map(poll => {
@@ -447,7 +447,7 @@ export function usePolls() {
         (payload) => {
           const like = payload.new as any;
           // Skip if it's our own like (optimistic update already handled)
-          if (user && like.user_id === user.id) return;
+          if (user?.id && like.user_id === user.id) return;
           
           setPolls(prev => prev.map(poll => 
             poll.id === like.poll_id 
@@ -468,7 +468,7 @@ export function usePolls() {
         (payload) => {
           const like = payload.old as any;
           // Skip if it's our own unlike (optimistic update already handled)
-          if (user && like.user_id === user.id) return;
+          if (user?.id && like.user_id === user.id) return;
           
           setPolls(prev => prev.map(poll => 
             poll.id === like.poll_id 

@@ -27,6 +27,7 @@ import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
 import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
+import { SubscriptionWidget } from '@/components/subscription/SubscriptionWidget';
 import { useLeaderboard } from '@/hooks/useSidebarData';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
@@ -553,6 +554,9 @@ function HomeContent() {
               <aside className="hidden xl:block col-span-3">
                 <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
                   <div className="space-y-6">
+                    {/* Subscription Widget */}
+                    <SubscriptionWidget />
+                    
                     {/* Tendencias Widget */}
                     <TrendingWidget />
 
@@ -570,6 +574,7 @@ function HomeContent() {
             {/* Right Sidebar Content for Tablet - Below Feed */}
             {breakpoint === 'tablet-horizontal' && 
               <section className="col-span-12 lg:col-span-6 xl:hidden px-4 py-6 space-y-6 border-t border-border">
+                <SubscriptionWidget />
                 <TrendingWidget />
                 <GlobalStatsWidget />
                 <VersusOfTheDayWidget />

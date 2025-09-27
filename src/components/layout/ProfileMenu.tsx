@@ -3,10 +3,11 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/AuthContext';
-import { User, Settings, Shield, LogOut, Trash2, Bell } from 'lucide-react';
+import { User, Settings, Shield, LogOut, Trash2, Bell, Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import { SubscriptionStatus } from '@/components/subscription/SubscriptionStatus';
 
 interface ProfileMenuProps {
   onTabChange: (tab: string) => void;
@@ -72,6 +73,14 @@ export function ProfileMenu({ onTabChange, onAuthClick, children }: ProfileMenuP
                     <span className="text-xs text-primary">✓ Verificado</span>
                   )}
                 </div>
+                <SubscriptionStatus compact />
+              </div>
+
+              <Separator />
+
+              {/* Subscription Status Card */}
+              <div className="p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg">
+                <SubscriptionStatus />
               </div>
 
               <Separator />

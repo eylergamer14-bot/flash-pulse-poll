@@ -34,6 +34,7 @@ import { TabletDrawerNav } from './TabletDrawerNav';
 import { StatsDrawer } from './StatsDrawer';
 import { useBreakpoint } from '@/hooks/use-mobile';
 import { MessagesModal } from "@/components/messages/MessagesModal";
+import { SubscriptionStatus } from '@/components/subscription/SubscriptionStatus';
 
 interface DesktopTopbarProps {
   activeTab: string;
@@ -203,6 +204,9 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
                             <p className="text-xs text-muted-foreground">
                               {user?.email}
                             </p>
+                            <div className="pt-1">
+                              <SubscriptionStatus compact />
+                            </div>
                           </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />

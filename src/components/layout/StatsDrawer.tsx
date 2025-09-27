@@ -5,6 +5,7 @@ import { BarChart3 } from 'lucide-react';
 import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
+import { SubscriptionWidget } from '@/components/subscription/SubscriptionWidget';
 
 
 export function StatsDrawer() {
@@ -29,6 +30,9 @@ export function StatsDrawer() {
         </SheetHeader>
         
         <div className="mt-6 space-y-6">
+          {/* Subscription Widget */}
+          <SubscriptionWidget />
+          
           {/* Trending Widget */}
           <TrendingWidget />
           

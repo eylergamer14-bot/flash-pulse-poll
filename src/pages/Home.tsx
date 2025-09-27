@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
-import { MobileNavigation } from '@/components/layout/MobileNavigation';
+import { EnhancedMobileNavigation } from '@/components/layout/EnhancedMobileNavigation';
 import { MobileTopbar } from '@/components/layout/MobileTopbar';
+import { OptimizedLayout } from '@/components/layout/OptimizedLayout';
 import { useBreakpoint } from '@/hooks/use-mobile';
 import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { PollCard } from '@/components/feed/PollCard';
@@ -12,6 +13,8 @@ import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
 import { CreateContentModal } from '@/components/create/CreateContentModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AnimatedCard } from '@/components/ui/animated-card';
+import { LoadingSpinner, LoadingDots } from '@/components/ui/loading-states';
 import { usePolls } from '@/hooks/usePolls';
 import { useInfinitePolls } from '@/hooks/useInfinitePolls';
 import { useAuth } from '@/contexts/AuthContext';
@@ -530,7 +533,7 @@ function HomeContent() {
         </div>
 
         {/* Mobile Navigation - Mobile and Tablet Vertical */}
-        <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
+        <EnhancedMobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
 
         {/* Main Layout Grid - Desktop & Tablet */}
         <div className="w-full pt-16">

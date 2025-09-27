@@ -49,7 +49,8 @@ import {
   FileText,
   Monitor,
   MessageSquare,
-  Database
+  Database,
+  Bell
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { AdvancedUsersPanel } from './AdvancedUsersPanel';
@@ -62,6 +63,8 @@ import { AlertsPanel } from './AlertsPanel';
 import { SystemLogs } from './SystemLogs';
 import { MetricChart } from './MetricChart';
 import { UserMetricsDashboard } from './UserMetricsDashboard';
+import { AdminNotificationsPanel } from './AdminNotificationsPanel';
+import { AdminNotificationBell } from './AdminNotificationBell';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -244,6 +247,7 @@ export const AdminPanel = () => {
     {
       group: "Sistema",
       items: [
+        { id: "notifications", label: "Notificaciones", icon: Bell },
         { id: "backups", label: "Backups", icon: Database },
         { id: "settings", label: "Configuración", icon: Settings },
       ]
@@ -817,6 +821,9 @@ export const AdminPanel = () => {
       case 'campaigns':
         return <CampaignsPanel />;
 
+      case 'notifications':
+        return <AdminNotificationsPanel />;
+
       case 'settings':
         return (
           <div className="space-y-6">
@@ -945,14 +952,17 @@ export const AdminPanel = () => {
                   <Shield className="w-6 h-6 text-primary" />
                   <h1 className="text-xl font-bold">Panel de Administración</h1>
                 </div>
-                <Button 
-                  variant="outline" 
-                  onClick={() => navigate('/')}
-                  className="flex items-center space-x-2"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Regresar al Sitio</span>
-                </Button>
+                <div className="flex items-center space-x-2">
+                  <AdminNotificationBell />
+                  <Button 
+                    variant="outline" 
+                    onClick={() => navigate('/')}
+                    className="flex items-center space-x-2"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Regresar al Sitio</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </header>

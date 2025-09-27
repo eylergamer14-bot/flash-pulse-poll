@@ -3,7 +3,14 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Heart, MessageCircle, Share2, BarChart3, Clock, Crown } from 'lucide-react';
+import { 
+  Heart, 
+  MessageCircle, 
+  Share2, 
+  BarChart3, 
+  Clock, 
+  Crown 
+} from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';

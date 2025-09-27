@@ -351,13 +351,37 @@ export function usePolls() {
     fetchGlobalDaily();
     fetchPolls();
 
-    // Set up real-time subscriptions - only listen to poll updates, not votes
+    // Set up comprehensive real-time subscriptions
     const pollsSubscription = supabase
-      .channel('polls_changes')
-      .on('postgres_changes', 
-        { event: 'UPDATE', schema: 'public', table: 'polls' },
+      .channel('polls_realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'polls' },
         () => {
-          // Only refetch for poll structure changes, not vote counts
+          fetchPolls();
+          fetchGlobalDaily();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'votes' },
+        () => {
+          fetchPolls();
+          fetchGlobalDaily();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'likes' },
+        () => {
+          fetchPolls();
+          fetchGlobalDaily();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'comments' },
+        () => {
           fetchPolls();
           fetchGlobalDaily();
         }

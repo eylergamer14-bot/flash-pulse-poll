@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useGlobalPollMap } from '@/hooks/useGlobalPollMap';
+import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MapPin, AlertCircle } from 'lucide-react';
@@ -23,11 +24,17 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
     // Check if mapbox-gl is available
     const loadMapbox = async () => {
       try {
-        const mapboxgl = await import('mapbox-gl');
+        // Get Mapbox token from backend
+        const { data, error } = await supabase.functions.invoke('get-mapbox-token');
         
-        // Set access token - this will need to be configured by the user
-        const mapboxToken = 'pk.eyJ1IjoidGVzdC11c2VyIiwiYSI6ImNscXV0YzRobTAzejIya215cGZoZ2tmMGwifQ.invalid_token_for_testing';
-        mapboxgl.default.accessToken = mapboxToken;
+        if (error || !data?.token) {
+          console.error('Error getting Mapbox token:', error);
+          setMapboxError('Mapbox no configurado. Contacta al administrador.');
+          return;
+        }
+
+        const mapboxgl = await import('mapbox-gl');
+        mapboxgl.default.accessToken = data.token;
 
         // Initialize map
         map.current = new mapboxgl.default.Map({

@@ -268,6 +268,97 @@ export type Database = {
           },
         ]
       }
+      chat_messages: {
+        Row: {
+          chat_room_id: string
+          content: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          is_edited: boolean
+          message_type: string
+          reply_to_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chat_room_id: string
+          content: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          is_edited?: boolean
+          message_type?: string
+          reply_to_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chat_room_id?: string
+          content?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          is_edited?: boolean
+          message_type?: string
+          reply_to_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_chat_messages_chat_room_id"
+            columns: ["chat_room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_rooms: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_active: boolean
+          max_participants: number | null
+          name: string
+          poll_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_participants?: number | null
+          name: string
+          poll_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_participants?: number | null
+          name?: string
+          poll_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_chat_rooms_poll_id"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comment_likes: {
         Row: {
           comment_id: string
@@ -481,6 +572,33 @@ export type Database = {
           follower_id?: string
           following_id?: string
           id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      guest_devices: {
+        Row: {
+          created_at: string
+          daily_votes: number
+          device_id: string
+          id: string
+          last_vote_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          daily_votes?: number
+          device_id: string
+          id?: string
+          last_vote_date?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          daily_votes?: number
+          device_id?: string
+          id?: string
+          last_vote_date?: string
           updated_at?: string
         }
         Relationships: []
@@ -1568,28 +1686,40 @@ export type Database = {
       }
       votes: {
         Row: {
+          city: string | null
+          country_code: string | null
           created_at: string
           device_id: string | null
           id: string
           ip_address: unknown | null
+          latitude: number | null
+          longitude: number | null
           option_id: string
           poll_id: string
           user_id: string | null
         }
         Insert: {
+          city?: string | null
+          country_code?: string | null
           created_at?: string
           device_id?: string | null
           id?: string
           ip_address?: unknown | null
+          latitude?: number | null
+          longitude?: number | null
           option_id: string
           poll_id: string
           user_id?: string | null
         }
         Update: {
+          city?: string | null
+          country_code?: string | null
           created_at?: string
           device_id?: string | null
           id?: string
           ip_address?: unknown | null
+          latitude?: number | null
+          longitude?: number | null
           option_id?: string
           poll_id?: string
           user_id?: string | null
@@ -1844,10 +1974,35 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_trending_polls: {
+        Args: {
+          limit_count?: number
+          offset_param?: number
+          threshold_score?: number
+        }
+        Returns: {
+          category: Database["public"]["Enums"]["poll_category"]
+          comments_count: number
+          created_at: string
+          description: string
+          expires_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          is_global: boolean
+          is_sponsored: boolean
+          likes_count: number
+          shares_count: number
+          title: string
+          trending_score: number
+          type: Database["public"]["Enums"]["poll_type"]
+          updated_at: string
+          user_id: string
+          votes_count: number
+        }[]
+      }
       get_trending_polls_with_decay: {
-        Args:
-          | { limit_count?: number }
-          | { limit_count?: number; offset_param?: number }
+        Args: { limit_count?: number; offset_param?: number }
         Returns: {
           category: Database["public"]["Enums"]["poll_category"]
           comments_count: number
@@ -1906,7 +2061,7 @@ export type Database = {
       }
       increment_shares_count: {
         Args: { poll_id: string }
-        Returns: number
+        Returns: undefined
       }
       increment_template_usage: {
         Args: { template_id: string }

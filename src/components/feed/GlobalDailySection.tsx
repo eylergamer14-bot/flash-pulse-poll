@@ -8,13 +8,15 @@ import {
   Sparkles, 
   Heart, 
   MessageCircle, 
-  Share2 
+  Share2,
+  Map
 } from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 import { CommentsModal } from '@/components/comments/CommentsModal';
@@ -26,6 +28,7 @@ interface GlobalDailySectionProps {
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
+  onViewMap?: () => void;
 }
 
 export function GlobalDailySection({ 
@@ -33,7 +36,8 @@ export function GlobalDailySection({
   onVote, 
   onLike, 
   onComment, 
-  onShare 
+  onShare,
+  onViewMap 
 }: GlobalDailySectionProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
@@ -42,6 +46,7 @@ export function GlobalDailySection({
     poll.user_vote?.option_id ? true : false
   );
   const { isGuest } = useAuth();
+  const { isMapboxConfigured } = useMapboxToken();
   
   const hasVoted = selectedOption !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
@@ -184,9 +189,21 @@ export function GlobalDailySection({
                 commentsCount={poll.comments_count}
                 onCommentAdded={onComment}
               />
+
+              {isMapboxConfigured && onViewMap && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onViewMap}
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  <Map className="w-5 h-5 mr-2" />
+                  Ver Mapa
+                </Button>
+              )}
             </div>
             
-            <ShareModal 
+            <ShareModal
               pollId={poll.id}
               title={poll.title}
               description={poll.description}

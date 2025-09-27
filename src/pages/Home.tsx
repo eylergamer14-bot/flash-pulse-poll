@@ -8,13 +8,11 @@ import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
 import { AdminPanel } from '@/components/admin/AdminPanel';
-import { GlobalPollMap } from '@/components/map/GlobalPollMap';
 import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
 import { CreateContentModal } from '@/components/create/CreateContentModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
-import { useUserLocation } from '@/hooks/useUserLocation';
 import { useInfinitePolls } from '@/hooks/useInfinitePolls';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGuestSession } from '@/hooks/useGuestSession';
@@ -70,7 +68,6 @@ function HomeContent() {
   const { user, isGuest, profile, isAdmin, guestProgress, updateGuestProgress } = useAuth();
   const { guestSession, markOnboardingSeen } = useGuestSession();
   const { progress: guestProgressData, recordVote, recordPollView, shouldShowConversionPrompt } = useGuestProgress();
-  const { location: userLocation, requestLocation } = useUserLocation();
   const { toast } = useToast();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
@@ -162,20 +159,9 @@ function HomeContent() {
         updateGuestProgress(guestProgress.votesUsed + 1);
       }
       
-      // Request location for global polls to show on map
-      let locationData = userLocation;
-      if (globalDaily && globalDaily.id === pollId && !locationData) {
-        try {
-          locationData = await requestLocation();
-        } catch (err) {
-          // Continue without location if user denies or location fails
-          console.warn('Could not get location for voting:', err);
-        }
-      }
-      
       // Use appropriate vote function based on poll type
       if (globalDaily && globalDaily.id === pollId) {
-        await voteGlobal(pollId, optionId, locationData);
+        await voteGlobal(pollId, optionId);
       } else {
         await voteInfinite(pollId, optionId);
       }
@@ -232,14 +218,7 @@ function HomeContent() {
           </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && <GlobalDailySection 
-          poll={globalDaily} 
-          onVote={optionId => handleVote(globalDaily.id, optionId)} 
-          onLike={() => handleLike(globalDaily.id)} 
-          onComment={() => handleComment(globalDaily.id)} 
-          onShare={() => handleShare(globalDaily.id)}
-          onViewMap={() => setActiveTab('map')}
-        />}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} />}
 
         {/* Community Feed */}
         <section>
@@ -341,33 +320,23 @@ function HomeContent() {
         </CardContent>
       </Card>
     </div>;
-  const renderMap = () => (
-    <div>
+  const renderMap = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <MapPin className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">🗺️ Global Voting Map</h1>
+        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
       </div>
-      
-      {globalDaily ? (
-        <GlobalPollMap 
-          pollId={globalDaily.id}
-          className="mb-6"
-          height="600px"
-        />
-      ) : (
-        <Card className="glass-card">
-          <CardContent className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <Globe className="w-12 h-12 mx-auto mb-2 opacity-50" />
-              <p className="text-muted-foreground">
-                No global poll available to show on map
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Explora por Región</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Descubre qué está votando la gente en tu zona.
+            ¡Conecta con tu comunidad local!
+          </p>
+        </CardContent>
+      </Card>
+    </div>;
   const renderAdmin = () => {
     return <AdminPanel />;
   };

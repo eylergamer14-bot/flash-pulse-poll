@@ -79,19 +79,25 @@ export function useInfinitePolls() {
           userLike = likeResult.data;
         }
 
+        const userData = profileData ? {
+          ...profileData,
+          id: poll.user_id,
+          created_at: poll.created_at
+        } : null;
+
         return {
           ...poll,
-          user: profileData,
+          user: userData,
           user_vote: userVote,
           user_like: userLike
-        };
+        } as PollContent;
       }));
 
       const hasMore = pollsData.length === POLLS_PER_PAGE;
       const nextCursor = hasMore ? pageParam + POLLS_PER_PAGE : null;
 
       return {
-        polls: processedPolls as PollContent[],
+        polls: processedPolls,
         nextCursor,
         hasMore
       };
@@ -354,6 +360,11 @@ export function useInfinitePolls() {
     };
   }, [user?.id, updatePollInCache, queryClient, polls]);
 
+  // Refresh function to refetch data
+  const refresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['infinite-polls', user?.id] });
+  }, [queryClient, user?.id]);
+  
   return {
     polls,
     isLoading,
@@ -364,6 +375,7 @@ export function useInfinitePolls() {
     fetchNextPage,
     vote,
     like,
-    refetch
+    refetch,
+    refresh
   };
 }

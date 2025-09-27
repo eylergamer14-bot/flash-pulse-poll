@@ -62,7 +62,8 @@ function HomeContent() {
     isFetchingNextPage, 
     fetchNextPage,
     vote: voteInfinite,
-    like: likeInfinite 
+    like: likeInfinite,
+    refresh: refreshInfinite
   } = useInfinitePolls();
   const { user, isGuest, profile, isAdmin, guestProgress, updateGuestProgress } = useAuth();
   const { guestSession, markOnboardingSeen } = useGuestSession();
@@ -616,7 +617,7 @@ function HomeContent() {
         {/* Modals */}
         <UnifiedAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onGuestContinue={handleGuestContinue} />
         
-        <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refetch} />
+        <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refreshInfinite} />
 
         <SearchModal 
           open={showSearchModal} 

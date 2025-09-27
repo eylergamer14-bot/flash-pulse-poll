@@ -1813,7 +1813,9 @@ export type Database = {
         Returns: Json
       }
       get_trending_polls_with_decay: {
-        Args: { limit_count?: number }
+        Args:
+          | { limit_count?: number }
+          | { limit_count?: number; offset_param?: number }
         Returns: {
           category: Database["public"]["Enums"]["poll_category"]
           comments_count: number

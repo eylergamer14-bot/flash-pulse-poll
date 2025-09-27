@@ -722,6 +722,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string | null
+          admin_notes: string | null
           avatar_url: string | null
           ban_expires_at: string | null
           ban_reason: string | null
@@ -736,6 +738,7 @@ export type Database = {
           is_admin: boolean
           is_banned: boolean | null
           is_verified: boolean
+          last_login_at: string | null
           polls_count: number
           updated_at: string
           user_id: string
@@ -743,6 +746,8 @@ export type Database = {
           votes_count: number
         }
         Insert: {
+          account_status?: string | null
+          admin_notes?: string | null
           avatar_url?: string | null
           ban_expires_at?: string | null
           ban_reason?: string | null
@@ -757,6 +762,7 @@ export type Database = {
           is_admin?: boolean
           is_banned?: boolean | null
           is_verified?: boolean
+          last_login_at?: string | null
           polls_count?: number
           updated_at?: string
           user_id: string
@@ -764,6 +770,8 @@ export type Database = {
           votes_count?: number
         }
         Update: {
+          account_status?: string | null
+          admin_notes?: string | null
           avatar_url?: string | null
           ban_expires_at?: string | null
           ban_reason?: string | null
@@ -778,6 +786,7 @@ export type Database = {
           is_admin?: boolean
           is_banned?: boolean | null
           is_verified?: boolean
+          last_login_at?: string | null
           polls_count?: number
           updated_at?: string
           user_id?: string
@@ -1112,6 +1121,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_ban_history: {
+        Row: {
+          ban_duration: string
+          ban_end_date: string | null
+          ban_reason: string
+          ban_start_date: string
+          banned_by: string
+          created_at: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ban_duration: string
+          ban_end_date?: string | null
+          ban_reason: string
+          ban_start_date?: string
+          banned_by: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ban_duration?: string
+          ban_end_date?: string | null
+          ban_reason?: string
+          ban_start_date?: string
+          banned_by?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_points: {
         Row: {
           created_at: string
@@ -1144,6 +1192,33 @@ export type Database = {
           points_to_next_level?: number
           total_points?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
           user_id?: string
         }
         Relationships: []
@@ -1287,6 +1362,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_user_role: {
+        Args: {
+          new_role: Database["public"]["Enums"]["user_role"]
+          target_user_id: string
+        }
+        Returns: undefined
+      }
       award_points_and_achievements: {
         Args: {
           action_type: string
@@ -1429,6 +1511,13 @@ export type Database = {
           updated_at: string
           user_id: string
           votes_count: number
+        }[]
+      }
+      get_user_roles: {
+        Args: { target_user_id: string }
+        Returns: {
+          assigned_at: string
+          role: Database["public"]["Enums"]["user_role"]
         }[]
       }
       get_user_sponsored_poll_vote: {
@@ -1647,6 +1736,7 @@ export type Database = {
         | "politics"
         | "brands"
       poll_type: "poll" | "versus"
+      user_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1787,6 +1877,7 @@ export const Constants = {
         "brands",
       ],
       poll_type: ["poll", "versus"],
+      user_role: ["admin", "moderator", "user"],
     },
   },
 } as const

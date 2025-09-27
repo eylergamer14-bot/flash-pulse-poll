@@ -268,7 +268,7 @@ function HomeContent() {
       </div>;
   };
   const renderTrending = () => {
-    const trendingPolls = polls.filter(poll => poll.trending_score >= 2).sort((a, b) => b.trending_score - a.trending_score);
+    const trendingPolls = polls.filter(poll => poll.trending_score >= 0.5).sort((a, b) => b.trending_score - a.trending_score);
     return <div className="space-y-4">
         <div className="flex items-center space-x-2 mb-6">
           <TrendingUp className="w-6 h-6 text-primary" />

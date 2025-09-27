@@ -576,6 +576,33 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_devices: {
+        Row: {
+          created_at: string
+          daily_votes: number
+          device_id: string
+          id: string
+          last_vote_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          daily_votes?: number
+          device_id: string
+          id?: string
+          last_vote_date?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          daily_votes?: number
+          device_id?: string
+          id?: string
+          last_vote_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       likes: {
         Row: {
           created_at: string
@@ -1946,6 +1973,33 @@ export type Database = {
       get_system_performance_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      get_trending_polls: {
+        Args: {
+          limit_count?: number
+          offset_param?: number
+          threshold_score?: number
+        }
+        Returns: {
+          category: Database["public"]["Enums"]["poll_category"]
+          comments_count: number
+          created_at: string
+          description: string
+          expires_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          is_global: boolean
+          is_sponsored: boolean
+          likes_count: number
+          shares_count: number
+          title: string
+          trending_score: number
+          type: Database["public"]["Enums"]["poll_type"]
+          updated_at: string
+          user_id: string
+          votes_count: number
+        }[]
       }
       get_trending_polls_with_decay: {
         Args: { limit_count?: number; offset_param?: number }

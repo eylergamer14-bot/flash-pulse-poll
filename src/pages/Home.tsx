@@ -8,6 +8,7 @@ import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
 import { AdminPanel } from '@/components/admin/AdminPanel';
+import { GlobalPollMap } from '@/components/maps/GlobalPollMap';
 import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
 import { CreateContentModal } from '@/components/create/CreateContentModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -218,7 +219,7 @@ function HomeContent() {
           </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} />}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} onViewMap={() => setActiveTab('maps')} />}
 
         {/* Community Feed */}
         <section>
@@ -320,23 +321,17 @@ function HomeContent() {
         </CardContent>
       </Card>
     </div>;
-  const renderMap = () => <div>
-      <div className="flex items-center space-x-2 mb-6">
-        <MapPin className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
+  const renderMap = () => {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center space-x-2">
+          <MapPin className="w-6 h-6 text-primary" />
+          <h1 className="text-2xl font-bold">🗺️ Mapa de Votaciones</h1>
+        </div>
+        <GlobalPollMap pollId={globalDaily?.id} />
       </div>
-      <Card className="glass-card">
-        <CardHeader>
-          <CardTitle>Explora por Región</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Descubre qué está votando la gente en tu zona.
-            ¡Conecta con tu comunidad local!
-          </p>
-        </CardContent>
-      </Card>
-    </div>;
+    );
+  };
   const renderAdmin = () => {
     return <AdminPanel />;
   };

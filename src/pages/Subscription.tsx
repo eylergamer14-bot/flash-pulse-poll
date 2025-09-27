@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Star, Zap, Shield, Users } from "lucide-react";
+import { CheckCircle, Star, Zap, Shield, Users, ArrowLeft } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 const Subscription = () => {
   const { user } = useAuth();
   const { plans, currentPlan, isPro, loading } = useSubscription();
+  const navigate = useNavigate();
   const [isYearly, setIsYearly] = useState(false);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
 
@@ -103,7 +105,31 @@ const Subscription = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
-      <div className="container mx-auto px-4 py-16">
+      {/* Navigation Header */}
+      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/40">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 hover:bg-accent"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">Volver</span>
+              </Button>
+              <div className="h-6 w-px bg-border hidden sm:block" />
+              <h1 className="text-lg font-semibold">Suscripciones</h1>
+            </div>
+            <div className="text-sm font-medium text-primary">
+              FlashPolls
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8 lg:py-16">
         {/* Header */}
         <div className="text-center mb-16">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent mb-4">

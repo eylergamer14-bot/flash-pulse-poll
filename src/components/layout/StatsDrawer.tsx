@@ -6,6 +6,7 @@ import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
 import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
 import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
 import { SubscriptionWidget } from '@/components/subscription/SubscriptionWidget';
+import { AdvancedAnalyticsDashboard } from '@/components/analytics';
 
 
 export function StatsDrawer() {
@@ -42,7 +43,10 @@ export function StatsDrawer() {
           {/* Versus of the Day Widget */}
           <VersusOfTheDayWidget />
           
-          
+          {/* Advanced Analytics */}
+          <div className="pt-4 border-t border-border">
+            <AdvancedAnalyticsDashboard className="compact-view" />
+          </div>
         </div>
       </SheetContent>
     </Sheet>

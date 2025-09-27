@@ -549,9 +549,9 @@ function HomeContent() {
               </div>
             </main>
 
-            {/* Right Sidebar - Sticky (Desktop ≥1280px only) */}
-            {breakpoint === 'desktop' && 
-              <aside className="hidden xl:block col-span-3">
+            {/* Right Sidebar - Sticky (Desktop + iPad Pro) */}
+            {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && 
+              <aside className="hidden lg:block col-span-3">
                 <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
                   <div className="space-y-6">
                     {/* Subscription Widget */}
@@ -569,17 +569,6 @@ function HomeContent() {
                   </div>
                 </div>
               </aside>
-            }
-
-            {/* Right Sidebar Content for Tablet - Below Feed */}
-            {breakpoint === 'tablet-horizontal' && 
-              <section className="col-span-12 lg:col-span-6 xl:hidden px-4 py-6 space-y-6 border-t border-border">
-                <SubscriptionWidget />
-                <TrendingWidget />
-                <GlobalStatsWidget />
-                <VersusOfTheDayWidget />
-                
-              </section>
             }
           </div>
         </div>

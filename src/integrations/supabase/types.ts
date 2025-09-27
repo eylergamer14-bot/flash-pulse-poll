@@ -41,6 +41,48 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          admin_user_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_read: boolean
+          message: string
+          metadata: Json | null
+          notification_type: string
+          priority: string
+          read_at: string | null
+          title: string
+        }
+        Insert: {
+          admin_user_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean
+          message: string
+          metadata?: Json | null
+          notification_type: string
+          priority?: string
+          read_at?: string | null
+          title: string
+        }
+        Update: {
+          admin_user_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean
+          message?: string
+          metadata?: Json | null
+          notification_type?: string
+          priority?: string
+          read_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           category: string
@@ -1401,6 +1443,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      create_admin_notification: {
+        Args: {
+          p_admin_user_id?: string
+          p_expires_at?: string
+          p_message?: string
+          p_metadata?: Json
+          p_notification_type?: string
+          p_priority?: string
+          p_title?: string
+        }
+        Returns: string
+      }
       create_notification: {
         Args: {
           from_user_id?: string
@@ -1442,6 +1496,10 @@ export type Database = {
           title: string
           vote_count: number
         }[]
+      }
+      get_admin_notification_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       get_backup_statistics: {
         Args: Record<PropertyKey, never>
@@ -1588,6 +1646,14 @@ export type Database = {
           p_user_id?: string
         }
         Returns: string
+      }
+      mark_admin_notification_read: {
+        Args: { p_notification_id: string }
+        Returns: boolean
+      }
+      mark_all_admin_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       mark_conversation_as_read: {
         Args: { conversation_id: string }

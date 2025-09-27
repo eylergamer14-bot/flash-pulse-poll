@@ -149,13 +149,13 @@ export const AdminNotificationsPanel = () => {
       {/* Stats Cards - First Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-primary/10 rounded-full">
-                <Bell className="h-6 w-6 text-primary" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-primary/10 rounded-full">
+                <Bell className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-3xl font-bold">{stats.total}</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
                 <p className="text-sm text-muted-foreground">Total</p>
               </div>
             </div>
@@ -163,13 +163,13 @@ export const AdminNotificationsPanel = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-primary/10 rounded-full">
-                <Eye className="h-6 w-6 text-primary" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-primary/10 rounded-full">
+                <Eye className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-primary">{stats.unread}</p>
+                <p className="text-2xl font-bold text-primary">{stats.unread}</p>
                 <p className="text-sm text-muted-foreground">Sin leer</p>
               </div>
             </div>
@@ -177,13 +177,13 @@ export const AdminNotificationsPanel = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-destructive/10 rounded-full">
-                <AlertTriangle className="h-6 w-6 text-destructive" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-destructive/10 rounded-full">
+                <AlertTriangle className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-destructive">{stats.critical}</p>
+                <p className="text-2xl font-bold text-destructive">{stats.critical}</p>
                 <p className="text-sm text-muted-foreground">Críticas</p>
               </div>
             </div>
@@ -191,13 +191,13 @@ export const AdminNotificationsPanel = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-orange-100 dark:bg-orange-900/20 rounded-full">
-                <AlertTriangle className="h-6 w-6 text-orange-500" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-full">
+                <AlertTriangle className="h-5 w-5 text-orange-500" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-orange-500">{stats.high}</p>
+                <p className="text-2xl font-bold text-orange-500">{stats.high}</p>
                 <p className="text-sm text-muted-foreground">Alta prioridad</p>
               </div>
             </div>
@@ -208,13 +208,13 @@ export const AdminNotificationsPanel = () => {
       {/* Stats Cards - Second Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-yellow-100 dark:bg-yellow-900/20 rounded-full">
-                <AlertTriangle className="h-6 w-6 text-yellow-500" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-full">
+                <AlertTriangle className="h-5 w-5 text-yellow-500" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-yellow-500">{stats.medium}</p>
+                <p className="text-2xl font-bold text-yellow-500">{stats.medium}</p>
                 <p className="text-sm text-muted-foreground">Media prioridad</p>
               </div>
             </div>
@@ -222,13 +222,13 @@ export const AdminNotificationsPanel = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-full">
-                <Bell className="h-6 w-6 text-blue-500" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-full">
+                <Bell className="h-5 w-5 text-blue-500" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-blue-500">{stats.today}</p>
+                <p className="text-2xl font-bold text-blue-500">{stats.today}</p>
                 <p className="text-sm text-muted-foreground">Hoy</p>
               </div>
             </div>
@@ -236,13 +236,13 @@ export const AdminNotificationsPanel = () => {
         </Card>
 
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center text-center space-y-3">
-              <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-full">
-                <Bell className="h-6 w-6 text-green-500" />
+          <CardContent className="p-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-full">
+                <Bell className="h-5 w-5 text-green-500" />
               </div>
               <div>
-                <p className="text-3xl font-bold text-green-500">{stats.this_week}</p>
+                <p className="text-2xl font-bold text-green-500">{stats.this_week}</p>
                 <p className="text-sm text-muted-foreground">Esta semana</p>
               </div>
             </div>

@@ -116,11 +116,11 @@ export const useAdvancedAnalytics = ({ pollId, dateRange, filters }: AdvancedAna
         baseQuery = baseQuery.eq('poll_id', pollId);
       }
 
-      if (filters.country) {
+      if (filters.country && filters.country !== 'all') {
         baseQuery = baseQuery.eq('country_code', filters.country);
       }
 
-      if (filters.device) {
+      if (filters.device && filters.device !== 'all') {
         baseQuery = baseQuery.eq('device_type', filters.device);
       }
 
@@ -176,7 +176,7 @@ export const useAdvancedAnalytics = ({ pollId, dateRange, filters }: AdvancedAna
         .lte('created_at', endDate.toISOString())
         .eq('is_active', true);
 
-      if (filters.category) {
+      if (filters.category && filters.category !== 'all') {
         pollsQuery = pollsQuery.eq('category', filters.category as any);
       }
 

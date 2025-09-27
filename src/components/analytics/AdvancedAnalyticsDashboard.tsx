@@ -30,9 +30,9 @@ export function AdvancedAnalyticsDashboard({ pollId, className = '' }: AdvancedA
   const [selectedTab, setSelectedTab] = useState('overview');
   const [dateRange, setDateRange] = useState(30);
   const [filters, setFilters] = useState({
-    category: '',
-    country: '',
-    device: ''
+    category: 'all',
+    country: 'all',
+    device: 'all'
   });
 
   const {

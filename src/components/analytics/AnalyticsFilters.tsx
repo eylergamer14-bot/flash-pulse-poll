@@ -40,7 +40,7 @@ export function AnalyticsFilters({
   ];
 
   const categoryOptions = [
-    { value: '', label: 'Todas las categorías' },
+    { value: 'all', label: 'Todas las categorías' },
     { value: 'general', label: 'General' },
     { value: 'tech', label: 'Tecnología' },
     { value: 'sports', label: 'Deportes' },
@@ -51,7 +51,7 @@ export function AnalyticsFilters({
   ];
 
   const countryOptions = [
-    { value: '', label: 'Todos los países' },
+    { value: 'all', label: 'Todos los países' },
     { value: 'US', label: 'Estados Unidos' },
     { value: 'MX', label: 'México' },
     { value: 'ES', label: 'España' },
@@ -61,7 +61,7 @@ export function AnalyticsFilters({
   ];
 
   const deviceOptions = [
-    { value: '', label: 'Todos los dispositivos' },
+    { value: 'all', label: 'Todos los dispositivos' },
     { value: 'desktop', label: 'Escritorio' },
     { value: 'mobile', label: 'Móvil' },
     { value: 'tablet', label: 'Tablet' }
@@ -76,15 +76,15 @@ export function AnalyticsFilters({
 
   const clearAllFilters = () => {
     onFiltersChange({
-      category: '',
-      country: '',
-      device: ''
+      category: 'all',
+      country: 'all',
+      device: 'all'
     });
     onDateRangeChange(30);
   };
 
   const getActiveFiltersCount = () => {
-    return Object.values(filters).filter(value => value !== '').length;
+    return Object.values(filters).filter(value => value !== '' && value !== 'all').length;
   };
 
   const activeFiltersCount = getActiveFiltersCount();
@@ -133,30 +133,30 @@ export function AnalyticsFilters({
             {/* Active Filters Display */}
             {activeFiltersCount > 0 && (
               <div className="flex items-center gap-2">
-                {filters.category && (
+                {filters.category && filters.category !== 'all' && (
                   <Badge variant="secondary" className="flex items-center gap-1">
                     Categoría: {categoryOptions.find(c => c.value === filters.category)?.label}
                     <X 
                       className="h-3 w-3 cursor-pointer" 
-                      onClick={() => handleFilterChange('category', '')}
+                      onClick={() => handleFilterChange('category', 'all')}
                     />
                   </Badge>
                 )}
-                {filters.country && (
+                {filters.country && filters.country !== 'all' && (
                   <Badge variant="secondary" className="flex items-center gap-1">
                     País: {countryOptions.find(c => c.value === filters.country)?.label}
                     <X 
                       className="h-3 w-3 cursor-pointer" 
-                      onClick={() => handleFilterChange('country', '')}
+                      onClick={() => handleFilterChange('country', 'all')}
                     />
                   </Badge>
                 )}
-                {filters.device && (
+                {filters.device && filters.device !== 'all' && (
                   <Badge variant="secondary" className="flex items-center gap-1">
                     Dispositivo: {deviceOptions.find(d => d.value === filters.device)?.label}
                     <X 
                       className="h-3 w-3 cursor-pointer" 
-                      onClick={() => handleFilterChange('device', '')}
+                      onClick={() => handleFilterChange('device', 'all')}
                     />
                   </Badge>
                 )}

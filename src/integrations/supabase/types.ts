@@ -1110,36 +1110,51 @@ export type Database = {
       subscription_plans: {
         Row: {
           created_at: string
+          currency: string | null
           description: string | null
           features: Json
           id: string
           is_active: boolean
           name: string
           price_monthly: number | null
+          price_monthly_usd: number | null
           price_yearly: number | null
+          price_yearly_usd: number | null
+          stripe_price_id: string | null
           updated_at: string
+          wompi_plan_id: string | null
         }
         Insert: {
           created_at?: string
+          currency?: string | null
           description?: string | null
           features?: Json
           id?: string
           is_active?: boolean
           name: string
           price_monthly?: number | null
+          price_monthly_usd?: number | null
           price_yearly?: number | null
+          price_yearly_usd?: number | null
+          stripe_price_id?: string | null
           updated_at?: string
+          wompi_plan_id?: string | null
         }
         Update: {
           created_at?: string
+          currency?: string | null
           description?: string | null
           features?: Json
           id?: string
           is_active?: boolean
           name?: string
           price_monthly?: number | null
+          price_monthly_usd?: number | null
           price_yearly?: number | null
+          price_yearly_usd?: number | null
+          stripe_price_id?: string | null
           updated_at?: string
+          wompi_plan_id?: string | null
         }
         Relationships: []
       }
@@ -1462,34 +1477,52 @@ export type Database = {
       }
       user_subscriptions: {
         Row: {
+          amount_usd: number | null
+          billing_cycle: string | null
           created_at: string
           expires_at: string | null
           id: string
+          next_billing_date: string | null
+          payment_method_id: string | null
+          payment_provider: string | null
           plan_id: string
           starts_at: string
           status: string
           updated_at: string
           user_id: string
+          wompi_subscription_id: string | null
         }
         Insert: {
+          amount_usd?: number | null
+          billing_cycle?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
+          next_billing_date?: string | null
+          payment_method_id?: string | null
+          payment_provider?: string | null
           plan_id: string
           starts_at?: string
           status?: string
           updated_at?: string
           user_id: string
+          wompi_subscription_id?: string | null
         }
         Update: {
+          amount_usd?: number | null
+          billing_cycle?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
+          next_billing_date?: string | null
+          payment_method_id?: string | null
+          payment_provider?: string | null
           plan_id?: string
           starts_at?: string
           status?: string
           updated_at?: string
           user_id?: string
+          wompi_subscription_id?: string | null
         }
         Relationships: [
           {

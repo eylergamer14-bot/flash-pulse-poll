@@ -35,6 +35,11 @@ export function useSubscription() {
     return [];
   };
 
+  // Format price in USD
+  const formatPrice = (price: number): string => {
+    return `$${price.toFixed(2)} USD`;
+  };
+
   // Fetch user's subscription
   const fetchSubscription = async () => {
     if (!user) {
@@ -70,8 +75,8 @@ export function useSubscription() {
             id: data.plan.id,
             name: data.plan.name,
             description: data.plan.description,
-            price_monthly: data.plan.price_monthly || 0,
-            price_yearly: data.plan.price_yearly || 0,
+            price_monthly: data.plan.price_monthly_usd || data.plan.price_monthly || 0,
+            price_yearly: data.plan.price_yearly_usd || data.plan.price_yearly || 0,
             features: transformFeatures(data.plan.features),
             is_active: data.plan.is_active
           }
@@ -101,8 +106,8 @@ export function useSubscription() {
         id: plan.id,
         name: plan.name,
         description: plan.description,
-        price_monthly: plan.price_monthly || 0,
-        price_yearly: plan.price_yearly || 0,
+        price_monthly: plan.price_monthly_usd || plan.price_monthly || 0,
+        price_yearly: plan.price_yearly_usd || plan.price_yearly || 0,
         features: transformFeatures(plan.features),
         is_active: plan.is_active
       }));

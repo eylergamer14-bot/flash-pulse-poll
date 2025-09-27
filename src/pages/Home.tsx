@@ -1,49 +1,48 @@
-  // FASE 1: Corregir imports y eliminar SidebarProvider no usado
-  import { useState, useEffect } from 'react';
-  import { AuthProvider } from '@/contexts/AuthContext';
-  import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
-  import { MobileNavigation } from '@/components/layout/MobileNavigation';
-  import { MobileTopbar } from '@/components/layout/MobileTopbar';
-  import { useBreakpoint } from '@/hooks/use-mobile';
-  import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
-  import { PollCard } from '@/components/feed/PollCard';
-  import { VersusCard } from '@/components/feed/VersusCard';
-  import { AdminPanel } from '@/components/admin/AdminPanel';
-  import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
-  import { CreateContentModal } from '@/components/create/CreateContentModal';
-  import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-  import { Button } from '@/components/ui/button';
-  import { usePolls } from '@/hooks/usePolls';
-  import { useInfinitePolls } from '@/hooks/useInfinitePolls';
-  import { useAuth } from '@/contexts/AuthContext';
-  import { useGuestSession } from '@/hooks/useGuestSession';
-  import { useGuestProgress } from '@/hooks/useGuestProgress';
-  import { supabase } from '@/integrations/supabase/client';
-  import { 
-    TrendingUp, Users, Building2, Shield, Loader2, MapPin, 
-    Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, 
-    Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, 
-    Download, Trash2, Settings, Bell, Crown, Medal, Award 
-  } from 'lucide-react';
-  import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
-  import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
-  import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
-  import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
-  import { SubscriptionWidget } from '@/components/subscription/SubscriptionWidget';
-  import { useLeaderboard } from '@/hooks/useSidebarData';
-  import { Badge } from '@/components/ui/badge';
-  import { useToast } from '@/hooks/use-toast';
-  import { LegalFooter } from '@/components/legal/LegalFooter';
-  import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
-  import { SearchModal } from '@/components/search/SearchModal';
-  import { GuestOnboardingModal } from '@/components/guest/GuestOnboardingModal';
-  import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
-  import { useNavigate } from 'react-router-dom';
-  import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
-  import { FeedSkeleton } from '@/components/ui/skeletons';
-  import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
-  import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
-  import { GlobalPollMap } from '@/components/map/GlobalPollMap';
+import { useState, useEffect } from 'react';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
+import { MobileNavigation } from '@/components/layout/MobileNavigation';
+import { MobileTopbar } from '@/components/layout/MobileTopbar';
+import { useBreakpoint } from '@/hooks/use-mobile';
+import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
+import { PollCard } from '@/components/feed/PollCard';
+import { VersusCard } from '@/components/feed/VersusCard';
+import { AdminPanel } from '@/components/admin/AdminPanel';
+import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
+import { CreateContentModal } from '@/components/create/CreateContentModal';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { usePolls } from '@/hooks/usePolls';
+import { useInfinitePolls } from '@/hooks/useInfinitePolls';
+import { useAuth } from '@/contexts/AuthContext';
+import { useGuestSession } from '@/hooks/useGuestSession';
+import { useGuestProgress } from '@/hooks/useGuestProgress';
+import { supabase } from '@/integrations/supabase/client';
+import { 
+  TrendingUp, Users, Building2, Shield, Loader2, MapPin, 
+  Trophy, Clock, Tag, BarChart3, Activity, Globe, Hash, 
+  Gamepad2, Tv, Smartphone, Heart, Vote as VoteIcon, 
+  Download, Trash2, Settings, Bell, Crown, Medal, Award 
+} from 'lucide-react';
+import { TrendingWidget } from '@/components/sidebar/TrendingWidget';
+import { GlobalStatsWidget } from '@/components/sidebar/GlobalStatsWidget';
+import { VersusOfTheDayWidget } from '@/components/sidebar/VersusOfTheDayWidget';
+import { UserHistorySection } from '@/components/sidebar/UserHistorySection';
+import { SubscriptionWidget } from '@/components/subscription/SubscriptionWidget';
+import { useLeaderboard } from '@/hooks/useSidebarData';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { LegalFooter } from '@/components/legal/LegalFooter';
+import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
+import { SearchModal } from '@/components/search/SearchModal';
+import { GuestOnboardingModal } from '@/components/guest/GuestOnboardingModal';
+import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
+import { useNavigate } from 'react-router-dom';
+import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
+import { FeedSkeleton } from '@/components/ui/skeletons';
+import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
+import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
@@ -152,7 +151,7 @@ function HomeContent() {
     return () => window.removeEventListener('guest-conversion-needed', handleConversion);
   }, []);
 
-  const handleVote = async (pollId: string, optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => {
+  const handleVote = async (pollId: string, optionId: string) => {
     try {
       if (isGuest) {
         recordVote();
@@ -160,23 +159,11 @@ function HomeContent() {
         updateGuestProgress(guestProgress.votesUsed + 1);
       }
       
-      // Use provided location or try to get it automatically
-      let finalLocation = userLocation;
-      if (!finalLocation && navigator.geolocation) {
-        try {
-          const { useUserLocation } = await import('@/hooks/useUserLocation');
-          const locationHook = useUserLocation();
-          finalLocation = await locationHook.requestLocation();
-        } catch (locationError) {
-          console.log('Location not available:', locationError);
-        }
-      }
-      
       // Use appropriate vote function based on poll type
       if (globalDaily && globalDaily.id === pollId) {
-        await voteGlobal(pollId, optionId, finalLocation);
+        await voteGlobal(pollId, optionId);
       } else {
-        await voteInfinite(pollId, optionId, finalLocation);
+        await voteInfinite(pollId, optionId);
       }
     } catch (error) {
       console.error('Error voting:', error);
@@ -231,7 +218,7 @@ function HomeContent() {
           </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={(optionId, userLocation) => handleVote(globalDaily.id, optionId, userLocation)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} onViewMap={() => setActiveTab('map')} />}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} />}
 
         {/* Community Feed */}
         <section>
@@ -268,7 +255,7 @@ function HomeContent() {
       </div>;
   };
   const renderTrending = () => {
-    const trendingPolls = polls.filter(poll => poll.trending_score >= 0.5).sort((a, b) => b.trending_score - a.trending_score);
+    const trendingPolls = polls.filter(poll => poll.trending_score >= 2).sort((a, b) => b.trending_score - a.trending_score);
     return <div className="space-y-4">
         <div className="flex items-center space-x-2 mb-6">
           <TrendingUp className="w-6 h-6 text-primary" />
@@ -336,9 +323,19 @@ function HomeContent() {
   const renderMap = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <MapPin className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">🗺️ Mapa Global de Votos</h1>
+        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
       </div>
-      <GlobalPollMap className="w-full" />
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle>Explora por Región</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Descubre qué está votando la gente en tu zona.
+            ¡Conecta con tu comunidad local!
+          </p>
+        </CardContent>
+      </Card>
     </div>;
   const renderAdmin = () => {
     return <AdminPanel />;
@@ -521,185 +518,122 @@ function HomeContent() {
         return renderFeed();
     }
   };
-  // FASE 2: Layout Responsivo Simplificado y Corregido
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Desktop Layout (≥1280px) */}
-      {breakpoint === 'desktop' && (
-        <>
-          <DesktopTopbar 
-            activeTab={activeTab} 
-            onTabChange={setActiveTab} 
-            onSearch={handleOpenSearch} 
-            onCreateClick={handleCreateClick} 
-            onAuthClick={() => setShowAuthModal(true)} 
-          />
+  return <>
+      <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-background">
+        {/* Header - Fixed for all screens */}
+        <div className="fixed top-0 left-0 right-0 z-50">
+          <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleOpenSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
           
-          <div className="container mx-auto px-4 py-6 pt-20">
-            <div className="grid grid-cols-12 gap-6">
-              {/* Left Navigation Sidebar */}
-              <aside className="col-span-3 sticky top-20 h-fit">
-                <div className="space-y-6">
-                  {!isGuest && user && <UserHistorySection onShowHistory={() => setShowHistory(true)} />}
-                  
-                  <Card className="glass-card p-4">
-                    <h3 className="font-semibold mb-3">Navegación</h3>
-                    <div className="space-y-2">
-                      <Button 
-                        variant={activeTab === 'categories' ? 'default' : 'ghost'} 
-                        className="w-full justify-start" 
-                        onClick={() => setActiveTab('categories')}
-                      >
-                        <Tag className="w-4 h-4 mr-2" />
-                        Categorías
-                      </Button>
-                      <Button 
-                        variant={activeTab === 'leaderboard' ? 'default' : 'ghost'} 
-                        className="w-full justify-start" 
-                        onClick={() => setActiveTab('leaderboard')}
-                      >
-                        <BarChart3 className="w-4 h-4 mr-2" />
-                        Leaderboard
-                      </Button>
-                      <Button 
-                        variant={activeTab === 'rewards' ? 'default' : 'ghost'} 
-                        className="w-full justify-start" 
-                        onClick={() => setActiveTab('rewards')}
-                      >
-                        <Trophy className="w-4 h-4 mr-2" />
-                        Recompensas
-                      </Button>
+          {/* Mobile Topbar - Mobile only */}
+          {breakpoint === 'mobile' && <MobileTopbar onSearch={handleOpenSearch} onAuthClick={() => setShowAuthModal(true)} />}
+        </div>
+
+        {/* Mobile Navigation - Mobile and Tablet Vertical */}
+        <MobileNavigation activeTab={activeTab} onTabChange={setActiveTab} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />
+
+        {/* Main Layout Grid - Desktop & Tablet */}
+        <div className="w-full pt-16">
+          <div className="grid grid-cols-12 gap-6 xl:gap-8 min-h-[calc(100vh-4rem)]">
+            
+            {/* Left Sidebar - Sticky (Desktop ≥1280px, Tablet ≥768px) */}
+            {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && 
+              <aside className="hidden lg:block col-span-3 xl:col-span-2">
+                <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto px-4 py-6">
+                  <div className="space-y-6">
+                    {/* User History Section for authenticated users */}
+                    {!isGuest && user && <UserHistorySection onShowHistory={() => setShowHistory(true)} />}
+                    
+                    {/* Navigation Menu */}
+                    <div>
+                      <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-2">Navegación</h3>
+                      <div className="space-y-1">
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('categories')}>
+                          <Tag className="w-4 h-4 mr-2" />
+                          <span>Categorías</span>
+                        </Button>
+                        
+                        {!isGuest && (
+                          <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('history')}>
+                            <Clock className="w-4 h-4 mr-2" />
+                            <span>Mi Historial</span>
+                          </Button>
+                        )}
+                        
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('rewards')}>
+                          <Trophy className="w-4 h-4 mr-2" />
+                          <span>Recompensas</span>
+                        </Button>
+                        
+                        <Button variant="ghost" className="w-full justify-start" onClick={() => setActiveTab('leaderboard')}>
+                          <BarChart3 className="w-4 h-4 mr-2" />
+                          <span>Leaderboard</span>
+                        </Button>
+                      </div>
                     </div>
-                  </Card>
+                  </div>
                 </div>
               </aside>
+            }
 
-              {/* Main Content */}
-              <main className="col-span-6">
+            {/* Central Feed - Independently Scrollable */}
+            <main className={`col-span-12 ${(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') ? 'lg:col-span-6 xl:col-span-7' : 'col-span-12'}`}>
+              <div className={`${
+                breakpoint === 'mobile' || breakpoint === 'tablet-vertical' 
+                  ? 'max-h-[calc(100vh-var(--header-height)-5rem)] pb-4' 
+                  : 'max-h-[calc(100vh-var(--header-height))]'
+              } overflow-y-auto px-4 py-6`}>
                 {renderMainContent()}
-                <LegalFooter className="mt-8" variant="minimal" />
-              </main>
+                
+                {/* Legal Footer - positioned at bottom of main content */}
+                <LegalFooter className="hidden lg:block mt-8" variant="minimal" />
+              </div>
+            </main>
 
-              {/* Right Widgets Sidebar */}
-              <aside className="col-span-3 sticky top-20 h-fit space-y-6">
-                <SubscriptionWidget />
-                <TrendingWidget />
-                <GlobalStatsWidget />
-                <VersusOfTheDayWidget />
+            {/* Right Sidebar - Sticky (Desktop + iPad Pro) */}
+            {(breakpoint === 'desktop' || breakpoint === 'tablet-horizontal') && 
+              <aside className="hidden lg:block col-span-3">
+                <div className="sticky top-[var(--header-height)] max-h-[calc(100vh-var(--header-height))] overflow-y-auto px-4 py-6">
+                  <div className="space-y-6">
+                    {/* Subscription Widget */}
+                    <SubscriptionWidget />
+                    
+                    {/* Tendencias Widget */}
+                    <TrendingWidget />
+
+                    {/* Estadísticas Globales Widget */}
+                    <GlobalStatsWidget />
+
+                    {/* Versus del Día Widget */}
+                    <VersusOfTheDayWidget />
+
+                  </div>
+                </div>
               </aside>
-            </div>
+            }
           </div>
-        </>
-      )}
+        </div>
 
-      {/* Tablet Layout (768-1279px) */}
-      {(breakpoint === 'tablet-horizontal' || breakpoint === 'tablet-vertical') && (
-        <>
-          <MobileTopbar 
-            onSearch={handleOpenSearch}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
-          
-          <div className="px-4 py-6 pt-20 pb-24">
-            {renderMainContent()}
-            
-            {/* Widgets below main content on tablet */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <TrendingWidget />
-              <GlobalStatsWidget />
-              <VersusOfTheDayWidget />
-            </div>
-            
-            <LegalFooter className="mt-8" variant="minimal" />
-          </div>
-          
-          <MobileNavigation 
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            onCreateClick={handleCreateClick}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
-        </>
-      )}
+        {/* Modals */}
+        <UnifiedAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onGuestContinue={handleGuestContinue} />
+        
+        <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refreshInfinite} />
 
-      {/* Mobile Layout (<768px) */}
-      {breakpoint === 'mobile' && (
-        <>
-          <MobileTopbar 
-            onSearch={handleOpenSearch}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
-          
-          <div className="px-4 py-6 pt-20 pb-24">
-            {renderMainContent()}
-            <LegalFooter className="mt-8" variant="minimal" />
-          </div>
-          
-          <MobileNavigation 
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            onCreateClick={handleCreateClick}
-            onAuthClick={() => setShowAuthModal(true)}
-          />
-        </>
-      )}
-
-      {/* Modals */}
-      <UnifiedAuthModal 
-        isOpen={showAuthModal} 
-        onClose={() => setShowAuthModal(false)} 
-        onGuestContinue={handleGuestContinue} 
-      />
-      
-      <CreateContentModal 
-        isOpen={showCreateModal} 
-        onClose={() => setShowCreateModal(false)} 
-        onPollCreated={refreshInfinite} 
-      />
-
-      <SearchModal 
-        open={showSearchModal} 
-        onClose={() => setShowSearchModal(false)} 
-        onVote={handleVote} 
-        onLike={handleLike} 
-        onComment={handleComment} 
-        onShare={handleShare} 
-        onUserSelect={() => {}} 
-      />
-
-      {/* Guest Experience */}
-      {isGuest && (
-        <>
-          <GuestOnboardingModal
-            isOpen={showGuestOnboarding}
-            onClose={() => setShowGuestOnboarding(false)}
-            onSignUp={() => {
-              setShowGuestOnboarding(false);
-              setShowAuthModal(true);
-            }}
-            votesUsed={guestProgressData?.votesGiven || 0}
-            maxVotes={10}
-          />
-          
-          {/* Single Guest Progress Banner */}
-          {guestProgressData && guestProgressData.votesGiven > 0 && guestProgressData.votesGiven < 10 && (
-            <div className="fixed top-20 left-4 right-4 z-40 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-96">
-              <GuestProgressBanner
-                votesUsed={guestProgressData.votesGiven}
-                maxVotes={10}
-                onSignUp={() => setShowAuthModal(true)}
-              />
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
+        <SearchModal 
+          open={showSearchModal} 
+          onClose={() => setShowSearchModal(false)} 
+          onVote={handleVote} 
+          onLike={handleLike} 
+          onComment={handleComment} 
+          onShare={handleShare} 
+          onUserSelect={() => {}} 
+        />
+      </div>
+    </SidebarProvider>
+    </>;
 }
 export default function NewHome() {
-  return (
-    <AuthProvider>
+  return <AuthProvider>
       <HomeContent />
-    </AuthProvider>
-  );
+    </AuthProvider>;
 }

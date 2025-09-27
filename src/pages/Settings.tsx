@@ -5,8 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye, Settings2, Palette } from 'lucide-react';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye, Settings2 } from 'lucide-react';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 import { exportUserData, requestAccountDeletion, getUserConsents, updateConsents } from '@/utils/legalHelpers';
 import { toast } from 'sonner';
@@ -150,22 +149,6 @@ export default function Settings() {
           </CardHeader>
           <CardContent className="pt-0">
             <PushNotificationSettings />
-          </CardContent>
-        </Card>
-
-        {/* Appearance */}
-        <Card className="glass-card">
-          <CardHeader className="pb-3 md:pb-6">
-            <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
-              <Palette className="w-4 h-4 md:w-5 md:h-5" />
-              Apariencia
-            </CardTitle>
-            <CardDescription className="text-xs md:text-sm">
-              Personaliza la apariencia de la aplicación
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ThemeToggle />
           </CardContent>
         </Card>
 

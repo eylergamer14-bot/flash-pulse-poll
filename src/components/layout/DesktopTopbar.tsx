@@ -15,6 +15,7 @@ import {
   Shield,
   MessageCircle
 } from 'lucide-react';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -73,6 +74,9 @@ export function DesktopTopbar({ activeTab, onTabChange, onSearch, onCreateClick,
             <div className="flex items-center justify-between h-16 min-w-0">
               {/* Left side - Logo + Navigation controls */}
               <div className="flex items-center space-x-2 md:space-x-3 shrink-0">
+                {/* Desktop Sidebar Trigger */}
+                <SidebarTrigger className="hidden lg:flex" />
+                
                 {/* Tablet Drawer Navigation */}
                 {(breakpoint === 'tablet-vertical' || breakpoint === 'tablet-horizontal') && (
                   <TabletDrawerNav activeTab={activeTab} onTabChange={onTabChange} />

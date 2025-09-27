@@ -29,16 +29,11 @@ export function FollowButton({
 
   const buttonVariant = variant || (stats.isFollowing ? 'outline' : 'default');
 
-  const handleClick = async () => {
-    if (loading) return;
-    await toggleFollow();
-  };
-
   return (
     <Button
       variant={buttonVariant}
       size={size}
-      onClick={handleClick}
+      onClick={toggleFollow}
       disabled={loading}
       className={cn("flex items-center gap-1.5", className)}
     >

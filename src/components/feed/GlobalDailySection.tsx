@@ -1,7 +1,6 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import { 
   Globe, 
   Clock, 
@@ -9,15 +8,13 @@ import {
   Sparkles, 
   Heart, 
   MessageCircle, 
-  Share2,
-  MapPin
+  Share2 
 } from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useGeolocation } from '@/hooks/useGeolocation';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 import { CommentsModal } from '@/components/comments/CommentsModal';
@@ -25,11 +22,10 @@ import { ShareModal } from '@/components/share/ShareModal';
 
 interface GlobalDailySectionProps {
   poll: PollContent;
-  onVote: (optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => void;
+  onVote: (optionId: string) => void;
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
-  onViewMap?: () => void;
 }
 
 export function GlobalDailySection({ 
@@ -37,8 +33,7 @@ export function GlobalDailySection({
   onVote, 
   onLike, 
   onComment, 
-  onShare,
-  onViewMap
+  onShare 
 }: GlobalDailySectionProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
@@ -46,41 +41,16 @@ export function GlobalDailySection({
   const [voteSuccessful, setVoteSuccessful] = useState<boolean>(
     poll.user_vote?.option_id ? true : false
   );
-  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
-  
   const { isGuest } = useAuth();
-  const { requestLocation, getLocationInfo } = useGeolocation();
   
   const hasVoted = selectedOption !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   
-  const handleVote = async (optionId: string) => {
+  const handleVote = (optionId: string) => {
     if (hasVoted) return;
-    
     setSelectedOption(optionId);
     setVoteSuccessful(true);
-    
-    // Try to get user location for global polls
-    setIsRequestingLocation(true);
-    try {
-      const coords = await requestLocation();
-      if (coords) {
-        const locationInfo = await getLocationInfo(coords.latitude, coords.longitude);
-        onVote(optionId, {
-          latitude: coords.latitude,
-          longitude: coords.longitude,
-          country_code: locationInfo?.countryCode || undefined,
-          city: locationInfo?.city || undefined
-        });
-      } else {
-        onVote(optionId);
-      }
-    } catch (error) {
-      console.log('Location not available, voting without location:', error);
-      onVote(optionId);
-    } finally {
-      setIsRequestingLocation(false);
-    }
+    onVote(optionId);
   };
 
   const getVotePercentage = (votes: number) => {
@@ -163,8 +133,8 @@ export function GlobalDailySection({
                   key={option.id}
                   className={`vote-option ${isSelected ? 'selected' : ''} ${
                     hasVoted ? 'results' : ''
-                  } ${isRequestingLocation ? 'opacity-50 cursor-wait' : ''}`}
-                  onClick={() => !hasVoted && !isRequestingLocation && handleVote(option.id)}
+                  }`}
+                  onClick={() => !hasVoted && handleVote(option.id)}
                 >
                   {showPercentage && (
                     <div
@@ -193,19 +163,17 @@ export function GlobalDailySection({
 
           {/* Actions */}
           <div className="flex items-center justify-between pt-4 border-t border-border">
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-6">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={onLike}
                 disabled={isGuest}
-                className={cn(
-                  "transition-colors",
+                className={`${
                   poll.user_like 
                     ? 'text-red-500 hover:text-red-600' 
-                    : 'text-muted-foreground hover:text-red-500',
-                  isGuest && 'opacity-50 cursor-not-allowed'
-                )}
+                    : 'text-muted-foreground hover:text-red-500'
+                } ${isGuest ? 'opacity-50' : ''}`}
               >
                 <Heart className={`w-5 h-5 mr-2 ${poll.user_like ? 'fill-current' : ''}`} />
                 <span className="font-medium">{poll.likes_count}</span>
@@ -216,19 +184,6 @@ export function GlobalDailySection({
                 commentsCount={poll.comments_count}
                 onCommentAdded={onComment}
               />
-
-              {onViewMap && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onViewMap}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <MapPin className="w-5 h-5 mr-2" />
-                  <span className="hidden sm:inline">Ver en Mapa</span>
-                  <span className="sm:hidden">Mapa</span>
-                </Button>
-              )}
             </div>
             
             <ShareModal 
@@ -236,13 +191,9 @@ export function GlobalDailySection({
               title={poll.title}
               description={poll.description}
             >
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
                 <Share2 className="w-5 h-5 mr-2" />
-                <span className="hidden sm:inline">Compartir</span>
+                Compartir
               </Button>
             </ShareModal>
           </div>

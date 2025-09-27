@@ -50,45 +50,9 @@ serve(async (req) => {
       case 'moderation':
         result = await moderateContent(openAIApiKey, data);
         break;
-    case 'share_enhancement':
-      result = await enhanceShareText(openAIApiKey, data);
-      break;
-    case 'image_analysis':
-      result = await analyzeImage(openAIApiKey, data);
-      break;
-    case 'sentiment_analysis':
-      result = await analyzeSentiment(openAIApiKey, data);
-      break;
-    case 'hashtag_generation':
-      result = await generateHashtags(openAIApiKey, data);
-      break;
-    case 'performance_optimization':
-      result = await optimizePerformance(openAIApiKey, data);
-      break;
-    case 'safety_scoring':
-      result = await scoreSafety(openAIApiKey, data);
-      break;
-    case 'viral_prediction':
-      result = await predictViral(openAIApiKey, data);
-      break;
-    case 'behavior_analysis':
-      result = await analyzeBehavior(openAIApiKey, data);
-      break;
-    case 'competitive_analysis':
-      result = await analyzeCompetition(openAIApiKey, data);
-      break;
-    case 'demographic_insights':
-      result = await getDemographicInsights(openAIApiKey, data);
-      break;
-    case 'engagement_prediction':
-      result = await predictEngagement(openAIApiKey, data);
-      break;
-    case 'content_clustering':
-      result = await clusterContent(openAIApiKey, data);
-      break;
-    case 'influence_mapping':
-      result = await mapInfluence(openAIApiKey, data);
-      break;
+      case 'share_enhancement':
+        result = await enhanceShareText(openAIApiKey, data);
+        break;
       case 'trend_analysis':
         result = await analyzeTrends(openAIApiKey, data);
         break;
@@ -528,57 +492,3 @@ async function logAIRequest(userId: string, requestType: string, inputData: any,
     console.error('❌ Error logging AI request:', error);
   }
 }
-
-// ============= NEW ENHANCED AI FUNCTIONS =============
-
-async function analyzeImage(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [{ role: 'system', content: 'Analiza imagen y responde con JSON: {"description":"...","viral_potential":"70","hashtags":["#tag"]}' }, { role: 'user', content: `Analiza: ${data.imageUrl}` }],
-      max_tokens: 300,
-    }),
-  });
-  const result = await response.json();
-  return result.choices?.[0]?.message?.content ? JSON.parse(result.choices[0].message.content) : { description: "Análisis completado", viral_potential: "70", hashtags: ["#Visual"] };
-}
-
-async function analyzeSentiment(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [{ role: 'system', content: 'Analiza sentimiento y responde con JSON: {"sentiment":"positivo","confidence":0.9,"engagement_prediction":"80"}' }, { role: 'user', content: `Analiza: ${data.text}` }],
-      max_tokens: 200,
-    }),
-  });
-  const result = await response.json();
-  return result.choices?.[0]?.message?.content ? JSON.parse(result.choices[0].message.content) : { sentiment: "neutral", confidence: 0.7, engagement_prediction: "70" };
-}
-
-async function generateHashtags(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [{ role: 'system', content: 'Genera hashtags y responde con JSON: {"best_combination":["#hashtag1","#hashtag2"],"engagement_boost":"75"}' }, { role: 'user', content: `Para: ${data.title}` }],
-      max_tokens: 200,
-    }),
-  });
-  const result = await response.json();
-  return result.choices?.[0]?.message?.content ? JSON.parse(result.choices[0].message.content) : { best_combination: ["#FlashPolls", "#Viral"], engagement_boost: "70" };
-}
-
-async function optimizePerformance(apiKey: string, data: any) { return { current_performance: "Estándar", optimization_priority: ["Mejorar título"], expected_improvement: "75" }; }
-async function scoreSafety(apiKey: string, data: any) { return { safety_score: 0.9, risk_level: "bajo", approved: true }; }
-async function predictViral(apiKey: string, data: any) { return { viral_score: 0.7, viral_probability: "media", expected_reach: "5,000-15,000" }; }
-async function analyzeBehavior(apiKey: string, data: any) { return { behavior_patterns: ["Activo"], user_preferences: ["Visual"], engagement_triggers: ["Notificaciones"] }; }
-async function analyzeCompetition(apiKey: string, data: any) { return { market_gaps: ["Nicho específico"], competitive_advantages: ["Mejor diseño"], market_position: "Oportunidad" }; }
-async function getDemographicInsights(apiKey: string, data: any) { return { age_groups: {"18-25": "Muy activos"}, engagement_preferences: "Visual y directo" }; }
-async function predictEngagement(apiKey: string, data: any) { return { predicted_engagement_rate: 0.12, peak_engagement_time: "7-9 PM", potential_reach: "5,000-15,000" }; }
-async function clusterContent(apiKey: string, data: any) { return { content_category: "Entretenimiento", thematic_tags: ["Popular"], target_demographics: ["Jóvenes"] }; }
-async function mapInfluence(apiKey: string, data: any) { return { influence_score: 0.65, key_influencers: ["Usuarios activos"], amplification_potential: "Alto potencial" }; }

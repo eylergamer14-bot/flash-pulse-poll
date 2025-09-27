@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -24,10 +24,9 @@ export function useFollows(targetUserId?: string) {
     followingCount: 0
   });
   const [loading, setLoading] = useState(false);
-  const debounceRef = useRef<NodeJS.Timeout>();
 
   // Check if current user follows target user
-  const checkFollowStatus = useCallback(async () => {
+  const checkFollowStatus = async () => {
     if (!user || !targetUserId || user.id === targetUserId) return;
 
     try {
@@ -36,9 +35,9 @@ export function useFollows(targetUserId?: string) {
         .select('id')
         .eq('follower_id', user.id)
         .eq('following_id', targetUserId)
-        .maybeSingle(); // Changed from .single() to avoid 406 errors
+        .single();
 
-      if (error) {
+      if (error && error.code !== 'PGRST116') {
         console.error('Error checking follow status:', error);
         return;
       }
@@ -50,10 +49,10 @@ export function useFollows(targetUserId?: string) {
     } catch (error) {
       console.error('Error checking follow status:', error);
     }
-  }, [user, targetUserId]);
+  };
 
   // Get follower/following counts for target user
-  const getFollowCounts = useCallback(async () => {
+  const getFollowCounts = async () => {
     if (!targetUserId) return;
 
     try {
@@ -61,7 +60,7 @@ export function useFollows(targetUserId?: string) {
         .from('profiles')
         .select('followers_count, following_count')
         .eq('user_id', targetUserId)
-        .maybeSingle();
+        .single();
 
       if (error) {
         console.error('Error fetching follow counts:', error);
@@ -70,27 +69,17 @@ export function useFollows(targetUserId?: string) {
 
       setStats(prev => ({
         ...prev,
-        followersCount: profile?.followers_count || 0,
-        followingCount: profile?.following_count || 0
+        followersCount: profile.followers_count || 0,
+        followingCount: profile.following_count || 0
       }));
     } catch (error) {
       console.error('Error fetching follow counts:', error);
     }
-  }, [targetUserId]);
+  };
 
   // Follow a user
-  const followUser = useCallback(async () => {
-    if (!user?.id || !targetUserId) {
-      toast.error('Debes iniciar sesión para seguir usuarios');
-      return;
-    }
-
-    if (user.id === targetUserId) {
-      toast.error('No puedes seguirte a ti mismo');
-      return;
-    }
-
-    if (loading) return;
+  const followUser = async () => {
+    if (!user || !targetUserId || user.id === targetUserId) return;
 
     setLoading(true);
     try {
@@ -102,12 +91,10 @@ export function useFollows(targetUserId?: string) {
         });
 
       if (error) {
-        console.error('Error following user:', error);
-        if (error.code === '23505') {
+        if (error.code === '23505') { // Unique constraint violation
           toast.error('Ya sigues a este usuario');
-        } else if (error.message.includes('RLS') || error.message.includes('permission')) {
-          toast.error('No tienes permisos para seguir usuarios');
         } else {
+          console.error('Error following user:', error);
           toast.error('Error al seguir usuario');
         }
         return;
@@ -126,16 +113,11 @@ export function useFollows(targetUserId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [user, targetUserId, loading]);
+  };
 
   // Unfollow a user
-  const unfollowUser = useCallback(async () => {
-    if (!user?.id || !targetUserId) {
-      toast.error('Error de autenticación');
-      return;
-    }
-
-    if (loading) return;
+  const unfollowUser = async () => {
+    if (!user || !targetUserId) return;
 
     setLoading(true);
     try {
@@ -147,11 +129,7 @@ export function useFollows(targetUserId?: string) {
 
       if (error) {
         console.error('Error unfollowing user:', error);
-        if (error.message.includes('RLS') || error.message.includes('permission')) {
-          toast.error('No tienes permisos para dejar de seguir usuarios');
-        } else {
-          toast.error('Error al dejar de seguir usuario');
-        }
+        toast.error('Error al dejar de seguir');
         return;
       }
 
@@ -168,69 +146,42 @@ export function useFollows(targetUserId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [user, targetUserId, loading]);
+  };
 
-  // Toggle follow status with debouncing
-  const toggleFollow = useCallback(async () => {
-    // Clear any existing debounce
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
+  // Toggle follow status
+  const toggleFollow = async () => {
+    if (stats.isFollowing) {
+      await unfollowUser();
+    } else {
+      await followUser();
     }
-
-    // Debounce the follow/unfollow action to prevent rapid clicks
-    debounceRef.current = setTimeout(async () => {
-      if (loading) return;
-      
-      if (stats.isFollowing) {
-        await unfollowUser();
-      } else {
-        await followUser();
-      }
-    }, 300);
-  }, [stats.isFollowing, followUser, unfollowUser, loading]);
+  };
 
   // Get followers list
   const getFollowers = async (userId: string) => {
     try {
-      // First get the follow relationships
-      const { data: followsData, error: followsError } = await supabase
+      const { data, error } = await supabase
         .from('follows')
-        .select('id, created_at, follower_id')
+        .select(`
+          id,
+          created_at,
+          follower:profiles!follows_follower_id_fkey(
+            user_id,
+            username,
+            display_name,
+            avatar_url,
+            is_verified
+          )
+        `)
         .eq('following_id', userId)
         .order('created_at', { ascending: false });
 
-      if (followsError) {
-        console.error('Error fetching follow relationships:', followsError);
+      if (error) {
+        console.error('Error fetching followers:', error);
         return [];
       }
 
-      if (!followsData || followsData.length === 0) {
-        return [];
-      }
-
-      // Then get the profile data for each follower
-      const followerIds = followsData.map(f => f.follower_id);
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('user_id, username, display_name, avatar_url, is_verified')
-        .in('user_id', followerIds);
-
-      if (profilesError) {
-        console.error('Error fetching follower profiles:', profilesError);
-        return [];
-      }
-
-      // Combine the data
-      const result = followsData.map(follow => {
-        const profile = profilesData?.find(p => p.user_id === follow.follower_id);
-        return {
-          id: follow.id,
-          created_at: follow.created_at,
-          follower: profile || null
-        };
-      }).filter(item => item.follower !== null);
-
-      return result;
+      return data || [];
     } catch (error) {
       console.error('Error fetching followers:', error);
       return [];
@@ -240,45 +191,28 @@ export function useFollows(targetUserId?: string) {
   // Get following list  
   const getFollowing = async (userId: string) => {
     try {
-      // First get the follow relationships
-      const { data: followsData, error: followsError } = await supabase
+      const { data, error } = await supabase
         .from('follows')
-        .select('id, created_at, following_id')
+        .select(`
+          id,
+          created_at,
+          following:profiles!follows_following_id_fkey(
+            user_id,
+            username,
+            display_name,
+            avatar_url,
+            is_verified
+          )
+        `)
         .eq('follower_id', userId)
         .order('created_at', { ascending: false });
 
-      if (followsError) {
-        console.error('Error fetching follow relationships:', followsError);
+      if (error) {
+        console.error('Error fetching following:', error);
         return [];
       }
 
-      if (!followsData || followsData.length === 0) {
-        return [];
-      }
-
-      // Then get the profile data for each following
-      const followingIds = followsData.map(f => f.following_id);
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('user_id, username, display_name, avatar_url, is_verified')
-        .in('user_id', followingIds);
-
-      if (profilesError) {
-        console.error('Error fetching following profiles:', profilesError);
-        return [];
-      }
-
-      // Combine the data
-      const result = followsData.map(follow => {
-        const profile = profilesData?.find(p => p.user_id === follow.following_id);
-        return {
-          id: follow.id,
-          created_at: follow.created_at,
-          following: profile || null
-        };
-      }).filter(item => item.following !== null);
-
-      return result;
+      return data || [];
     } catch (error) {
       console.error('Error fetching following:', error);
       return [];
@@ -286,27 +220,11 @@ export function useFollows(targetUserId?: string) {
   };
 
   useEffect(() => {
-    if (user?.id && targetUserId && user.id !== targetUserId) {
+    if (targetUserId) {
       checkFollowStatus();
       getFollowCounts();
     }
-  }, [user?.id, targetUserId, checkFollowStatus, getFollowCounts]);
-
-  // Clean up debounce timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, []);
-
-  const refetch = useCallback(() => {
-    if (user?.id && targetUserId) {
-      checkFollowStatus();
-      getFollowCounts();
-    }
-  }, [user?.id, targetUserId, checkFollowStatus, getFollowCounts]);
+  }, [user, targetUserId]);
 
   return {
     stats,
@@ -316,6 +234,9 @@ export function useFollows(targetUserId?: string) {
     unfollowUser,
     getFollowers,
     getFollowing,
-    refetch
+    refetch: () => {
+      checkFollowStatus();
+      getFollowCounts();
+    }
   };
 }

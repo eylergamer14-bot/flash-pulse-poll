@@ -69,7 +69,6 @@ import { AuditPanel } from './AuditPanel';
 import { SecurityDashboard } from './SecurityDashboard';
 import { AdvancedLogsPanel } from './AdvancedLogsPanel';
 import { PerformancePanel } from './PerformancePanel';
-import { MapboxDebugPanel } from './MapboxDebugPanel';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -949,8 +948,6 @@ export const AdminPanel = () => {
                 </div>
               </CardContent>
             </Card>
-
-            <MapboxDebugPanel />
           </div>
         );
 

@@ -100,7 +100,7 @@ export function usePolls() {
       setLoading(true);
       // Use RPC with temporal decay for trending polls
       const { data: pollsData, error } = await supabase
-        .rpc('get_trending_polls_with_decay', { limit_count: 12, offset_param: 0 });
+        .rpc('get_trending_polls_with_decay', { limit_count: 12 });
 
       if (error) throw error;
 
@@ -167,7 +167,7 @@ export function usePolls() {
   };
 
   // Vote on a poll
-  const vote = async (pollId: string, optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => {
+  const vote = async (pollId: string, optionId: string) => {
     let limitCheck: any = null;
     
     try {
@@ -217,24 +217,14 @@ export function usePolls() {
         setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
       }
 
-      const voteData: any = {
-        poll_id: pollId,
-        option_id: optionId,
-        user_id: user?.id,
-        device_id: !user ? deviceId : null,
-      };
-
-      // Add location data if available
-      if (userLocation) {
-        voteData.latitude = userLocation.latitude;
-        voteData.longitude = userLocation.longitude;
-        voteData.country_code = userLocation.country_code;
-        voteData.city = userLocation.city;
-      }
-
       const { error } = await supabase
         .from('votes')
-        .insert(voteData);
+        .insert({
+          poll_id: pollId,
+          option_id: optionId,
+          user_id: user?.id,
+          device_id: !user ? deviceId : null,
+        });
 
       if (error) throw error;
 

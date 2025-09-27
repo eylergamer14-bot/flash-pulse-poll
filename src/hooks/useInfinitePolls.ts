@@ -147,7 +147,7 @@ export function useInfinitePolls() {
   }, [queryClient, user?.id]);
 
   // Vote function with optimistic updates
-  const vote = async (pollId: string, optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => {
+  const vote = async (pollId: string, optionId: string) => {
     let limitCheck: any = null;
     
     try {
@@ -181,24 +181,14 @@ export function useInfinitePolls() {
         } as any
       });
 
-      const voteData: any = {
-        poll_id: pollId,
-        option_id: optionId,
-        user_id: user?.id,
-        device_id: !user ? deviceId : null,
-      };
-
-      // Add location data if available
-      if (userLocation) {
-        voteData.latitude = userLocation.latitude;
-        voteData.longitude = userLocation.longitude;
-        voteData.country_code = userLocation.country_code;
-        voteData.city = userLocation.city;
-      }
-
       const { error } = await supabase
         .from('votes')
-        .insert(voteData);
+        .insert({
+          poll_id: pollId,
+          option_id: optionId,
+          user_id: user?.id,
+          device_id: !user ? deviceId : null,
+        });
 
       if (error) throw error;
 

@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
 interface EnhancedRayoRequest {
-  type: 'trend_analysis' | 'timing_optimization' | 'audience_analysis' | 'popularity_prediction' | 'content_optimization' | 'competitive_analysis' | 'demographic_insights' | 'engagement_prediction' | 'content_clustering' | 'influence_mapping';
+  type: 'trend_analysis' | 'timing_optimization' | 'audience_analysis' | 'popularity_prediction' | 'content_optimization';
   data: any;
 }
 
@@ -71,51 +71,6 @@ interface ContentOptimization {
   urgency_elements: string;
   social_proof: string;
   improvement_score: string;
-}
-
-interface CompetitiveAnalysis {
-  competitor_polls: string[];
-  market_gaps: string[];
-  differentiation_opportunities: string[];
-  competitive_advantages: string[];
-  market_position: string;
-  recommendation_strategy: string;
-}
-
-interface DemographicInsights {
-  age_groups: Record<string, string>;
-  geographic_distribution: Record<string, string>;
-  interest_correlation: string[];
-  behavioral_patterns: string[];
-  engagement_preferences: string;
-  optimal_content_style: string;
-}
-
-interface EngagementPrediction {
-  predicted_engagement_rate: number;
-  peak_engagement_time: string;
-  engagement_drivers: string[];
-  potential_reach: string;
-  interaction_patterns: string[];
-  virality_factors: string[];
-}
-
-interface ContentClustering {
-  similar_content: string[];
-  content_category: string;
-  thematic_tags: string[];
-  content_difficulty: string;
-  target_demographics: string[];
-  optimization_cluster: string;
-}
-
-interface InfluenceMapping {
-  influence_score: number;
-  key_influencers: string[];
-  spread_patterns: string[];
-  network_effects: string[];
-  amplification_potential: string;
-  collaboration_opportunities: string[];
 }
 
 export function useRayoEnhanced() {
@@ -200,57 +155,12 @@ export function useRayoEnhanced() {
     });
   };
 
-  // Analyze competitors and market position
-  const analyzeCompetition = async (category: string, pollData?: any): Promise<CompetitiveAnalysis | null> => {
-    return callRayoEnhanced({
-      type: 'competitive_analysis',
-      data: { category, pollData }
-    });
-  };
-
-  // Get deep demographic insights
-  const getDemographicInsights = async (pollData: any, userBase?: any): Promise<DemographicInsights | null> => {
-    return callRayoEnhanced({
-      type: 'demographic_insights',
-      data: { pollData, userBase }
-    });
-  };
-
-  // Predict engagement metrics
-  const predictEngagement = async (pollData: any, context?: any): Promise<EngagementPrediction | null> => {
-    return callRayoEnhanced({
-      type: 'engagement_prediction',
-      data: { pollData, context }
-    });
-  };
-
-  // Cluster similar content
-  const clusterContent = async (pollData: any, existingPolls?: any[]): Promise<ContentClustering | null> => {
-    return callRayoEnhanced({
-      type: 'content_clustering',
-      data: { pollData, existingPolls }
-    });
-  };
-
-  // Map influence networks
-  const mapInfluence = async (pollData: any, userNetwork?: any): Promise<InfluenceMapping | null> => {
-    return callRayoEnhanced({
-      type: 'influence_mapping',
-      data: { pollData, userNetwork }
-    });
-  };
-
   return {
     loading,
     analyzeTrends,
     optimizeTiming,
     analyzeAudience,
     predictPopularity,
-    optimizeContent,
-    analyzeCompetition,
-    getDemographicInsights,
-    predictEngagement,
-    clusterContent,
-    mapInfluence
+    optimizeContent
   };
 }

@@ -127,6 +127,22 @@ interface SystemConfig {
 
 export const AdminPanel = () => {
   const { profile } = useAuth();
+
+  // Early return BEFORE calling other hooks to avoid Rules of Hooks violation
+  if (!profile?.is_admin) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Card className="p-8 text-center">
+          <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">Acceso Denegado</h2>
+          <p className="text-muted-foreground">
+            No tienes permisos para acceder al panel de administración
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
   const { toast } = useToast();
   const navigate = useNavigate();
   const { 
@@ -192,31 +208,13 @@ export const AdminPanel = () => {
   });
 
   useEffect(() => {
-    if (profile?.is_admin) {
-      loadDashboardData();
-      fetchUsers(searchTerm);
-    }
-  }, [profile?.is_admin]);
+    loadDashboardData();
+    fetchUsers(searchTerm);
+  }, []);
 
   useEffect(() => {
-    if (profile?.is_admin) {
-      fetchUsers(searchTerm);
-    }
+    fetchUsers(searchTerm);
   }, [searchTerm]);
-
-  if (!profile?.is_admin) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Card className="p-8 text-center">
-          <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
-          <h2 className="text-xl font-semibold mb-2">Acceso Denegado</h2>
-          <p className="text-muted-foreground">
-            No tienes permisos para acceder al panel de administración
-          </p>
-        </Card>
-      </div>
-    );
-  }
 
   const navigationItems = [
     {

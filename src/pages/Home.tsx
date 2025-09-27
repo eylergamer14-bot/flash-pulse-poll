@@ -13,6 +13,7 @@ import { CreateContentModal } from '@/components/create/CreateContentModal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
+import { useInfinitePolls } from '@/hooks/useInfinitePolls';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGuestSession } from '@/hooks/useGuestSession';
 import { useGuestProgress } from '@/hooks/useGuestProgress';
@@ -40,6 +41,7 @@ import { useNavigate } from 'react-router-dom';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 import { FeedSkeleton } from '@/components/ui/skeletons';
+import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
@@ -52,7 +54,16 @@ function HomeContent() {
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   
-  const { polls, globalDaily, vote, like, loading, error, refetch } = usePolls();
+  const { globalDaily, vote: voteGlobal, like: likeGlobal } = usePolls();
+  const { 
+    polls, 
+    isLoading: infiniteLoading, 
+    hasNextPage, 
+    isFetchingNextPage, 
+    fetchNextPage,
+    vote: voteInfinite,
+    like: likeInfinite 
+  } = useInfinitePolls();
   const { user, isGuest, profile, isAdmin, guestProgress, updateGuestProgress } = useAuth();
   const { guestSession, markOnboardingSeen } = useGuestSession();
   const { progress: guestProgressData, recordVote, recordPollView, shouldShowConversionPrompt } = useGuestProgress();
@@ -146,7 +157,13 @@ function HomeContent() {
         recordPollView();
         updateGuestProgress(guestProgress.votesUsed + 1);
       }
-      await vote(pollId, optionId);
+      
+      // Use appropriate vote function based on poll type
+      if (globalDaily && globalDaily.id === pollId) {
+        await voteGlobal(pollId, optionId);
+      } else {
+        await voteInfinite(pollId, optionId);
+      }
     } catch (error) {
       console.error('Error voting:', error);
     }
@@ -154,7 +171,12 @@ function HomeContent() {
   const handleLike = async (pollId: string) => {
     if (!handleAuthRequired()) return;
     try {
-      await like(pollId);
+      // Use appropriate like function based on poll type
+      if (globalDaily && globalDaily.id === pollId) {
+        await likeGlobal(pollId);
+      } else {
+        await likeInfinite(pollId);
+      }
     } catch (error) {
       console.error('Error liking:', error);
     }
@@ -206,7 +228,7 @@ function HomeContent() {
             </h2>
           </div>
 
-          {loading ? (
+          {infiniteLoading ? (
             <div className="py-8">
               <FeedSkeleton itemCount={4} showGlobalDaily={activeTab === 'feed'} />
             </div>
@@ -214,9 +236,20 @@ function HomeContent() {
                 <p className="text-muted-foreground">
                   No se encontraron encuestas para "{searchQuery}"
                 </p>
-              </div> : <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} /> : <div className="space-y-4">
-              {filteredPolls.map(poll => poll.type === 'versus' ? <VersusCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} /> : <PollCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} />)}
-            </div>}
+              </div> : <EmptyFeedState onCreateClick={() => setShowCreateModal(true)} /> : (
+            <>
+              <div className="space-y-4">
+                {filteredPolls.map(poll => poll.type === 'versus' ? <VersusCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} /> : <PollCard key={poll.id} poll={poll} onVote={optionId => handleVote(poll.id, optionId)} onLike={() => handleLike(poll.id)} onComment={() => handleComment(poll.id)} onShare={() => handleShare(poll.id)} />)}
+              </div>
+              
+              {/* Infinite scroll trigger */}
+              <InfiniteScrollTrigger
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                fetchNextPage={fetchNextPage}
+              />
+            </>
+          )}
         </section>
       </div>;
   };

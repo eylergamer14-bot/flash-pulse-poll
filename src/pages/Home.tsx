@@ -43,6 +43,7 @@ import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 import { FeedSkeleton } from '@/components/ui/skeletons';
 import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
+import { GlobalPollMap } from '@/components/map/GlobalPollMap';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
@@ -159,11 +160,23 @@ function HomeContent() {
         updateGuestProgress(guestProgress.votesUsed + 1);
       }
       
+      // Get user location if available
+      let userLocation = null;
+      if (navigator.geolocation) {
+        try {
+          const { useUserLocation } = await import('@/hooks/useUserLocation');
+          const locationHook = useUserLocation();
+          userLocation = await locationHook.requestLocation();
+        } catch (locationError) {
+          console.log('Location not available:', locationError);
+        }
+      }
+      
       // Use appropriate vote function based on poll type
       if (globalDaily && globalDaily.id === pollId) {
-        await voteGlobal(pollId, optionId);
+        await voteGlobal(pollId, optionId, userLocation);
       } else {
-        await voteInfinite(pollId, optionId);
+        await voteInfinite(pollId, optionId, userLocation);
       }
     } catch (error) {
       console.error('Error voting:', error);
@@ -218,7 +231,7 @@ function HomeContent() {
           </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} />}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} onViewMap={() => setActiveTab('map')} />}
 
         {/* Community Feed */}
         <section>
@@ -323,19 +336,9 @@ function HomeContent() {
   const renderMap = () => <div>
       <div className="flex items-center space-x-2 mb-6">
         <MapPin className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold">🗺️ Mapa</h1>
+        <h1 className="text-2xl font-bold">🗺️ Mapa Global de Votos</h1>
       </div>
-      <Card className="glass-card">
-        <CardHeader>
-          <CardTitle>Explora por Región</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Descubre qué está votando la gente en tu zona.
-            ¡Conecta con tu comunidad local!
-          </p>
-        </CardContent>
-      </Card>
+      <GlobalPollMap className="w-full" />
     </div>;
   const renderAdmin = () => {
     return <AdminPanel />;

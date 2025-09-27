@@ -8,7 +8,8 @@ import {
   Sparkles, 
   Heart, 
   MessageCircle, 
-  Share2 
+  Share2,
+  MapPin
 } from 'lucide-react';
 import { PollContent } from '@/types/feedTypes';
 import { formatDistanceToNow } from 'date-fns';
@@ -26,6 +27,7 @@ interface GlobalDailySectionProps {
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
+  onViewMap?: () => void;
 }
 
 export function GlobalDailySection({ 
@@ -33,7 +35,8 @@ export function GlobalDailySection({
   onVote, 
   onLike, 
   onComment, 
-  onShare 
+  onShare,
+  onViewMap
 }: GlobalDailySectionProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
@@ -163,7 +166,7 @@ export function GlobalDailySection({
 
           {/* Actions */}
           <div className="flex items-center justify-between pt-4 border-t border-border">
-            <div className="flex items-center space-x-6">
+            <div className="flex items-center space-x-4">
               <Button
                 variant="ghost"
                 size="sm"
@@ -184,6 +187,18 @@ export function GlobalDailySection({
                 commentsCount={poll.comments_count}
                 onCommentAdded={onComment}
               />
+
+              {onViewMap && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onViewMap}
+                  className="text-muted-foreground hover:text-primary"
+                >
+                  <MapPin className="w-5 h-5 mr-2" />
+                  Ver en Mapa
+                </Button>
+              )}
             </div>
             
             <ShareModal 

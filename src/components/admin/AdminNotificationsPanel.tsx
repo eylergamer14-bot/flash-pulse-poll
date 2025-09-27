@@ -164,168 +164,138 @@ export const AdminNotificationsPanel = () => {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Notificaciones de Administrador</h2>
-          <p className="text-muted-foreground">
-            Gestiona las notificaciones automáticas del sistema
-          </p>
-        </div>
-        <Button 
-          onClick={handleRefresh} 
+    <div className="relative space-y-6">
+      {/* Sticky Refresh Button */}
+      <div className="sticky top-0 right-0 z-10 flex justify-end mb-4">
+        <Button
+          onClick={handleRefresh}
+          className="flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300"
           disabled={isLoading}
           size="sm"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           Actualizar
         </Button>
       </div>
 
-      {/* Statistics Dashboard - Improved Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left Column - Main Metrics */}
-        <div className="space-y-6">
-          {/* Total and Unread - Main metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card 
-              className="cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
-              onClick={() => handleCardClick('total')}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="p-3 bg-primary/10 rounded-full flex-shrink-0">
-                    <Bell className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-3xl font-bold text-foreground mb-1">{stats.total}</p>
-                    <p className="text-sm text-muted-foreground font-medium leading-tight">Total de notificaciones</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+      {/* Header */}
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold">Panel de Notificaciones</h2>
+        <p className="text-muted-foreground">Gestiona las notificaciones administrativas del sistema</p>
+      </div>
 
-            <Card 
-              className={`cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02] border-primary/20 bg-primary/5 ${showUnreadOnly ? 'ring-2 ring-primary/50' : ''}`}
-              onClick={() => handleCardClick('unread')}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <div className="p-3 bg-primary/20 rounded-full flex-shrink-0">
-                    <EyeOff className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-3xl font-bold text-primary mb-1">{stats.unread}</p>
-                    <p className="text-sm text-muted-foreground font-medium leading-tight">Sin leer - requieren revisión</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Time-based metrics */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Por tiempo</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Card 
-                className="cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
-                onClick={() => handleCardClick('today')}
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-full flex-shrink-0">
-                      <Clock className="h-6 w-6 text-blue-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-3xl font-bold text-blue-500 mb-1">{stats.today}</p>
-                      <p className="text-sm text-muted-foreground font-medium leading-tight">Hoy - últimas 24 horas</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card 
-                className="cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02]"
-                onClick={() => handleCardClick('week')}
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-full flex-shrink-0">
-                      <Calendar className="h-6 w-6 text-green-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-3xl font-bold text-green-500 mb-1">{stats.this_week}</p>
-                      <p className="text-sm text-muted-foreground font-medium leading-tight">Esta semana - últimos 7 días</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column - Priority Hierarchy */}
-        <div className="space-y-6">
-          <h3 className="text-lg font-semibold mb-4 text-muted-foreground">Por prioridad</h3>
-          
-          {/* Critical - Largest, most prominent */}
+      {/* Section 1: Resumen General */}
+      <div className="p-4 bg-background border border-border rounded-lg shadow-sm">
+        <h3 className="text-lg font-semibold mb-4 text-foreground">Resumen General</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card 
-            className={`cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02] border-destructive/30 bg-destructive/5 ${filterPriority === 'critical' ? 'ring-2 ring-destructive/50' : ''}`}
-            onClick={() => handleCardClick('priority', 'critical')}
+            className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-gray-50 border-gray-200"
+            onClick={() => handleCardClick('total')}
           >
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-destructive/20 rounded-full flex-shrink-0">
-                  <ShieldAlert className="h-7 w-7 text-destructive" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-4xl font-bold text-destructive mb-1">{stats.critical}</p>
-                  <p className="text-base font-semibold text-destructive/90 mb-1">Críticas</p>
-                  <p className="text-xs text-muted-foreground leading-tight">Requieren atención inmediata</p>
-                </div>
+            <div className="flex items-center gap-3">
+              <Bell className="h-6 w-6 text-gray-600" />
+              <div className="flex-1">
+                <p className="text-4xl font-bold text-gray-700 mb-1">{stats.total}</p>
+                <p className="text-sm text-muted-foreground">Total de notificaciones</p>
               </div>
-            </CardContent>
+            </div>
           </Card>
 
-          {/* High and Medium - Side by side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Card 
-              className={`cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02] border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-900/10 ${filterPriority === 'high' ? 'ring-2 ring-orange-500/50' : ''}`}
-              onClick={() => handleCardClick('priority', 'high')}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-3">
-                  <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full flex-shrink-0">
-                    <AlertTriangle className="h-6 w-6 text-orange-500" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-3xl font-bold text-orange-500 mb-1">{stats.high}</p>
-                    <p className="text-sm font-semibold text-orange-600 dark:text-orange-400 mb-1">Alta</p>
-                    <p className="text-xs text-muted-foreground leading-tight">Atención pronta</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <Card 
+            className={`p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-blue-50 border-blue-200 ${showUnreadOnly ? 'ring-2 ring-blue-500/50' : ''}`}
+            onClick={() => handleCardClick('unread')}
+          >
+            <div className="flex items-center gap-3">
+              <EyeOff className="h-6 w-6 text-blue-600" />
+              <div className="flex-1">
+                <p className={`text-4xl font-bold text-blue-600 mb-1 ${stats.unread ? 'animate-pulse' : ''}`}>
+                  {stats.unread}
+                </p>
+                <p className="text-sm text-muted-foreground">Sin leer - Requieren atención</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
 
-            <Card 
-              className={`cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-[1.02] border-yellow-200 dark:border-yellow-900/50 bg-yellow-50 dark:bg-yellow-900/10 ${filterPriority === 'medium' ? 'ring-2 ring-yellow-500/50' : ''}`}
-              onClick={() => handleCardClick('priority', 'medium')}
-            >
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-3">
-                  <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex-shrink-0">
-                    <AlertCircle className="h-6 w-6 text-yellow-500" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-3xl font-bold text-yellow-500 mb-1">{stats.medium}</p>
-                    <p className="text-sm font-semibold text-yellow-600 dark:text-yellow-400 mb-1">Media</p>
-                    <p className="text-xs text-muted-foreground leading-tight">Revisión rutinaria</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+      {/* Section 2: Por Tiempo */}
+      <div className="p-4 bg-background border border-border rounded-lg shadow-sm">
+        <h3 className="text-lg font-semibold mb-4 text-foreground">Por Tiempo</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card 
+            className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-green-50 border-green-200"
+            onClick={() => handleCardClick('today')}
+          >
+            <div className="flex items-center gap-3">
+              <Clock className="h-6 w-6 text-green-600" />
+              <div className="flex-1">
+                <p className="text-4xl font-bold text-green-600 mb-1">{stats.today}</p>
+                <p className="text-sm text-muted-foreground">Hoy - Últimas 24h</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card 
+            className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-emerald-50 border-emerald-200"
+            onClick={() => handleCardClick('week')}
+          >
+            <div className="flex items-center gap-3">
+              <Calendar className="h-6 w-6 text-emerald-600" />
+              <div className="flex-1">
+                <p className="text-4xl font-bold text-emerald-600 mb-1">{stats.this_week}</p>
+                <p className="text-sm text-muted-foreground">Esta semana - Últimos 7 días</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Section 3: Por Prioridad */}
+      <div className="p-4 bg-background border border-border rounded-lg shadow-sm">
+        <h3 className="text-lg font-semibold mb-4 text-foreground">Por Prioridad</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card 
+            className={`p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-red-50 border-red-200 ${filterPriority === 'critical' ? 'ring-2 ring-red-500/50' : ''}`}
+            onClick={() => handleCardClick('priority', 'critical')}
+          >
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="h-6 w-6 text-red-600" />
+              <div className="flex-1">
+                <p className={`text-4xl font-bold text-red-600 mb-1 ${stats.critical ? 'animate-pulse' : ''}`}>
+                  {stats.critical}
+                </p>
+                <p className="text-sm text-muted-foreground">Críticas - Acción inmediata</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card 
+            className={`p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-orange-50 border-orange-200 ${filterPriority === 'high' ? 'ring-2 ring-orange-500/50' : ''}`}
+            onClick={() => handleCardClick('priority', 'high')}
+          >
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="h-6 w-6 text-orange-600" />
+              <div className="flex-1">
+                <p className={`text-4xl font-bold text-orange-600 mb-1 ${stats.high ? 'animate-pulse' : ''}`}>
+                  {stats.high}
+                </p>
+                <p className="text-sm text-muted-foreground">Alta - Revisar pronto</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card 
+            className={`p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-[1.02] bg-yellow-50 border-yellow-200 ${filterPriority === 'medium' ? 'ring-2 ring-yellow-500/50' : ''}`}
+            onClick={() => handleCardClick('priority', 'medium')}
+          >
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-6 w-6 text-yellow-600" />
+              <div className="flex-1">
+                <p className="text-4xl font-bold text-yellow-600 mb-1">{stats.medium}</p>
+                <p className="text-sm text-muted-foreground">Media - Sin urgencia</p>
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
 

@@ -10,8 +10,8 @@ interface User {
 }
 
 export const useFollowersModal = (userId: string) => {
-  const [followers, setFollowers] = useState<User[]>([]);
-  const [following, setFollowing] = useState<User[]>([]);
+  const [followers, setFollowers] = useState<any[]>([]);
+  const [following, setFollowing] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const { getFollowers, getFollowing } = useFollows(userId);
@@ -20,10 +20,10 @@ export const useFollowersModal = (userId: string) => {
     setLoading(true);
     try {
       const data = await getFollowers(userId);
-      // Type assertion to handle the complex return type
-      setFollowers((data as any) || []);
+      setFollowers(data || []);
     } catch (error) {
       console.error('Error fetching followers:', error);
+      setFollowers([]);
     } finally {
       setLoading(false);
     }
@@ -33,10 +33,10 @@ export const useFollowersModal = (userId: string) => {
     setLoading(true);
     try {
       const data = await getFollowing(userId);
-      // Type assertion to handle the complex return type  
-      setFollowing((data as any) || []);
+      setFollowing(data || []);
     } catch (error) {
       console.error('Error fetching following:', error);
+      setFollowing([]);
     } finally {
       setLoading(false);
     }

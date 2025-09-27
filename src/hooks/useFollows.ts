@@ -95,7 +95,7 @@ export function useFollows(targetUserId?: string) {
           toast.error('Ya sigues a este usuario');
         } else {
           console.error('Error following user:', error);
-          toast.error('Error al seguir usuario');
+          toast.error(`Error al seguir usuario: ${error.message}`);
         }
         return;
       }
@@ -129,7 +129,7 @@ export function useFollows(targetUserId?: string) {
 
       if (error) {
         console.error('Error unfollowing user:', error);
-        toast.error('Error al dejar de seguir');
+        toast.error(`Error al dejar de seguir: ${error.message}`);
         return;
       }
 
@@ -160,28 +160,45 @@ export function useFollows(targetUserId?: string) {
   // Get followers list
   const getFollowers = async (userId: string) => {
     try {
-      const { data, error } = await supabase
+      // First get the follow relationships
+      const { data: followsData, error: followsError } = await supabase
         .from('follows')
-        .select(`
-          id,
-          created_at,
-          follower:profiles!follows_follower_id_fkey(
-            user_id,
-            username,
-            display_name,
-            avatar_url,
-            is_verified
-          )
-        `)
+        .select('id, created_at, follower_id')
         .eq('following_id', userId)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching followers:', error);
+      if (followsError) {
+        console.error('Error fetching follow relationships:', followsError);
         return [];
       }
 
-      return data || [];
+      if (!followsData || followsData.length === 0) {
+        return [];
+      }
+
+      // Then get the profile data for each follower
+      const followerIds = followsData.map(f => f.follower_id);
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('user_id, username, display_name, avatar_url, is_verified')
+        .in('user_id', followerIds);
+
+      if (profilesError) {
+        console.error('Error fetching follower profiles:', profilesError);
+        return [];
+      }
+
+      // Combine the data
+      const result = followsData.map(follow => {
+        const profile = profilesData?.find(p => p.user_id === follow.follower_id);
+        return {
+          id: follow.id,
+          created_at: follow.created_at,
+          follower: profile || null
+        };
+      }).filter(item => item.follower !== null);
+
+      return result;
     } catch (error) {
       console.error('Error fetching followers:', error);
       return [];
@@ -191,28 +208,45 @@ export function useFollows(targetUserId?: string) {
   // Get following list  
   const getFollowing = async (userId: string) => {
     try {
-      const { data, error } = await supabase
+      // First get the follow relationships
+      const { data: followsData, error: followsError } = await supabase
         .from('follows')
-        .select(`
-          id,
-          created_at,
-          following:profiles!follows_following_id_fkey(
-            user_id,
-            username,
-            display_name,
-            avatar_url,
-            is_verified
-          )
-        `)
+        .select('id, created_at, following_id')
         .eq('follower_id', userId)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching following:', error);
+      if (followsError) {
+        console.error('Error fetching follow relationships:', followsError);
         return [];
       }
 
-      return data || [];
+      if (!followsData || followsData.length === 0) {
+        return [];
+      }
+
+      // Then get the profile data for each following
+      const followingIds = followsData.map(f => f.following_id);
+      const { data: profilesData, error: profilesError } = await supabase
+        .from('profiles')
+        .select('user_id, username, display_name, avatar_url, is_verified')
+        .in('user_id', followingIds);
+
+      if (profilesError) {
+        console.error('Error fetching following profiles:', profilesError);
+        return [];
+      }
+
+      // Combine the data
+      const result = followsData.map(follow => {
+        const profile = profilesData?.find(p => p.user_id === follow.following_id);
+        return {
+          id: follow.id,
+          created_at: follow.created_at,
+          following: profile || null
+        };
+      }).filter(item => item.following !== null);
+
+      return result;
     } catch (error) {
       console.error('Error fetching following:', error);
       return [];

@@ -20,14 +20,22 @@ interface FollowersModalProps {
   initialTab?: 'followers' | 'following';
 }
 
-interface UserItem {
-  id: string;
+interface ProfileData {
   user_id: string;
   username: string;
   display_name?: string;
   avatar_url?: string;
   is_verified: boolean;
 }
+
+interface FollowData {
+  id: string;
+  created_at: string;
+  follower?: ProfileData | null;
+  following?: ProfileData | null;
+}
+
+type TabValue = 'followers' | 'following';
 
 export function FollowersModal({ 
   open, 
@@ -40,30 +48,25 @@ export function FollowersModal({
   const navigate = useNavigate();
   const { getFollowers, getFollowing } = useFollows();
   
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const [followers, setFollowers] = useState<any[]>([]);
-  const [following, setFollowing] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<TabValue>(initialTab);
+  const [followers, setFollowers] = useState<FollowData[]>([]);
+  const [following, setFollowing] = useState<FollowData[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const loadFollowers = async () => {
+  const loadData = async (tab: TabValue) => {
     setLoading(true);
     try {
-      const data = await getFollowers(userId);
-      setFollowers(data);
+      const data = tab === 'followers' 
+        ? await getFollowers(userId) 
+        : await getFollowing(userId);
+      
+      if (tab === 'followers') {
+        setFollowers(data as FollowData[]);
+      } else {
+        setFollowing(data as FollowData[]);
+      }
     } catch (error) {
-      console.error('Error loading followers:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadFollowing = async () => {
-    setLoading(true);
-    try {
-      const data = await getFollowing(userId);
-      setFollowing(data);
-    } catch (error) {
-      console.error('Error loading following:', error);
+      console.error(`Error loading ${tab}:`, error);
     } finally {
       setLoading(false);
     }
@@ -71,16 +74,14 @@ export function FollowersModal({
 
   useEffect(() => {
     if (open) {
-      if (activeTab === 'followers') {
-        loadFollowers();
-      } else {
-        loadFollowing();
-      }
+      loadData(activeTab);
     }
   }, [open, activeTab, userId]);
 
-  const UserListItem = ({ userData, type }: { userData: any, type: 'follower' | 'following' }) => {
+  const UserListItem = ({ userData, type }: { userData: FollowData, type: 'follower' | 'following' }) => {
     const userInfo = type === 'follower' ? userData.follower : userData.following;
+    
+    if (!userInfo) return null;
     
     const handleUserClick = () => {
       onOpenChange(false);
@@ -162,7 +163,7 @@ export function FollowersModal({
           Modal para ver seguidores y usuarios seguidos por @{username}
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab as any} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="followers" className="text-sm">
               Seguidores ({followers.length})

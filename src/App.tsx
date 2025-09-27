@@ -14,6 +14,10 @@ import ProfileRedirect from "./components/profile/ProfileRedirect";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import { AdminDashboardSkeleton, LoadingSkeleton } from "@/components/ui/skeletons";
 
+// PWA Components
+import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
+import { OfflineIndicator } from "@/components/pwa/OfflineIndicator";
+
 // Lazy load heavy components
 const AdminPanel = lazy(() => import("@/components/admin/AdminPanel").then(module => ({ default: module.AdminPanel })));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -103,6 +107,10 @@ const App = () => {
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              
+              {/* PWA Components */}
+              <PWAInstallPrompt />
+              <OfflineIndicator />
             </BrowserRouter>
           </TooltipProvider>
         </AuthProvider>

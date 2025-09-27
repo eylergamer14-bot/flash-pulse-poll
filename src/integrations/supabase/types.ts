@@ -116,6 +116,54 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_trail: {
+        Row: {
+          action_type: string
+          additional_context: Json | null
+          admin_user_id: string
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          new_values: Json | null
+          old_values: Json | null
+          risk_assessment: string | null
+          session_id: string | null
+          target_id: string | null
+          target_resource: string
+          user_agent: string | null
+        }
+        Insert: {
+          action_type: string
+          additional_context?: Json | null
+          admin_user_id: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          new_values?: Json | null
+          old_values?: Json | null
+          risk_assessment?: string | null
+          session_id?: string | null
+          target_id?: string | null
+          target_resource: string
+          user_agent?: string | null
+        }
+        Update: {
+          action_type?: string
+          additional_context?: Json | null
+          admin_user_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          new_values?: Json | null
+          old_values?: Json | null
+          risk_assessment?: string | null
+          session_id?: string | null
+          target_id?: string | null
+          target_resource?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       backup_schedules: {
         Row: {
           backup_scope: string
@@ -622,6 +670,45 @@ export type Database = {
           },
         ]
       }
+      performance_metrics: {
+        Row: {
+          created_at: string
+          id: string
+          measured_at: string
+          metric_category: string
+          metric_name: string
+          metric_value: number
+          tags: Json | null
+          threshold_critical: number | null
+          threshold_warning: number | null
+          unit: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          measured_at?: string
+          metric_category: string
+          metric_name: string
+          metric_value: number
+          tags?: Json | null
+          threshold_critical?: number | null
+          threshold_warning?: number | null
+          unit?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          measured_at?: string
+          metric_category?: string
+          metric_name?: string
+          metric_value?: number
+          tags?: Json | null
+          threshold_critical?: number | null
+          threshold_warning?: number | null
+          unit?: string | null
+        }
+        Relationships: []
+      }
       poll_analytics_events: {
         Row: {
           country_code: string | null
@@ -908,6 +995,114 @@ export type Database = {
           request_type?: string
           success?: boolean
           tokens_used?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      real_time_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_read: boolean | null
+          is_resolved: boolean | null
+          message: string
+          metadata: Json | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          source_id: string | null
+          source_table: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_resolved?: boolean | null
+          message: string
+          metadata?: Json | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          source_id?: string | null
+          source_table?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_resolved?: boolean | null
+          message?: string
+          metadata?: Json | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          source_id?: string | null
+          source_table?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      security_events: {
+        Row: {
+          created_at: string
+          description: string
+          event_type: string
+          id: string
+          ip_address: unknown | null
+          is_resolved: boolean | null
+          location_data: Json | null
+          metadata: Json | null
+          resolved_at: string | null
+          resolved_by: string | null
+          risk_score: number | null
+          severity: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          event_type: string
+          id?: string
+          ip_address?: unknown | null
+          is_resolved?: boolean | null
+          location_data?: Json | null
+          metadata?: Json | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          risk_score?: number | null
+          severity: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          event_type?: string
+          id?: string
+          ip_address?: unknown | null
+          is_resolved?: boolean | null
+          location_data?: Json | null
+          metadata?: Json | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          risk_score?: number | null
+          severity?: string
+          updated_at?: string
+          user_agent?: string | null
           user_id?: string | null
         }
         Relationships: []
@@ -1544,6 +1739,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_system_health_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_system_performance_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1634,6 +1833,18 @@ export type Database = {
         Args: { campaign_uuid: string }
         Returns: Json
       }
+      log_audit_action: {
+        Args: {
+          p_action_type: string
+          p_additional_context?: Json
+          p_admin_user_id: string
+          p_new_values?: Json
+          p_old_values?: Json
+          p_target_id?: string
+          p_target_resource: string
+        }
+        Returns: string
+      }
       log_system_event: {
         Args: {
           p_details?: Json
@@ -1715,6 +1926,17 @@ export type Database = {
           p_metadata?: Json
           p_metric_type: string
           p_metric_value: number
+        }
+        Returns: string
+      }
+      record_security_event: {
+        Args: {
+          p_description: string
+          p_event_type: string
+          p_metadata?: Json
+          p_risk_score?: number
+          p_severity: string
+          p_user_id?: string
         }
         Returns: string
       }

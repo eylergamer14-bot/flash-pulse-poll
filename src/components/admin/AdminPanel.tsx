@@ -65,6 +65,10 @@ import { MetricChart } from './MetricChart';
 import { UserMetricsDashboard } from './UserMetricsDashboard';
 import { AdminNotificationsPanel } from './AdminNotificationsPanel';
 import { AdminNotificationBell } from './AdminNotificationBell';
+import { AuditPanel } from './AuditPanel';
+import { SecurityDashboard } from './SecurityDashboard';
+import { AdvancedLogsPanel } from './AdvancedLogsPanel';
+import { PerformancePanel } from './PerformancePanel';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { useSystemSecurity } from '@/hooks/useSystemSecurity';
 import { supabase } from '@/integrations/supabase/client';
@@ -228,6 +232,10 @@ export const AdminPanel = () => {
         { id: "analytics", label: "Analytics", icon: BarChart3 },
         { id: "reports", label: "Reportes", icon: FileText },
         { id: "monitoring", label: "Monitoreo", icon: Monitor },
+        { id: "audit", label: "Auditoría", icon: Shield },
+        { id: "security", label: "Seguridad", icon: AlertTriangle },
+        { id: "logs", label: "Logs Avanzados", icon: FileText },
+        { id: "performance", label: "Performance", icon: Activity },
       ]
     },
     {
@@ -823,6 +831,18 @@ export const AdminPanel = () => {
 
       case 'notifications':
         return <AdminNotificationsPanel />;
+
+      case 'audit':
+        return <AuditPanel />;
+
+      case 'security':
+        return <SecurityDashboard />;
+
+      case 'logs':
+        return <AdvancedLogsPanel />;
+
+      case 'performance':
+        return <PerformancePanel />;
 
       case 'settings':
         return (

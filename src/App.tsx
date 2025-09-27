@@ -16,6 +16,7 @@ import Privacidad from "./pages/legal/Privacidad";
 import Licencia from "./pages/legal/Licencia";
 import Settings from "./pages/Settings";
 import Subscription from "./pages/Subscription";
+import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
             <Route path="/profile/:username" element={<UserProfile />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/subscription" element={<Subscription />} />
+            <Route path="/subscription/success" element={<SubscriptionSuccess />} />
             
             {/* Legal Pages */}
             <Route path="/legal/terminos" element={<Terminos />} />

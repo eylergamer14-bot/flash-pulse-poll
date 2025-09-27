@@ -2061,7 +2061,7 @@ export type Database = {
       }
       increment_shares_count: {
         Args: { poll_id: string }
-        Returns: number
+        Returns: undefined
       }
       increment_template_usage: {
         Args: { template_id: string }

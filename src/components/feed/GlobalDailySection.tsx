@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { 
   Globe, 
   Clock, 
@@ -198,11 +199,13 @@ export function GlobalDailySection({
                 size="sm"
                 onClick={onLike}
                 disabled={isGuest}
-                className={`${
+                className={cn(
+                  "transition-colors",
                   poll.user_like 
                     ? 'text-red-500 hover:text-red-600' 
-                    : 'text-muted-foreground hover:text-red-500'
-                } ${isGuest ? 'opacity-50' : ''}`}
+                    : 'text-muted-foreground hover:text-red-500',
+                  isGuest && 'opacity-50 cursor-not-allowed'
+                )}
               >
                 <Heart className={`w-5 h-5 mr-2 ${poll.user_like ? 'fill-current' : ''}`} />
                 <span className="font-medium">{poll.likes_count}</span>
@@ -219,10 +222,11 @@ export function GlobalDailySection({
                   variant="ghost"
                   size="sm"
                   onClick={onViewMap}
-                  className="text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary transition-colors"
                 >
                   <MapPin className="w-5 h-5 mr-2" />
-                  Ver en Mapa
+                  <span className="hidden sm:inline">Ver en Mapa</span>
+                  <span className="sm:hidden">Mapa</span>
                 </Button>
               )}
             </div>
@@ -232,9 +236,13 @@ export function GlobalDailySection({
               title={poll.title}
               description={poll.description}
             >
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-muted-foreground hover:text-primary transition-colors"
+              >
                 <Share2 className="w-5 h-5 mr-2" />
-                Compartir
+                <span className="hidden sm:inline">Compartir</span>
               </Button>
             </ShareModal>
           </div>

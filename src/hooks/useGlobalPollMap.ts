@@ -16,9 +16,11 @@ interface MapData {
   poll: {
     id: string;
     title: string;
+    votes_count: number;
     options: Array<{
       id: string;
       text: string;
+      votes_count: number;
     }>;
   } | null;
 }

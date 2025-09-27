@@ -16,6 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useGeolocation } from '@/hooks/useGeolocation';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { PostVoteInsight } from '@/components/rayo/PostVoteInsight';
 import { CommentsModal } from '@/components/comments/CommentsModal';
@@ -23,7 +24,7 @@ import { ShareModal } from '@/components/share/ShareModal';
 
 interface GlobalDailySectionProps {
   poll: PollContent;
-  onVote: (optionId: string) => void;
+  onVote: (optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => void;
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
@@ -44,16 +45,41 @@ export function GlobalDailySection({
   const [voteSuccessful, setVoteSuccessful] = useState<boolean>(
     poll.user_vote?.option_id ? true : false
   );
+  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
+  
   const { isGuest } = useAuth();
+  const { requestLocation, getLocationInfo } = useGeolocation();
   
   const hasVoted = selectedOption !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   
-  const handleVote = (optionId: string) => {
+  const handleVote = async (optionId: string) => {
     if (hasVoted) return;
+    
     setSelectedOption(optionId);
     setVoteSuccessful(true);
-    onVote(optionId);
+    
+    // Try to get user location for global polls
+    setIsRequestingLocation(true);
+    try {
+      const coords = await requestLocation();
+      if (coords) {
+        const locationInfo = await getLocationInfo(coords.latitude, coords.longitude);
+        onVote(optionId, {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          country_code: locationInfo?.countryCode || undefined,
+          city: locationInfo?.city || undefined
+        });
+      } else {
+        onVote(optionId);
+      }
+    } catch (error) {
+      console.log('Location not available, voting without location:', error);
+      onVote(optionId);
+    } finally {
+      setIsRequestingLocation(false);
+    }
   };
 
   const getVotePercentage = (votes: number) => {
@@ -136,8 +162,8 @@ export function GlobalDailySection({
                   key={option.id}
                   className={`vote-option ${isSelected ? 'selected' : ''} ${
                     hasVoted ? 'results' : ''
-                  }`}
-                  onClick={() => !hasVoted && handleVote(option.id)}
+                  } ${isRequestingLocation ? 'opacity-50 cursor-wait' : ''}`}
+                  onClick={() => !hasVoted && !isRequestingLocation && handleVote(option.id)}
                 >
                   {showPercentage && (
                     <div

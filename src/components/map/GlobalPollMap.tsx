@@ -319,6 +319,59 @@ export const GlobalPollMap: React.FC<GlobalPollMapProps> = ({ className }) => {
     );
   }
 
+  // Show message when poll exists but no votes with location
+  const hasVotesWithLocation = mapData.votes.length > 0;
+  
+  if (!hasVotesWithLocation) {
+    return (
+      <Card className={className}>
+        <div className="p-4">
+          <div className="mb-4">
+            <h3 className="font-semibold text-lg">{mapData.poll.title}</h3>
+            <p className="text-sm text-muted-foreground">
+              {mapData.poll.votes_count || 0} votos totales
+            </p>
+          </div>
+          
+          <div className="mb-4">
+            <div className="flex flex-wrap gap-2">
+              {mapData.poll.options.map((option, index) => (
+                <div key={option.id} className="flex items-center gap-2 text-xs">
+                  <div 
+                    className="w-3 h-3 rounded-full"
+                    style={{
+                      backgroundColor: `hsl(${(index * 137.5) % 360}, 50%, 50%)`
+                    }}
+                  />
+                  <span>{option.text}</span>
+                  <span className="text-muted-foreground">({option.votes_count || 0})</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        
+        <div 
+          ref={mapContainer} 
+          className="h-96 w-full rounded-b-lg relative" 
+          style={{ minHeight: '384px' }}
+          data-map-container
+        >
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-background/50 to-background/80 rounded-b-lg">
+            <MapPin className="h-16 w-16 text-muted-foreground mb-4" />
+            <h4 className="font-semibold mb-2">Esperando votos con ubicación</h4>
+            <p className="text-sm text-muted-foreground mb-4 max-w-md">
+              Los votos aparecerán en el mapa cuando los usuarios permitan compartir su ubicación al votar.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              💡 Anima a los usuarios a activar la ubicación para ver el mapa global
+            </p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className={className}>
       <div className="p-4">

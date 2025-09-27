@@ -152,7 +152,7 @@ function HomeContent() {
     return () => window.removeEventListener('guest-conversion-needed', handleConversion);
   }, []);
 
-  const handleVote = async (pollId: string, optionId: string) => {
+  const handleVote = async (pollId: string, optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => {
     try {
       if (isGuest) {
         recordVote();
@@ -160,13 +160,13 @@ function HomeContent() {
         updateGuestProgress(guestProgress.votesUsed + 1);
       }
       
-      // Get user location if available
-      let userLocation = null;
-      if (navigator.geolocation) {
+      // Use provided location or try to get it automatically
+      let finalLocation = userLocation;
+      if (!finalLocation && navigator.geolocation) {
         try {
           const { useUserLocation } = await import('@/hooks/useUserLocation');
           const locationHook = useUserLocation();
-          userLocation = await locationHook.requestLocation();
+          finalLocation = await locationHook.requestLocation();
         } catch (locationError) {
           console.log('Location not available:', locationError);
         }
@@ -174,9 +174,9 @@ function HomeContent() {
       
       // Use appropriate vote function based on poll type
       if (globalDaily && globalDaily.id === pollId) {
-        await voteGlobal(pollId, optionId, userLocation);
+        await voteGlobal(pollId, optionId, finalLocation);
       } else {
-        await voteInfinite(pollId, optionId, userLocation);
+        await voteInfinite(pollId, optionId, finalLocation);
       }
     } catch (error) {
       console.error('Error voting:', error);
@@ -231,7 +231,7 @@ function HomeContent() {
           </div>}
 
         {/* Global Daily Section - hide during search */}
-        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={optionId => handleVote(globalDaily.id, optionId)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} onViewMap={() => setActiveTab('map')} />}
+        {!isSearching && globalDaily && <GlobalDailySection poll={globalDaily} onVote={(optionId, userLocation) => handleVote(globalDaily.id, optionId, userLocation)} onLike={() => handleLike(globalDaily.id)} onComment={() => handleComment(globalDaily.id)} onShare={() => handleShare(globalDaily.id)} onViewMap={() => setActiveTab('map')} />}
 
         {/* Community Feed */}
         <section>

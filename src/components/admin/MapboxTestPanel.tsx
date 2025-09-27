@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapDebugPanel } from '@/components/map/MapDebugPanel';
 import { GlobalPollMap } from '@/components/map/GlobalPollMap';
+import { MapboxTestDataPanel } from './MapboxTestDataPanel';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 export const MapboxTestPanel: React.FC = () => {
@@ -18,6 +19,8 @@ export const MapboxTestPanel: React.FC = () => {
           <GlobalPollMap />
         </CardContent>
       </Card>
+      
+      <MapboxTestDataPanel />
       
       <MapDebugPanel />
     </div>

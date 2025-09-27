@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Share2, Globe, Clock, Crown } from "lucide-react";
+import { Heart, MessageCircle, Share2, Globe, Clock, Crown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { GlobalDailyPoll, PollOption } from "@/types/feedTypes";
+import { useGeolocation } from "@/hooks/useGeolocation";
 
 interface GlobalDailyCardProps {
   poll: GlobalDailyPoll;
-  onVote: (optionId: string) => void;
+  onVote: (optionId: string, userLocation?: { latitude: number; longitude: number; country_code?: string; city?: string }) => void;
   onLike: () => void;
   onComment: () => void;
   onShare: () => void;
@@ -26,15 +27,38 @@ export const GlobalDailyCard = ({
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
   );
+  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
   
+  const { requestLocation, getLocationInfo } = useGeolocation();
   const totalVotes = poll.options.reduce((sum, option) => sum + (option.votes_count || 0), 0);
   const hasVoted = !!poll.user_vote;
   
-  const handleVote = (optionId: string) => {
+  const handleVote = async (optionId: string) => {
     if (hasVoted) return;
     
     setSelectedOption(optionId);
-    onVote(optionId);
+    
+    // Try to get user location for global polls
+    setIsRequestingLocation(true);
+    try {
+      const coords = await requestLocation();
+      if (coords) {
+        const locationInfo = await getLocationInfo(coords.latitude, coords.longitude);
+        onVote(optionId, {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          country_code: locationInfo?.countryCode || undefined,
+          city: locationInfo?.city || undefined
+        });
+      } else {
+        onVote(optionId);
+      }
+    } catch (error) {
+      console.log('Location not available, voting without location:', error);
+      onVote(optionId);
+    } finally {
+      setIsRequestingLocation(false);
+    }
   };
 
   const getVotePercentage = (votes: number) => {
@@ -114,12 +138,13 @@ export const GlobalDailyCard = ({
                 <button
                   key={option.id}
                   onClick={() => handleVote(option.id)}
-                  disabled={hasVoted}
+                  disabled={hasVoted || isRequestingLocation}
                   className={cn(
                     "relative overflow-hidden w-full text-left p-4 rounded-xl border-2 transition-all duration-300",
                     "bg-global-from/5 border-global-from/20 hover:border-global-from/40 hover:bg-global-from/10",
                     isSelected && "border-global-from bg-global-from/20 ring-2 ring-global-from/30",
-                    hasVoted && "cursor-default"
+                    hasVoted && "cursor-default",
+                    isRequestingLocation && "opacity-50 cursor-wait"
                   )}
                 >
                   {/* Progress bar */}
@@ -149,9 +174,24 @@ export const GlobalDailyCard = ({
             })}
           </div>
 
+          {/* Location encouragement */}
+          {!hasVoted && (
+            <div className="p-4 bg-global-from/10 border border-global-from/30 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <MapPin className="w-4 h-4 text-global-from" />
+                <p className="text-sm text-global-from font-medium">
+                  ¡Haz tu voto visible en el mapa mundial!
+                </p>
+              </div>
+              <p className="text-xs text-global-from/80">
+                Cuando votes, puedes permitir acceso a tu ubicación para que tu voto aparezca en el mapa global y veas cómo vota el mundo.
+              </p>
+            </div>
+          )}
+          
           {/* Encouragement for guests */}
           {isGuest && !hasVoted && (
-            <div className="p-4 bg-global-from/10 border border-global-from/30 rounded-lg">
+            <div className="p-4 bg-global-from/10 border border-global-from/30 rounded-lg mt-3">
               <p className="text-sm text-global-from font-medium">
                 🌍 <strong>Your voice matters!</strong> As our guest, you can vote on this global question and join the worldwide conversation.
               </p>

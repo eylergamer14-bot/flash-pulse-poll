@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { PollContent, PollOption, User, Vote, Like } from '@/types/feedTypes';
+import { useGeolocation } from '@/hooks/useGeolocation';
 
 export function usePolls() {
   const [polls, setPolls] = useState<PollContent[]>([]);
@@ -10,6 +11,44 @@ export function usePolls() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+  const { getLocationInfo } = useGeolocation();
+
+  // Get optional location for voting (non-blocking)
+  const getOptionalLocation = async () => {
+    try {
+      // Try to get location without blocking the vote
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('Geolocation not supported'));
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: 5000, // Short timeout - don't wait too long
+          maximumAge: 600000 // 10 minutes cache
+        });
+      });
+
+      const coords = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
+
+      // Get location info
+      const locationInfo = await getLocationInfo(coords.latitude, coords.longitude);
+      
+      return {
+        ...coords,
+        country_code: locationInfo.countryCode,
+        city: locationInfo.city
+      };
+    } catch (error) {
+      // Silent fail - location is optional
+      console.log('Optional location capture failed:', error);
+      return null;
+    }
+  };
 
   // Helper function to patch a specific poll in state
   const patchPoll = useCallback((pollId: string, updates: Partial<any>) => {
@@ -195,6 +234,9 @@ export function usePolls() {
         }
       }
 
+      // Try to get optional location (non-blocking)
+      const locationData = await getOptionalLocation();
+
       // Optimistic update - only update user_vote, counters will be handled by DB triggers
       const updatePoll = (poll: PollContent) => {
         if (poll.id === pollId) {
@@ -217,14 +259,24 @@ export function usePolls() {
         setGlobalDaily(prev => prev ? updatePoll(prev) as any : null);
       }
 
+      const voteData: any = {
+        poll_id: pollId,
+        option_id: optionId,
+        user_id: user?.id,
+        device_id: !user ? deviceId : null,
+      };
+
+      // Add location data if available
+      if (locationData) {
+        voteData.latitude = locationData.latitude;
+        voteData.longitude = locationData.longitude;
+        voteData.country_code = locationData.country_code;
+        voteData.city = locationData.city;
+      }
+
       const { error } = await supabase
         .from('votes')
-        .insert({
-          poll_id: pollId,
-          option_id: optionId,
-          user_id: user?.id,
-          device_id: !user ? deviceId : null,
-        });
+        .insert(voteData);
 
       if (error) throw error;
 

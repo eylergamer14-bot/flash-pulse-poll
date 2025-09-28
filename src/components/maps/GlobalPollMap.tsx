@@ -24,6 +24,17 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { voteData, loading: dataLoading, error } = useMapData(pollId);
 
+  // Debug pollId and data
+  console.log('🗺️ GlobalPollMap Debug:', {
+    pollId,
+    hasToken: !!mapboxToken,
+    isConfigured: isMapboxConfigured,
+    tokenLoading,
+    dataLoading,
+    voteDataLength: voteData?.length || 0,
+    error
+  });
+
   // Helper function to get color for each option
   const getOptionColor = (optionText: string, index: number) => {
     const colors = [
@@ -222,6 +233,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   }
 
   if (!pollId) {
+    console.log('🗺️ No pollId provided');
     return (
       <Card>
         <CardHeader>
@@ -230,6 +242,11 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             Elige una encuesta para ver los votos geolocalizados en el mapa.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <Button onClick={() => window.location.reload()} variant="outline">
+            Recargar Página
+          </Button>
+        </CardContent>
       </Card>
     );
   }
@@ -261,6 +278,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   }
 
   if (!voteData || voteData.length === 0) {
+    console.log('🗺️ No vote data available');
     return (
       <Card>
         <CardHeader>
@@ -269,6 +287,15 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             Aún no hay votos con geolocalización para esta encuesta.
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <div className="text-sm text-muted-foreground space-y-2">
+            <p>Poll ID: {pollId}</p>
+            <p>Loading: {dataLoading ? 'Sí' : 'No'}</p>
+            <Button onClick={() => window.location.reload()} variant="outline">
+              Recargar Datos
+            </Button>
+          </div>
+        </CardContent>
       </Card>
     );
   }
@@ -312,8 +339,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       </div>
 
       <div className={`grid grid-cols-1 gap-4 h-[600px] ${viewMode === 'markers' ? 'lg:grid-cols-1' : 'lg:grid-cols-2'}`}>
-        {/* Map Section */}
-        <div className="relative">
+        {/* Map Section - Always visible */}
+        <div className={`relative ${viewMode === 'stats' ? 'block' : 'col-span-full'}`}>
           <Card className="overflow-hidden h-full">
             <CardContent className="p-0 h-full relative">
               <div ref={mapContainer} className="w-full h-full min-h-[500px]" style={{ height: '100%' }} />

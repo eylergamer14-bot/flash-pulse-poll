@@ -92,70 +92,70 @@ export const MapStatsPanel = ({ voteData, onFilterOption, selectedOption }: MapS
   };
 
   return (
-    <div className="space-y-4">
-      {/* Resumen General */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <BarChart3 className="w-4 h-4" />
-            Resumen Global
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="space-y-1">
-              <p className="text-2xl font-bold text-primary">{stats.totalVotes}</p>
-              <p className="text-xs text-muted-foreground">Votos</p>
+    <div className="h-full overflow-y-auto">
+      <div className="space-y-3 p-1">
+        {/* Resumen General */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <BarChart3 className="w-4 h-4" />
+              Resumen Global
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="space-y-1">
+                <p className="text-xl font-bold text-primary">{stats.totalVotes}</p>
+                <p className="text-xs text-muted-foreground">Votos</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xl font-bold text-secondary">{stats.totalCountries}</p>
+                <p className="text-xs text-muted-foreground">Países</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xl font-bold text-accent">{stats.totalCities}</p>
+                <p className="text-xs text-muted-foreground">Ciudades</p>
+              </div>
             </div>
-            <div className="space-y-1">
-              <p className="text-2xl font-bold text-secondary">{stats.totalCountries}</p>
-              <p className="text-xs text-muted-foreground">Países</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-2xl font-bold text-accent">{stats.totalCities}</p>
-              <p className="text-xs text-muted-foreground">Ciudades</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Resultados por Opción */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center justify-between text-base">
-            <span className="flex items-center gap-2">
-              <Filter className="w-4 h-4" />
-              Por Opción
-            </span>
-            {selectedOption && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => onFilterOption?.(null)}
-                className="text-xs h-6 px-2"
-              >
-                Limpiar
-              </Button>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {stats.optionStats.map((stat, index) => (
-            <div key={stat.option} className="space-y-2">
-              <div className="flex items-center justify-between">
+        {/* Resultados por Opción */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2">
+                <Filter className="w-4 h-4" />
+                Resultados por Opción
+              </span>
+              {selectedOption && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => onFilterOption?.(null)}
+                  className="text-xs h-6 px-2"
+                >
+                  Limpiar
+                </Button>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-2">
+            {stats.optionStats.map((stat, index) => (
+              <div key={stat.option} className="space-y-1">
                 <Button
                   variant={selectedOption === stat.option ? "default" : "ghost"}
                   size="sm"
                   onClick={() => onFilterOption?.(selectedOption === stat.option ? null : stat.option)}
-                  className="h-auto p-2 justify-start text-left flex-1"
+                  className="h-auto p-2 justify-start text-left w-full"
                 >
                   <div className="flex items-center gap-2 w-full">
                     <div 
-                      className="w-3 h-3 rounded-full flex-shrink-0"
+                      className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                       style={{ backgroundColor: getOptionColor(index) }}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{stat.option}</p>
+                      <p className="text-xs font-medium truncate">{stat.option}</p>
                       <p className="text-xs text-muted-foreground">
                         {stat.count} votos • {stat.countries} países
                       </p>
@@ -165,68 +165,71 @@ export const MapStatsPanel = ({ voteData, onFilterOption, selectedOption }: MapS
                     </Badge>
                   </div>
                 </Button>
+                <Progress value={stat.percentage} className="h-1.5" />
               </div>
-              <Progress value={stat.percentage} className="h-2" />
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+            ))}
+          </CardContent>
+        </Card>
 
-      {/* Top Países */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Globe className="w-4 h-4" />
-            Top Países
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {stats.topCountries.map((country, index) => (
-            <div key={country.country} className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground w-4">
-                  {index + 1}
-                </span>
-                <span className="text-sm">{country.country}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{country.count}</span>
-                <Badge variant="outline" className="text-xs">
-                  {country.percentage.toFixed(1)}%
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+        {/* Top Países y Ciudades */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Top Países */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Globe className="w-4 h-4" />
+                Top Países
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 space-y-1.5">
+              {stats.topCountries.slice(0, 3).map((country, index) => (
+                <div key={country.country} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground w-3">
+                      {index + 1}
+                    </span>
+                    <span className="text-xs truncate">{country.country}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-medium">{country.count}</span>
+                    <Badge variant="outline" className="text-xs px-1">
+                      {country.percentage.toFixed(0)}%
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
 
-      {/* Top Ciudades */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MapPin className="w-4 h-4" />
-            Top Ciudades
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {stats.topCities.map((city, index) => (
-            <div key={city.city} className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground w-4">
-                  {index + 1}
-                </span>
-                <span className="text-sm">{city.city}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{city.count}</span>
-                <Badge variant="outline" className="text-xs">
-                  {city.percentage.toFixed(1)}%
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+          {/* Top Ciudades */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <MapPin className="w-4 h-4" />
+                Top Ciudades
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0 space-y-1.5">
+              {stats.topCities.slice(0, 3).map((city, index) => (
+                <div key={city.city} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground w-3">
+                      {index + 1}
+                    </span>
+                    <span className="text-xs truncate">{city.city}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-medium">{city.count}</span>
+                    <Badge variant="outline" className="text-xs px-1">
+                      {city.percentage.toFixed(0)}%
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 };

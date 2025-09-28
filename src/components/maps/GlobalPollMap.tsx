@@ -311,9 +311,9 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[600px]">
+      <div className={`grid grid-cols-1 gap-4 h-[600px] ${viewMode === 'markers' ? 'lg:grid-cols-1' : 'lg:grid-cols-2'}`}>
         {/* Map Section */}
-        <div className={`relative ${viewMode === 'markers' ? 'lg:col-span-4' : 'lg:col-span-3'}`}>
+        <div className="relative">
           <Card className="overflow-hidden h-full">
             <CardContent className="p-0 h-full relative">
               <div ref={mapContainer} className="w-full h-full min-h-[500px]" style={{ height: '100%' }} />
@@ -343,7 +343,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
         {/* Stats Panel - Only show in stats mode */}
         {viewMode === 'stats' && (
-          <div className="lg:col-span-1">
+          <div className="relative">
             {voteData.length > 0 ? (
               <MapStatsPanel
                 voteData={voteData}
@@ -351,7 +351,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
                 onFilterOption={setSelectedOption}
               />
             ) : (
-              <Card>
+              <Card className="h-full">
                 <CardContent className="p-6 text-center">
                   <Activity className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">

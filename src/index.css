@@ -256,4 +256,53 @@
   .rayo-gradient {
     background: linear-gradient(135deg, #007BFF 0%, #FFD600 100%);
   }
+  
+  /* Enhanced Map Markers */
+  .enhanced-marker {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .enhanced-marker:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  
+  /* Enhanced Map Popups */
+  .mapboxgl-popup-content {
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    border: 1px solid hsl(var(--border));
+    font-family: inherit;
+  }
+  
+  .mapboxgl-popup-tip {
+    border-top-color: hsl(var(--background));
+  }
+  
+  .enhanced-popup .mapboxgl-popup-content {
+    padding: 0;
+    min-width: 200px;
+  }
+  
+  /* Map Legend Styles */
+  .map-legend {
+    backdrop-filter: blur(10px);
+    background: hsla(var(--background), 0.95);
+  }
+  
+  /* Map Stats Panel Animations */
+  .stats-panel-enter {
+    animation: slideInRight 0.3s ease-out;
+  }
+  
+  @keyframes slideInRight {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
 }

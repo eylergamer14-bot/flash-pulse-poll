@@ -1,11 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { useMapData } from '@/hooks/useMapData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { LoadingSkeleton } from '@/components/ui/skeletons';
+import { MapStatsPanel } from './MapStatsPanel';
+import { MapLegend } from './MapLegend';
+import { BarChart3, Map, Activity, Globe } from 'lucide-react';
 
 interface GlobalPollMapProps {
   pollId?: string;
@@ -14,19 +18,122 @@ interface GlobalPollMapProps {
 export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
+  const markers = useRef<mapboxgl.Marker[]>([]);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'markers' | 'stats'>('markers');
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { voteData, loading: dataLoading, error } = useMapData(pollId);
 
-  // Debug logging
-  console.log('🗺️ GlobalPollMap Debug:', {
-    pollId,
-    mapboxToken: mapboxToken ? `${mapboxToken.substring(0, 10)}...` : 'No token',
-    isMapboxConfigured,
-    tokenLoading,
-    dataLoading,
-    voteDataLength: voteData?.length || 0,
-    error
-  });
+  // Helper function to get color for each option
+  const getOptionColor = (optionText: string, index: number) => {
+    const colors = [
+      '#3b82f6', // blue
+      '#ef4444', // red  
+      '#10b981', // green
+      '#f59e0b', // yellow
+      '#8b5cf6', // purple
+      '#ec4899', // pink
+    ];
+    return colors[index % colors.length];
+  };
+
+  // Filter vote data based on selected option
+  const filteredVoteData = selectedOption 
+    ? voteData.filter(vote => vote.option_text === selectedOption)
+    : voteData;
+
+  // Clear existing markers
+  const clearMarkers = () => {
+    markers.current.forEach(marker => marker.remove());
+    markers.current = [];
+  };
+
+  // Add enhanced markers to map
+  const addMarkersToMap = () => {
+    if (!map.current || !voteData.length) return;
+
+    clearMarkers();
+
+    // Get unique options for coloring
+    const uniqueOptions = [...new Set(voteData.map(vote => vote.option_text))];
+
+    filteredVoteData.forEach((vote) => {
+      if (vote.latitude && vote.longitude) {
+        const optionIndex = uniqueOptions.indexOf(vote.option_text);
+        const color = getOptionColor(vote.option_text, optionIndex);
+
+        // Create enhanced marker element
+        const el = document.createElement('div');
+        el.className = 'vote-marker enhanced-marker';
+        el.style.cssText = `
+          background: ${color};
+          width: 14px;
+          height: 14px;
+          border-radius: 50%;
+          border: 2px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+          cursor: pointer;
+          transition: all 0.2s ease;
+          position: relative;
+        `;
+
+        // Add hover effects
+        el.addEventListener('mouseenter', () => {
+          el.style.transform = 'scale(1.2)';
+          el.style.zIndex = '1000';
+        });
+        
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'scale(1)';
+          el.style.zIndex = '1';
+        });
+
+        // Create enhanced popup with more information
+        const timeAgo = new Date(vote.created_at).toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: false,
+          className: 'enhanced-popup'
+        })
+          .setHTML(`
+            <div class="p-3 min-w-[200px]">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-3 h-3 rounded-full" style="background: ${color}"></div>
+                <p class="font-semibold text-sm">${vote.option_text}</p>
+              </div>
+              <div class="space-y-1 text-xs text-gray-600">
+                <div class="flex items-center justify-between">
+                  <span>📍 Ubicación:</span>
+                  <span class="font-medium">${vote.city || 'Desconocida'}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>🌍 País:</span>
+                  <span class="font-medium">${vote.country || 'Desconocido'}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>⏰ Hora:</span>
+                  <span class="font-medium">${timeAgo}</span>
+                </div>
+              </div>
+            </div>
+          `);
+
+        // Add marker to map and store reference
+        const marker = new mapboxgl.Marker(el)
+          .setLngLat([vote.longitude, vote.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+
+        markers.current.push(marker);
+      }
+    });
+  };
 
   useEffect(() => {
     if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) return;
@@ -60,46 +167,24 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       });
     });
 
-    // Add vote markers when data is available
-    if (voteData && voteData.length > 0) {
-      voteData.forEach((vote) => {
-        if (vote.latitude && vote.longitude) {
-          // Create marker element
-          const el = document.createElement('div');
-          el.className = 'vote-marker';
-          el.style.cssText = `
-            background: hsl(var(--primary));
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            border: 2px solid white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            cursor: pointer;
-          `;
-
-          // Create popup
-          const popup = new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`
-              <div class="p-2">
-                <p class="font-medium text-sm">${vote.option_text}</p>
-                <p class="text-xs text-muted-foreground">${vote.city || 'Ubicación desconocida'}</p>
-              </div>
-            `);
-
-          // Add marker to map
-          new mapboxgl.Marker(el)
-            .setLngLat([vote.longitude, vote.latitude])
-            .setPopup(popup)
-            .addTo(map.current!);
-        }
-      });
-    }
+    // Add markers when map is ready
+    map.current.on('load', () => {
+      addMarkersToMap();
+    });
 
     // Cleanup
     return () => {
+      clearMarkers();
       map.current?.remove();
     };
-  }, [mapboxToken, isMapboxConfigured, voteData]);
+  }, [mapboxToken, isMapboxConfigured]);
+
+  // Update markers when data or filter changes
+  useEffect(() => {
+    if (map.current && map.current.loaded()) {
+      addMarkersToMap();
+    }
+  }, [voteData, selectedOption]);
 
   if (tokenLoading || dataLoading) {
     return (
@@ -174,18 +259,122 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             Explora dónde está votando la gente
           </p>
         </div>
-        {voteData && (
-          <Badge variant="secondary">
-            {voteData.length} votos geolocalizados
-          </Badge>
+        <div className="flex items-center gap-2">
+          {voteData && (
+            <Badge variant="secondary">
+              {filteredVoteData.length}{selectedOption ? ` de ${voteData.length}` : ''} votos
+            </Badge>
+          )}
+          <div className="flex border border-border rounded-md overflow-hidden">
+            <Button
+              variant={viewMode === 'markers' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('markers')}
+              className="rounded-none px-3"
+            >
+              <Map className="w-4 h-4 mr-1" />
+              Mapa
+            </Button>
+            <Button
+              variant={viewMode === 'stats' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('stats')}
+              className="rounded-none px-3"
+            >
+              <BarChart3 className="w-4 h-4 mr-1" />
+              Stats
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[600px]">
+        {/* Map Section */}
+        <div className={`relative ${viewMode === 'markers' ? 'lg:col-span-4' : 'lg:col-span-3'}`}>
+          <Card className="overflow-hidden h-full">
+            <CardContent className="p-0 h-full relative">
+              <div ref={mapContainer} className="w-full h-full" />
+              
+              {/* Map Legend - Only show in markers mode */}
+              {viewMode === 'markers' && voteData.length > 0 && (
+                <MapLegend 
+                  voteData={voteData} 
+                  selectedOption={selectedOption}
+                />
+              )}
+              
+              {/* Loading overlay */}
+              {(tokenLoading || dataLoading) && (
+                <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-20">
+                  <div className="flex items-center space-x-2">
+                    <LoadingSkeleton />
+                    <span className="text-sm text-muted-foreground">
+                      Cargando mapa...
+                    </span>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Stats Panel - Only show in stats mode */}
+        {viewMode === 'stats' && (
+          <div className="lg:col-span-1">
+            {voteData.length > 0 ? (
+              <MapStatsPanel
+                voteData={voteData}
+                selectedOption={selectedOption}
+                onFilterOption={setSelectedOption}
+              />
+            ) : (
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Activity className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    No hay datos para mostrar estadísticas
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         )}
       </div>
 
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <div ref={mapContainer} className="w-full h-[500px]" />
-        </CardContent>
-      </Card>
+      {/* Quick Actions */}
+      {voteData.length > 0 && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              if (map.current && filteredVoteData.length > 0) {
+                // Calculate bounds to fit all visible markers
+                const bounds = new mapboxgl.LngLatBounds();
+                filteredVoteData.forEach(vote => {
+                  if (vote.latitude && vote.longitude) {
+                    bounds.extend([vote.longitude, vote.latitude]);
+                  }
+                });
+                map.current.fitBounds(bounds, { padding: 50 });
+              }
+            }}
+          >
+            <Globe className="w-4 h-4 mr-1" />
+            Centrar en Votos
+          </Button>
+          
+          {selectedOption && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedOption(null)}
+            >
+              Mostrar Todos
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -101,7 +101,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         let offsetLng = lng;
         
         if (votes.length > 1) {
-          const offsetRadius = 0.002; // ~200m offset
+          const offsetRadius = 0.01; // ~1km offset for better visibility
           const angle = (index / votes.length) * 2 * Math.PI;
           offsetLat = lat + Math.cos(angle) * offsetRadius;
           offsetLng = lng + Math.sin(angle) * offsetRadius;
@@ -111,8 +111,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         el.className = 'vote-marker';
         el.style.cssText = `
           background-color: ${color};
-          width: 16px;
-          height: 16px;
+          width: 20px;
+          height: 20px;
           border-radius: 50%;
           border: 3px solid white;
           box-shadow: 0 2px 8px rgba(0,0,0,0.3);
@@ -198,7 +198,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         container: mapContainer.current,
         style: 'mapbox://styles/mapbox/light-v11',
         projection: 'globe',
-        zoom: 2,
+        zoom: 8,
         center: [-74.0858, 4.6044], // Center on Bogotá where the votes are
         pitch: 0,
         antialias: true

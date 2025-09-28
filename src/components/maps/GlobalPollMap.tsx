@@ -67,11 +67,28 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
       : voteData;
 
+    // Group votes by location to handle overlapping markers
+    const locationGroups = new Map<string, typeof filteredVotes>();
+    
     filteredVotes.forEach((vote) => {
       if (vote.latitude && vote.longitude) {
+        const locationKey = `${vote.latitude.toFixed(6)},${vote.longitude.toFixed(6)}`;
+        if (!locationGroups.has(locationKey)) {
+          locationGroups.set(locationKey, []);
+        }
+        locationGroups.get(locationKey)!.push(vote);
+      }
+    });
+
+    // Add markers for each location group
+    locationGroups.forEach((votes, locationKey) => {
+      const [lat, lng] = locationKey.split(',').map(Number);
+      
+      if (votes.length === 1) {
+        // Single vote - normal marker
+        const vote = votes[0];
         const color = getOptionColor(vote.option_text);
         
-        // Create marker element
         const el = document.createElement('div');
         el.className = 'vote-marker';
         el.style.cssText = `
@@ -85,15 +102,9 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           transition: transform 0.2s ease;
         `;
         
-        // Add hover effect
-        el.addEventListener('mouseenter', () => {
-          el.style.transform = 'scale(1.2)';
-        });
-        el.addEventListener('mouseleave', () => {
-          el.style.transform = 'scale(1)';
-        });
+        el.addEventListener('mouseenter', () => el.style.transform = 'scale(1.2)');
+        el.addEventListener('mouseleave', () => el.style.transform = 'scale(1)');
 
-        // Create popup
         const popup = new mapboxgl.Popup({ offset: 25 })
           .setHTML(`
             <div class="p-3">
@@ -103,13 +114,97 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             </div>
           `);
 
-        // Add marker to map
         const marker = new mapboxgl.Marker(el)
-          .setLngLat([vote.longitude, vote.latitude])
+          .setLngLat([lng, lat])
           .setPopup(popup)
           .addTo(map.current!);
           
         markersRef.current.push(marker);
+      } else {
+        // Multiple votes - add each with small offset and enhanced popup
+        votes.forEach((vote, index) => {
+          const color = getOptionColor(vote.option_text);
+          
+          // Create small random offset to separate overlapping markers
+          const offsetRadius = 0.001; // ~100m offset
+          const angle = (index / votes.length) * 2 * Math.PI;
+          const offsetLat = lat + Math.cos(angle) * offsetRadius;
+          const offsetLng = lng + Math.sin(angle) * offsetRadius;
+          
+          const el = document.createElement('div');
+          el.className = 'vote-marker clustered';
+          el.style.cssText = `
+            background: ${color};
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+          `;
+          
+          // Add a small indicator for clustered markers
+          const indicator = document.createElement('div');
+          indicator.style.cssText = `
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border: 1px solid #333;
+            border-radius: 50%;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          `;
+          el.appendChild(indicator);
+          
+          el.addEventListener('mouseenter', () => {
+            el.style.transform = 'scale(1.3)';
+            el.style.zIndex = '1000';
+          });
+          el.addEventListener('mouseleave', () => {
+            el.style.transform = 'scale(1)';
+            el.style.zIndex = 'auto';
+          });
+
+          // Enhanced popup for clustered locations
+          const optionStats = votes.reduce((acc, v) => {
+            acc[v.option_text] = (acc[v.option_text] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>);
+          
+          const statsHtml = Object.entries(optionStats)
+            .map(([option, count]) => 
+              `<div class="flex justify-between items-center text-xs">
+                <span style="color: ${getOptionColor(option)}">${option}</span>
+                <span class="font-medium">${count}</span>
+               </div>`
+            ).join('');
+
+          const popup = new mapboxgl.Popup({ offset: 25 })
+            .setHTML(`
+              <div class="p-3 min-w-[200px]">
+                <p class="font-medium text-sm mb-2">${vote.city || 'Ubicación desconocida'}</p>
+                <p class="text-xs text-muted-foreground mb-2">${vote.country || ''}</p>
+                <div class="border-t pt-2">
+                  <p class="text-xs font-medium mb-1">${votes.length} votos:</p>
+                  ${statsHtml}
+                </div>
+              </div>
+            `);
+
+          const marker = new mapboxgl.Marker(el)
+            .setLngLat([offsetLng, offsetLat])
+            .setPopup(popup)
+            .addTo(map.current!);
+            
+          markersRef.current.push(marker);
+        });
       }
     });
   };

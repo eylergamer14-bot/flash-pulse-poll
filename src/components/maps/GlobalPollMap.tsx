@@ -136,44 +136,67 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   };
 
   useEffect(() => {
-    if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) return;
-
-    // Initialize map
-    mapboxgl.accessToken = mapboxToken;
-    
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/light-v11',
-      projection: 'globe',
-      zoom: 1.5,
-      center: [0, 20],
-      pitch: 0,
-    });
-
-    // Add navigation controls
-    map.current.addControl(
-      new mapboxgl.NavigationControl({
-        visualizePitch: true,
-      }),
-      'top-right'
-    );
-
-    // Add atmosphere effects
-    map.current.on('style.load', () => {
-      map.current?.setFog({
-        color: 'rgb(255, 255, 255)',
-        'high-color': 'rgb(200, 200, 225)',
-        'horizon-blend': 0.2,
+    if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) {
+      console.log('🗺️ Map initialization skipped:', {
+        hasContainer: !!mapContainer.current,
+        isMapboxConfigured,
+        hasToken: !!mapboxToken
       });
-    });
+      return;
+    }
 
-    // Add markers when map is ready
-    map.current.on('load', () => {
-      addMarkersToMap();
-    });
+    console.log('🗺️ Starting map initialization...');
+
+    try {
+      // Initialize map
+      mapboxgl.accessToken = mapboxToken;
+      
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current,
+        style: 'mapbox://styles/mapbox/light-v11',
+        projection: 'globe',
+        zoom: 1.5,
+        center: [0, 20],
+        pitch: 0,
+      });
+
+      // Add navigation controls
+      map.current.addControl(
+        new mapboxgl.NavigationControl({
+          visualizePitch: true,
+        }),
+        'top-right'
+      );
+
+      // Add atmosphere effects
+      map.current.on('style.load', () => {
+        console.log('🗺️ Map style loaded successfully');
+        map.current?.setFog({
+          color: 'rgb(255, 255, 255)',
+          'high-color': 'rgb(200, 200, 225)',
+          'horizon-blend': 0.2,
+        });
+      });
+
+      // Add markers when map is ready
+      map.current.on('load', () => {
+        console.log('🗺️ Map loaded successfully, adding markers');
+        addMarkersToMap();
+      });
+
+      map.current.on('error', (e) => {
+        console.error('🗺️ Map error:', e);
+      });
+
+      console.log('🗺️ Map initialized successfully');
+
+    } catch (error) {
+      console.error('🗺️ Map initialization error:', error);
+    }
 
     // Cleanup
     return () => {
+      console.log('🗺️ Cleaning up map...');
       clearMarkers();
       map.current?.remove();
     };
@@ -293,7 +316,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <div className={`relative ${viewMode === 'markers' ? 'lg:col-span-4' : 'lg:col-span-3'}`}>
           <Card className="overflow-hidden h-full">
             <CardContent className="p-0 h-full relative">
-              <div ref={mapContainer} className="w-full h-full" />
+              <div ref={mapContainer} className="w-full h-full min-h-[500px]" style={{ height: '100%' }} />
               
               {/* Map Legend - Only show in markers mode */}
               {viewMode === 'markers' && voteData.length > 0 && (

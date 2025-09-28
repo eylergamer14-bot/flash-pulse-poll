@@ -10,6 +10,7 @@ import { LoadingSkeleton } from '@/components/ui/skeletons';
 import { MapStatsPanel } from './MapStatsPanel';
 import { MapLegend } from './MapLegend';
 import { BarChart3, Map, Activity, Globe } from 'lucide-react';
+import { getColorForOption } from '@/utils/mapUtils';
 
 interface GlobalPollMapProps {
   pollId?: string;
@@ -35,18 +36,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     error
   });
 
-  // Helper function to get color for each option
-  const getOptionColor = (optionText: string, index: number) => {
-    const colors = [
-      '#3b82f6', // blue
-      '#ef4444', // red  
-      '#10b981', // green
-      '#f59e0b', // yellow
-      '#8b5cf6', // purple
-      '#ec4899', // pink
-    ];
-    return colors[index % colors.length];
-  };
 
   // Filter vote data based on selected option
   const filteredVoteData = selectedOption 
@@ -71,7 +60,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     filteredVoteData.forEach((vote) => {
       if (vote.latitude && vote.longitude) {
         const optionIndex = uniqueOptions.indexOf(vote.option_text);
-        const color = getOptionColor(vote.option_text, optionIndex);
+        const color = getColorForOption(vote.option_text, filteredVoteData);
 
         // Create enhanced marker element
         const el = document.createElement('div');

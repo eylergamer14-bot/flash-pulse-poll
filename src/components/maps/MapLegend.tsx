@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { VoteLocation } from '@/hooks/useMapData';
+import { getOptionStats } from '@/utils/mapUtils';
 
 interface MapLegendProps {
   voteData: VoteLocation[];
@@ -9,34 +10,15 @@ interface MapLegendProps {
 }
 
 export const MapLegend = ({ voteData, selectedOption }: MapLegendProps) => {
-  const getOptionColor = (index: number) => {
-    const colors = [
-      'hsl(var(--primary))',
-      'hsl(var(--secondary))',
-      'hsl(var(--accent))',
-      'hsl(var(--muted))',
-      'hsl(220, 70%, 50%)',
-      'hsl(340, 70%, 50%)',
-    ];
-    return colors[index % colors.length];
-  };
-
-  // Agrupar datos por opción
-  const optionGroups = voteData.reduce((acc, vote) => {
-    const option = vote.option_text;
-    if (!acc[option]) {
-      acc[option] = [];
-    }
-    acc[option].push(vote);
-    return acc;
-  }, {} as Record<string, VoteLocation[]>);
-
-  const options = Object.entries(optionGroups).map(([option, votes], index) => ({
-    option,
-    count: votes.length,
-    color: getOptionColor(index),
-    isSelected: selectedOption === option,
-    isVisible: !selectedOption || selectedOption === option,
+  // Use centralized utilities for consistent data and colors
+  const optionStats = getOptionStats(voteData);
+  
+  const options = optionStats.map((stat) => ({
+    option: stat.option,
+    count: stat.count,
+    color: stat.color,
+    isSelected: selectedOption === stat.option,
+    isVisible: !selectedOption || selectedOption === stat.option,
   }));
 
   if (options.length === 0) return null;

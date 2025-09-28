@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { BarChart3, Globe, MapPin, Filter } from 'lucide-react';
 import { VoteLocation } from '@/hooks/useMapData';
+import { getOptionStats } from '@/utils/mapUtils';
 
 interface MapStatsPanelProps {
   voteData: VoteLocation[];
@@ -16,24 +17,8 @@ export const MapStatsPanel = ({ voteData, onFilterOption, selectedOption }: MapS
   const stats = useMemo(() => {
     if (!voteData.length) return null;
 
-    // Agrupar por opción de voto
-    const optionGroups = voteData.reduce((acc, vote) => {
-      const option = vote.option_text;
-      if (!acc[option]) {
-        acc[option] = [];
-      }
-      acc[option].push(vote);
-      return acc;
-    }, {} as Record<string, VoteLocation[]>);
-
-    // Estadísticas por opción
-    const optionStats = Object.entries(optionGroups).map(([option, votes]) => ({
-      option,
-      count: votes.length,
-      percentage: (votes.length / voteData.length) * 100,
-      countries: [...new Set(votes.map(v => v.country).filter(Boolean))].length,
-      cities: [...new Set(votes.map(v => v.city).filter(Boolean))].length,
-    })).sort((a, b) => b.count - a.count);
+    // Use centralized utilities for consistent data processing
+    const optionStats = getOptionStats(voteData);
 
     // Top países
     const countryGroups = voteData.reduce((acc, vote) => {
@@ -78,18 +63,6 @@ export const MapStatsPanel = ({ voteData, onFilterOption, selectedOption }: MapS
   }, [voteData]);
 
   if (!stats) return null;
-
-  const getOptionColor = (index: number) => {
-    const colors = [
-      'hsl(var(--primary))',
-      'hsl(var(--secondary))',
-      'hsl(var(--accent))',
-      'hsl(var(--muted))',
-      'hsl(220, 70%, 50%)',
-      'hsl(340, 70%, 50%)',
-    ];
-    return colors[index % colors.length];
-  };
 
   return (
     <div className="h-full overflow-y-auto">
@@ -152,7 +125,7 @@ export const MapStatsPanel = ({ voteData, onFilterOption, selectedOption }: MapS
                   <div className="flex items-center gap-2 w-full">
                     <div 
                       className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: getOptionColor(index) }}
+                      style={{ backgroundColor: stat.color }}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium truncate">{stat.option}</p>

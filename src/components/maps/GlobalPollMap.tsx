@@ -56,10 +56,14 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     markersRef.current = [];
   };
 
-  // Add markers to map
+  // Add markers to map with simplified logic
   const addMarkersToMap = () => {
-    if (!map.current || !voteData || voteData.length === 0) return;
+    if (!map.current || !voteData || voteData.length === 0) {
+      console.log('🗺️ Cannot add markers:', { mapExists: !!map.current, voteDataLength: voteData?.length || 0 });
+      return;
+    }
     
+    console.log('🗺️ Adding markers to map:', { voteCount: voteData.length, selectedOptions });
     clearMarkers();
     
     // Filter votes based on selected options
@@ -67,12 +71,14 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
       : voteData;
 
-    // Group votes by location to handle overlapping markers
+    console.log('🗺️ Filtered votes:', filteredVotes.length);
+
+    // Group votes by exact location to handle overlapping markers
     const locationGroups = new Map<string, typeof filteredVotes>();
     
     filteredVotes.forEach((vote) => {
       if (vote.latitude && vote.longitude) {
-        const locationKey = `${vote.latitude.toFixed(6)},${vote.longitude.toFixed(6)}`;
+        const locationKey = `${vote.latitude},${vote.longitude}`;
         if (!locationGroups.has(locationKey)) {
           locationGroups.set(locationKey, []);
         }
@@ -80,133 +86,83 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       }
     });
 
+    console.log('🗺️ Location groups:', locationGroups.size);
+
     // Add markers for each location group
     locationGroups.forEach((votes, locationKey) => {
       const [lat, lng] = locationKey.split(',').map(Number);
       
-      if (votes.length === 1) {
-        // Single vote - normal marker
-        const vote = votes[0];
+      // Apply circular offset for overlapping votes
+      votes.forEach((vote, index) => {
         const color = getOptionColor(vote.option_text);
+        
+        // Calculate offset in a circle pattern for overlapping markers
+        let offsetLat = lat;
+        let offsetLng = lng;
+        
+        if (votes.length > 1) {
+          const offsetRadius = 0.002; // ~200m offset
+          const angle = (index / votes.length) * 2 * Math.PI;
+          offsetLat = lat + Math.cos(angle) * offsetRadius;
+          offsetLng = lng + Math.sin(angle) * offsetRadius;
+        }
         
         const el = document.createElement('div');
         el.className = 'vote-marker';
         el.style.cssText = `
-          background: ${color};
-          width: 12px;
-          height: 12px;
+          background-color: ${color};
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+          border: 3px solid white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
           cursor: pointer;
-          transition: transform 0.2s ease;
+          transition: all 0.2s ease;
+          position: relative;
         `;
         
-        el.addEventListener('mouseenter', () => el.style.transform = 'scale(1.2)');
-        el.addEventListener('mouseleave', () => el.style.transform = 'scale(1)');
+        // Add hover effects
+        el.addEventListener('mouseenter', () => {
+          el.style.transform = 'scale(1.5)';
+          el.style.zIndex = '1000';
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'scale(1)';
+          el.style.zIndex = 'auto';
+        });
 
-        const popup = new mapboxgl.Popup({ offset: 25 })
-          .setHTML(`
-            <div class="p-3">
-              <p class="font-medium text-sm mb-1">${vote.option_text}</p>
-              <p class="text-xs text-muted-foreground">${vote.city || 'Ubicación desconocida'}</p>
-              <p class="text-xs text-muted-foreground">${vote.country || ''}</p>
+        // Create popup with vote information
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: true,
+          closeOnClick: false
+        }).setHTML(`
+          <div class="p-3 min-w-[180px]">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-3 h-3 rounded-full" style="background-color: ${color}"></div>
+              <p class="font-medium text-sm">${vote.option_text}</p>
             </div>
-          `);
+            <p class="text-xs text-gray-600 mb-1">${vote.city || 'Ubicación desconocida'}</p>
+            <p class="text-xs text-gray-500">${vote.country || ''}</p>
+            ${votes.length > 1 ? `<p class="text-xs text-gray-400 mt-2">${votes.length} votos en esta ubicación</p>` : ''}
+          </div>
+        `);
 
-        const marker = new mapboxgl.Marker(el)
-          .setLngLat([lng, lat])
-          .setPopup(popup)
-          .addTo(map.current!);
-          
-        markersRef.current.push(marker);
-      } else {
-        // Multiple votes - add each with small offset and enhanced popup
-        votes.forEach((vote, index) => {
-          const color = getOptionColor(vote.option_text);
-          
-          // Create small random offset to separate overlapping markers
-          const offsetRadius = 0.001; // ~100m offset
-          const angle = (index / votes.length) * 2 * Math.PI;
-          const offsetLat = lat + Math.cos(angle) * offsetRadius;
-          const offsetLng = lng + Math.sin(angle) * offsetRadius;
-          
-          const el = document.createElement('div');
-          el.className = 'vote-marker clustered';
-          el.style.cssText = `
-            background: ${color};
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            border: 2px solid white;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-          `;
-          
-          // Add a small indicator for clustered markers
-          const indicator = document.createElement('div');
-          indicator.style.cssText = `
-            position: absolute;
-            top: -2px;
-            right: -2px;
-            width: 6px;
-            height: 6px;
-            background: #fff;
-            border: 1px solid #333;
-            border-radius: 50%;
-            font-size: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          `;
-          el.appendChild(indicator);
-          
-          el.addEventListener('mouseenter', () => {
-            el.style.transform = 'scale(1.3)';
-            el.style.zIndex = '1000';
-          });
-          el.addEventListener('mouseleave', () => {
-            el.style.transform = 'scale(1)';
-            el.style.zIndex = 'auto';
-          });
-
-          // Enhanced popup for clustered locations
-          const optionStats = votes.reduce((acc, v) => {
-            acc[v.option_text] = (acc[v.option_text] || 0) + 1;
-            return acc;
-          }, {} as Record<string, number>);
-          
-          const statsHtml = Object.entries(optionStats)
-            .map(([option, count]) => 
-              `<div class="flex justify-between items-center text-xs">
-                <span style="color: ${getOptionColor(option)}">${option}</span>
-                <span class="font-medium">${count}</span>
-               </div>`
-            ).join('');
-
-          const popup = new mapboxgl.Popup({ offset: 25 })
-            .setHTML(`
-              <div class="p-3 min-w-[200px]">
-                <p class="font-medium text-sm mb-2">${vote.city || 'Ubicación desconocida'}</p>
-                <p class="text-xs text-muted-foreground mb-2">${vote.country || ''}</p>
-                <div class="border-t pt-2">
-                  <p class="text-xs font-medium mb-1">${votes.length} votos:</p>
-                  ${statsHtml}
-                </div>
-              </div>
-            `);
-
+        try {
           const marker = new mapboxgl.Marker(el)
             .setLngLat([offsetLng, offsetLat])
             .setPopup(popup)
             .addTo(map.current!);
             
           markersRef.current.push(marker);
-        });
-      }
+          console.log(`🗺️ Added marker for ${vote.option_text} at [${offsetLng}, ${offsetLat}]`);
+        } catch (error) {
+          console.error('🗺️ Error adding marker:', error);
+        }
+      });
     });
+
+    console.log('🗺️ Total markers added:', markersRef.current.length);
   };
 
   // Debug logging
@@ -222,50 +178,90 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   });
 
   useEffect(() => {
-    if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) return;
-
-    // Initialize map
-    mapboxgl.accessToken = mapboxToken;
-    
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/light-v11',
-      projection: 'globe',
-      zoom: 1.5,
-      center: [0, 20],
-      pitch: 0,
-    });
-
-    // Add navigation controls
-    map.current.addControl(
-      new mapboxgl.NavigationControl({
-        visualizePitch: true,
-      }),
-      'top-right'
-    );
-
-    // Add atmosphere effects
-    map.current.on('style.load', () => {
-      map.current?.setFog({
-        color: 'rgb(255, 255, 255)',
-        'high-color': 'rgb(200, 200, 225)',
-        'horizon-blend': 0.2,
+    if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) {
+      console.log('🗺️ Map initialization blocked:', { 
+        container: !!mapContainer.current, 
+        configured: isMapboxConfigured, 
+        token: !!mapboxToken 
       });
-    });
+      return;
+    }
 
-    // Initial marker setup will be handled by useEffect below
+    console.log('🗺️ Initializing map with token:', mapboxToken.substring(0, 20) + '...');
+
+    try {
+      // Set Mapbox access token
+      mapboxgl.accessToken = mapboxToken;
+      
+      // Initialize map
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current,
+        style: 'mapbox://styles/mapbox/light-v11',
+        projection: 'globe',
+        zoom: 2,
+        center: [-74.0858, 4.6044], // Center on Bogotá where the votes are
+        pitch: 0,
+        antialias: true
+      });
+
+      console.log('🗺️ Map instance created successfully');
+
+      // Add navigation controls
+      map.current.addControl(
+        new mapboxgl.NavigationControl({
+          visualizePitch: true,
+        }),
+        'top-right'
+      );
+
+      // Add fullscreen control
+      map.current.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+
+      // Add atmosphere effects when style loads
+      map.current.on('style.load', () => {
+        console.log('🗺️ Map style loaded, adding atmosphere');
+        map.current?.setFog({
+          color: 'rgb(255, 255, 255)',
+          'high-color': 'rgb(200, 200, 225)',
+          'horizon-blend': 0.2,
+        });
+      });
+
+      // Log when map is loaded
+      map.current.on('load', () => {
+        console.log('🗺️ Map fully loaded and ready');
+      });
+
+      // Handle errors
+      map.current.on('error', (e) => {
+        console.error('🗺️ Map error:', e);
+      });
+
+    } catch (error) {
+      console.error('🗺️ Failed to initialize map:', error);
+    }
 
     // Cleanup
     return () => {
+      console.log('🗺️ Cleaning up map');
       clearMarkers();
-      map.current?.remove();
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
     };
   }, [mapboxToken, isMapboxConfigured]);
 
   // Separate effect for handling marker updates
   useEffect(() => {
     if (map.current && voteData) {
-      addMarkersToMap();
+      console.log('🗺️ Updating markers due to data change');
+      // Add small delay to ensure map is fully loaded
+      const timeoutId = setTimeout(() => {
+        addMarkersToMap();
+      }, 100);
+      
+      return () => clearTimeout(timeoutId);
     }
   }, [voteData, selectedOptions]);
 
@@ -357,7 +353,14 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <div className="lg:col-span-2">
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              <div ref={mapContainer} className="w-full h-[500px]" />
+              <div 
+                ref={mapContainer} 
+                className="w-full h-[500px] relative" 
+                style={{ 
+                  minHeight: '500px',
+                  background: '#f8f9fa'
+                }}
+              />
             </CardContent>
           </Card>
         </div>

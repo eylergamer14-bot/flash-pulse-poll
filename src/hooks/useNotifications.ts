@@ -9,6 +9,8 @@ export interface Notification {
   message?: string;
   related_poll_id?: string;
   related_user_id?: string;
+  related_username?: string;
+  related_display_name?: string;
   is_read: boolean;
   created_at: string;
   updated_at: string;
@@ -28,15 +30,29 @@ export const useNotifications = () => {
     try {
       const { data, error } = await supabase
         .from('notifications')
-        .select('*')
+        .select(`
+          *,
+          related_user:profiles!notifications_related_user_id_fkey(
+            username,
+            display_name
+          )
+        `)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) throw error;
       
-      setNotifications(data || []);
-      setUnreadCount(data?.filter(n => !n.is_read).length || 0);
+      // Transform data to include username and display_name at the top level
+      const transformedData = data?.map(notification => ({
+        ...notification,
+        related_username: notification.related_user?.username,
+        related_display_name: notification.related_user?.display_name,
+        related_user: undefined // Remove nested object
+      })) || [];
+      
+      setNotifications(transformedData);
+      setUnreadCount(transformedData.filter(n => !n.is_read).length || 0);
     } catch (error) {
       console.error('Error fetching notifications:', error);
     } finally {

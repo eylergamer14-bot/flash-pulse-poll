@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { useNotifications, type Notification } from '@/hooks/useNotifications';
 import { NotificationsSkeleton } from '@/components/ui/skeletons';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 
 interface NotificationPanelProps {
   isOpen: boolean;
@@ -50,10 +51,21 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
           }
           break;
         case 'badge': // For follow notifications
-          if (notification.related_user_id) {
-            // Get username from notification message or use user ID
-            navigate(`/profile/${notification.related_user_id}`);
+          if (notification.related_username) {
+            navigate(`/profile/${notification.related_username}`);
             onClose();
+          } else if (notification.related_user_id) {
+            // Fallback: query for username if not available
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('username')
+              .eq('user_id', notification.related_user_id)
+              .single();
+            
+            if (profile?.username) {
+              navigate(`/profile/${profile.username}`);
+              onClose();
+            }
           }
           break;
         default:

@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { useNotifications, type Notification } from '@/hooks/useNotifications';
 import { NotificationsSkeleton } from '@/components/ui/skeletons';
+import { useNavigate } from 'react-router-dom';
 
 interface NotificationPanelProps {
   isOpen: boolean;
@@ -29,6 +30,40 @@ const getNotificationIcon = (type: Notification['type']) => {
 
 export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const navigate = useNavigate();
+
+  const handleNotificationClick = async (notification: Notification) => {
+    try {
+      // Mark as read if not already read
+      if (!notification.is_read) {
+        await markAsRead(notification.id);
+      }
+
+      // Navigate based on notification type
+      switch (notification.type) {
+        case 'vote':
+        case 'like':
+        case 'comment':
+          if (notification.related_poll_id) {
+            navigate(`/poll/${notification.related_poll_id}`);
+            onClose();
+          }
+          break;
+        case 'badge': // For follow notifications
+          if (notification.related_user_id) {
+            // Get username from notification message or use user ID
+            navigate(`/profile/${notification.related_user_id}`);
+            onClose();
+          }
+          break;
+        default:
+          // For other notification types, just mark as read
+          break;
+      }
+    } catch (error) {
+      console.error('Error handling notification click:', error);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -97,7 +132,7 @@ export function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
                     className={`flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-colors hover:bg-muted/50 ${
                       !notification.is_read ? 'bg-primary/5 border-l-2 border-primary' : ''
                     }`}
-                    onClick={() => !notification.is_read && markAsRead(notification.id)}
+                    onClick={() => handleNotificationClick(notification)}
                   >
                     <div className="flex-shrink-0 mt-0.5">
                       {getNotificationIcon(notification.type)}

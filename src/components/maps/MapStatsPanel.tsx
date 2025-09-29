@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { ChoroplethCollection } from '@/hooks/useChoroplethData';
@@ -6,6 +7,32 @@ interface MapStatsPanelProps {
   data: ChoroplethCollection;
   viewMode: 'world' | 'us';
 }
+
+// Counter animation hook
+const useCountUp = (end: number, duration: number = 1000) => {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let startTime: number;
+    let animationFrame: number;
+
+    const animate = (currentTime: number) => {
+      if (!startTime) startTime = currentTime;
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+      
+      setCount(Math.floor(progress * end));
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [end, duration]);
+
+  return count;
+};
 
 export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
   const features = data?.features || [];
@@ -27,6 +54,9 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
 
   const totalVotes = features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0);
   const totalRegions = features.length;
+  
+  const animatedVotes = useCountUp(totalVotes, 1500);
+  const animatedRegions = useCountUp(totalRegions, 1000);
 
   // Find top regions by votes
   const topRegions = [...features]
@@ -34,30 +64,40 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
     .slice(0, 5);
 
   return (
-    <Card>
+    <Card className="transition-all hover:shadow-md">
       <CardHeader>
-        <CardTitle className="text-lg">
+        <CardTitle className="text-lg animate-fade-in">
           {viewMode === 'world' ? '🌍 Estadísticas Mundiales' : '🇺🇸 Estadísticas USA'}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Summary */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-3 rounded-lg bg-accent/50">
+          <div className="p-3 rounded-lg bg-accent/50 animate-fade-in">
             <p className="text-xs text-muted-foreground">Total Votos</p>
-            <p className="text-2xl font-bold">{totalVotes.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-primary transition-all">
+              {animatedVotes.toLocaleString()}
+            </p>
           </div>
-          <div className="p-3 rounded-lg bg-accent/50">
+          <div 
+            className="p-3 rounded-lg bg-accent/50 animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
+          >
             <p className="text-xs text-muted-foreground">
               {viewMode === 'world' ? 'Países' : 'Estados'}
             </p>
-            <p className="text-2xl font-bold">{totalRegions}</p>
+            <p className="text-2xl font-bold text-primary transition-all">
+              {animatedRegions}
+            </p>
           </div>
         </div>
 
         {/* Top regions */}
         <div>
-          <h3 className="text-sm font-semibold mb-2">
+          <h3 
+            className="text-sm font-semibold mb-2 animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
+          >
             {viewMode === 'world' ? 'Top Países' : 'Top Estados'}
           </h3>
           <div className="space-y-2">
@@ -67,10 +107,18 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
               return (
                 <div 
                   key={feature.id}
-                  className="flex items-center justify-between p-2 rounded-md bg-accent/30"
+                  className="flex items-center justify-between p-2 rounded-md bg-accent/30 transition-all hover:bg-accent hover:translate-x-1 hover:shadow-sm cursor-pointer"
+                  style={{
+                    animation: 'fade-in 0.4s ease-out forwards',
+                    animationDelay: `${0.3 + index * 0.1}s`,
+                    opacity: 0
+                  }}
                 >
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="w-6 h-6 flex items-center justify-center p-0">
+                    <Badge 
+                      variant="outline" 
+                      className="w-6 h-6 flex items-center justify-center p-0 transition-colors hover:border-primary"
+                    >
                       {index + 1}
                     </Badge>
                     <div>
@@ -81,8 +129,12 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold">{(props.winner_pct * 100).toFixed(1)}%</p>
-                    <p className="text-xs text-muted-foreground">{props.winner_votes} de {props.total_votes} votos</p>
+                    <p className="text-sm font-bold text-primary">
+                      {(props.winner_pct * 100).toFixed(1)}%
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {props.winner_votes} de {props.total_votes} votos
+                    </p>
                   </div>
                 </div>
               );

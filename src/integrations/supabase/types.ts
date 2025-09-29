@@ -2114,6 +2114,14 @@ export type Database = {
         Args: { p_poll_id: string }
         Returns: Json
       }
+      fn_poll_region_details: {
+        Args: {
+          p_is_us_state?: boolean
+          p_poll_id: string
+          p_region_code: string
+        }
+        Returns: Json
+      }
       get_active_global_poll_with_countdown: {
         Args: Record<PropertyKey, never>
         Returns: {

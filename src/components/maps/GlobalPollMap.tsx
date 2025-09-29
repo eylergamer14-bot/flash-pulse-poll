@@ -3,6 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapLegend } from './MapLegend';
 import { MapStatsPanel } from './MapStatsPanel';
+import { RegionDetailsModal } from './RegionDetailsModal';
 import { useChoroplethData } from '@/hooks/useChoroplethData';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +23,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const map = useRef<mapboxgl.Map | null>(null);
   const [viewMode, setViewMode] = useState<'world' | 'us'>('world');
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
+  const [selectedRegion, setSelectedRegion] = useState<{ code: string; isUsState: boolean } | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
 
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
@@ -54,15 +57,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || map.current || !isMapboxConfigured || !mapboxToken) {
-      console.log('🗺️ [DEBUG] Map initialization blocked:', {
-        hasContainer: !!mapContainer.current,
-        hasMap: !!map.current,
-        isConfigured: isMapboxConfigured,
-        hasToken: !!mapboxToken
-      });
-      return;
-    }
+    if (!mapContainer.current || map.current || !isMapboxConfigured || !mapboxToken) return;
 
     console.log('🗺️ Initializing Mapbox map...');
 
@@ -88,16 +83,11 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         console.log('🗺️ Map loaded successfully');
       });
 
-      map.current.on('error', (e) => {
-        console.error('🗺️ Map error:', e);
-      });
-
     } catch (error) {
       console.error('🗺️ Error initializing map:', error);
     }
 
     return () => {
-      console.log('🗺️ Cleaning up map instance');
       if (popupRef.current) {
         popupRef.current.remove();
       }
@@ -114,11 +104,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       ? choroplethData.world 
       : choroplethData.us;
 
-    console.log('🗺️ Adding choropleth layers:', {
-      viewMode,
-      featureCount: currentData?.features?.length || 0
-    });
-
     // Add or update source
     if (!map.current.getSource('choropleth')) {
       map.current.addSource('choropleth', {
@@ -130,7 +115,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         .setData(currentData as any);
     }
 
-    // Add fill layer
+    // Add fill layer with smooth animations
     if (!map.current.getLayer('choropleth-fill')) {
       map.current.addLayer({
         id: 'choropleth-fill',
@@ -142,33 +127,54 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             'interpolate',
             ['linear'],
             ['get', 'winner_pct'],
-            0, 0.2,
-            0.5, 0.5,
-            1, 0.85
+            0, 0.3,
+            0.5, 0.6,
+            1, 0.9
           ],
+          'fill-opacity-transition': {
+            duration: 300,
+            delay: 0
+          }
         },
       });
     } else {
       map.current.setPaintProperty('choropleth-fill', 'fill-color', generateColorExpression() as any);
     }
 
-    // Add outline layer
+    // Add outline layer with glow effect on hover
     if (!map.current.getLayer('choropleth-outline')) {
       map.current.addLayer({
         id: 'choropleth-outline',
         type: 'line',
         source: 'choropleth',
         paint: {
-          'line-color': 'hsl(var(--border))',
+          'line-color': [
+            'case',
+            ['==', ['get', 'region_code'], hoveredRegion ?? ''],
+            '#ffffff',
+            'hsl(var(--border))'
+          ],
           'line-width': [
             'case',
             ['==', ['get', 'region_code'], hoveredRegion ?? ''],
             3,
             0.8
           ],
+          'line-blur': [
+            'case',
+            ['==', ['get', 'region_code'], hoveredRegion ?? ''],
+            1.5,
+            0
+          ]
         },
       });
     } else {
+      map.current.setPaintProperty('choropleth-outline', 'line-color', [
+        'case',
+        ['==', ['get', 'region_code'], hoveredRegion ?? ''],
+        '#ffffff',
+        'hsl(var(--border))'
+      ]);
       map.current.setPaintProperty('choropleth-outline', 'line-width', [
         'case',
         ['==', ['get', 'region_code'], hoveredRegion ?? ''],
@@ -180,13 +186,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   // Render choropleth layers
   useEffect(() => {
-    if (!map.current || !choroplethData) {
-      console.log('🗺️ [DEBUG] Layer update blocked:', {
-        hasMap: !!map.current,
-        hasData: !!choroplethData
-      });
-      return;
-    }
+    if (!map.current || !choroplethData) return;
     
     const onLoad = () => {
       addChoroplethLayers();
@@ -220,7 +220,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           popupRef.current.remove();
         }
         
-        // Create new popup
+        // Create new popup with improved styling
         popupRef.current = new mapboxgl.Popup({ 
           closeButton: false, 
           offset: 15,
@@ -228,15 +228,16 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         })
           .setLngLat(e.lngLat)
           .setHTML(`
-            <div class="p-3 min-w-[200px]">
-              <p class="font-bold text-sm mb-1">${props.region_name}</p>
+            <div class="p-3 min-w-[200px] bg-background/98 backdrop-blur-md border border-primary/20 rounded-lg shadow-xl animate-scale-in">
+              <p class="font-bold text-sm mb-2 text-foreground">${props.region_name}</p>
               <div class="flex items-center gap-2 mb-1">
                 <div class="w-3 h-3 rounded-full" style="background: ${getOptionColor(props.winner_option_id)}"></div>
-                <span class="text-sm">${props.winner_option_text}</span>
+                <span class="text-sm text-muted-foreground">${props.winner_option_text}</span>
               </div>
-              <p class="text-xs text-muted-foreground">
+              <p class="text-xs text-muted-foreground mb-2">
                 ${(props.winner_pct * 100).toFixed(1)}% • ${props.winner_votes} de ${props.total_votes} votos
               </p>
+              <p class="text-xs text-primary font-medium">👆 Click para ver detalles</p>
             </div>
           `)
           .addTo(map.current!);
@@ -268,8 +269,22 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     const onClick = (e: mapboxgl.MapMouseEvent) => {
       if (e.features && e.features.length > 0) {
         const props = e.features[0].properties;
-        console.log('🗺️ Region clicked:', props);
-        // TODO: Open detailed modal
+        const regionCode = props?.region_code;
+        const isUsState = viewMode === 'us';
+        
+        console.log('🗺️ Region clicked:', { regionCode, isUsState });
+        
+        setSelectedRegion({ code: regionCode, isUsState });
+        setModalOpen(true);
+        
+        // Smooth zoom effect
+        if (map.current) {
+          map.current.easeTo({
+            zoom: map.current.getZoom() + 0.3,
+            duration: 500,
+            easing: (t) => t * (2 - t)
+          });
+        }
       }
     };
 
@@ -278,7 +293,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     return () => {
       map.current?.off('click', 'choropleth-fill', onClick);
     };
-  }, []);
+  }, [viewMode]);
 
   // Handle view mode changes
   const handleViewModeChange = (mode: 'world' | 'us') => {
@@ -358,6 +373,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           variant={viewMode === 'world' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('world')}
           disabled={worldFeatures === 0}
+          className="transition-all hover:scale-105"
         >
           🌍 Mundo ({worldFeatures})
         </Button>
@@ -365,6 +381,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           variant={viewMode === 'us' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('us')}
           disabled={usFeatures === 0}
+          className="transition-all hover:scale-105"
         >
           🇺🇸 Estados Unidos ({usFeatures})
         </Button>
@@ -375,7 +392,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <div className="lg:col-span-3">
           <div 
             ref={mapContainer} 
-            className="w-full h-[600px] rounded-lg shadow-lg border border-border"
+            className="w-full h-[600px] rounded-lg shadow-lg border border-border transition-all hover:shadow-xl"
           />
         </div>
 
@@ -392,6 +409,16 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           )}
         </div>
       </div>
+
+      {/* Region Details Modal */}
+      <RegionDetailsModal
+        pollId={pollId}
+        regionCode={selectedRegion?.code || null}
+        isUsState={selectedRegion?.isUsState || false}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        getOptionColor={getOptionColor}
+      />
     </div>
   );
 };

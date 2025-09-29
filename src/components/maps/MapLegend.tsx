@@ -20,24 +20,29 @@ export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
   }
 
   return (
-    <Card>
+    <Card className="transition-all hover:shadow-md">
       <CardHeader>
-        <CardTitle className="text-lg">Opciones de Encuesta</CardTitle>
+        <CardTitle className="text-lg animate-fade-in">Opciones de Encuesta</CardTitle>
         <CardDescription className="text-xs">
           La opacidad indica la fortaleza del ganador
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {pollOptions.map((option) => {
+        {pollOptions.map((option, index) => {
           const color = getOptionColor(option.id);
           
           return (
             <div
               key={option.id}
-              className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors"
+              className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-all hover:translate-x-1 group"
+              style={{
+                animation: 'fade-in 0.4s ease-out forwards',
+                animationDelay: `${index * 100}ms`,
+                opacity: 0
+              }}
             >
               {/* Strength indicator: 3 circles with increasing opacity */}
-              <div className="flex gap-1 shrink-0">
+              <div className="flex gap-1 shrink-0 transition-transform group-hover:scale-110">
                 <div 
                   className="w-3 h-3 rounded-full" 
                   style={{ backgroundColor: color, opacity: 0.3 }} 
@@ -51,7 +56,9 @@ export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
                   style={{ backgroundColor: color, opacity: 1 }} 
                 />
               </div>
-              <span className="text-sm font-medium">{option.text}</span>
+              <span className="text-sm font-medium transition-colors group-hover:text-primary">
+                {option.text}
+              </span>
             </div>
           );
         })}

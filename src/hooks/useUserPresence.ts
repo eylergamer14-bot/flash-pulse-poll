@@ -20,24 +20,31 @@ export const useUserPresence = () => {
 
   // Update user's own presence status
   const updatePresence = useCallback(async (status: PresenceStatus) => {
-    if (!user) return;
+    if (!user) {
+      console.log('❌ No user found, cannot update presence');
+      return;
+    }
 
     try {
+      console.log(`🔄 Updating presence to: ${status} for user ${user.id}`);
       const { error } = await supabase.rpc('update_user_presence', {
         target_user_id: user.id,
         new_status: status
       });
 
       if (error) {
-        console.error('Error updating presence:', error);
+        console.error('❌ Error updating presence:', error);
+      } else {
+        console.log(`✅ Presence updated to: ${status}`);
       }
     } catch (err) {
-      console.error('Error in updatePresence:', err);
+      console.error('💥 Error in updatePresence:', err);
     }
   }, [user]);
 
   // Set user as online and start heartbeat
   const goOnline = useCallback(async () => {
+    console.log('🟢 Going online...');
     await updatePresence('online');
     
     // Clear any existing intervals/timeouts
@@ -48,15 +55,17 @@ export const useUserPresence = () => {
       clearTimeout(awayTimeout.current);
     }
 
-    // Send heartbeat every 30 seconds
+    // Send heartbeat every 15 seconds (más frecuente)
     heartbeatInterval.current = setInterval(() => {
+      console.log('💗 Sending heartbeat...');
       updatePresence('online');
-    }, 30000);
+    }, 15000);
 
-    // Set away after 5 minutes of inactivity
+    // Set away after 3 minutes of inactivity (más corto)
     awayTimeout.current = setTimeout(() => {
+      console.log('🟡 Setting away due to inactivity...');
       updatePresence('away');
-    }, 5 * 60 * 1000);
+    }, 3 * 60 * 1000);
   }, [updatePresence]);
 
   // Set user as offline
@@ -79,13 +88,15 @@ export const useUserPresence = () => {
       clearTimeout(awayTimeout.current);
     }
     
+    console.log('🔄 Resetting away timer due to user activity...');
     // Reset to online if currently away
     updatePresence('online');
     
-    // Set new away timer
+    // Set new away timer (3 minutos)
     awayTimeout.current = setTimeout(() => {
+      console.log('🟡 Setting away due to inactivity after reset...');
       updatePresence('away');
-    }, 5 * 60 * 1000);
+    }, 3 * 60 * 1000);
   }, [updatePresence]);
 
   // Get presence for specific users
@@ -94,12 +105,17 @@ export const useUserPresence = () => {
 
     try {
       setLoading(true);
+      console.log('🔍 Fetching presences for users:', userIds);
+      
       const { data, error } = await supabase
         .from('user_presence')
         .select('*')
         .in('user_id', userIds);
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Error fetching presences:', error);
+        throw error;
+      }
 
       const presenceMap: Record<string, UserPresence> = {};
       (data || []).forEach((presence) => {
@@ -109,9 +125,10 @@ export const useUserPresence = () => {
         };
       });
 
+      console.log('✅ Fetched presences:', presenceMap);
       setUserPresences(prev => ({ ...prev, ...presenceMap }));
     } catch (err) {
-      console.error('Error fetching presences:', err);
+      console.error('💥 Error in fetchPresences:', err);
     } finally {
       setLoading(false);
     }
@@ -120,15 +137,25 @@ export const useUserPresence = () => {
   // Get presence status for a specific user
   const getPresenceStatus = useCallback((userId: string): PresenceStatus => {
     const presence = userPresences[userId];
-    if (!presence) return 'offline';
+    if (!presence) {
+      console.log(`❌ No presence data for user ${userId}`);
+      return 'offline';
+    }
 
     // Check if user should be considered offline due to inactivity
     const lastSeen = new Date(presence.last_seen_at);
     const now = new Date();
     const minutesSinceLastSeen = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
 
-    // If last seen more than 10 minutes ago, consider offline
-    if (minutesSinceLastSeen > 10) {
+    console.log(`👤 User ${userId} presence:`, {
+      status: presence.status,
+      lastSeen: lastSeen.toLocaleTimeString(),
+      minutesAgo: Math.round(minutesSinceLastSeen)
+    });
+
+    // If last seen more than 3 minutes ago, consider offline (más estricto)
+    if (minutesSinceLastSeen > 3) {
+      console.log(`🔴 User ${userId} considered offline (${Math.round(minutesSinceLastSeen)} minutes ago)`);
       return 'offline';
     }
 
@@ -188,15 +215,17 @@ export const useUserPresence = () => {
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
+        console.log('📱 Tab hidden, setting away...');
         updatePresence('away');
       } else {
+        console.log('👀 Tab visible, going online...');
         goOnline();
       }
     };
 
     const handleBeforeUnload = () => {
-      // Use sendBeacon for reliable offline signal
-      navigator.sendBeacon(`/api/presence/offline`, JSON.stringify({ user_id: user.id }));
+      console.log('🚪 Page unloading, setting offline...');
+      // Simplified offline handling - remove problematic sendBeacon
       updatePresence('offline');
     };
 

@@ -38,55 +38,115 @@ export const useConversations = () => {
 
     try {
       setLoading(true);
+      setError(null);
       
-      const { data, error } = await supabase
+      // Get conversations where user participates
+      const { data: conversationsData, error: conversationsError } = await supabase
         .from('conversations')
         .select('*')
-        .order('last_message_at', { ascending: false });
+        .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`)
+        .order('last_message_at', { ascending: false, nullsFirst: false });
 
-      if (error) throw error;
+      if (conversationsError) {
+        console.error('Error fetching conversations:', conversationsError);
+        throw conversationsError;
+      }
 
-      // For each conversation, fetch the other user's profile and last message
-      const conversationsWithUsers = await Promise.all(
-        (data || []).map(async (conv) => {
-          const otherUserId = conv.user1_id === user.id ? conv.user2_id : conv.user1_id;
-          
-          // Fetch other user's profile
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('user_id, username, display_name, avatar_url')
-            .eq('user_id', otherUserId)
-            .single();
+      if (!conversationsData) {
+        console.log('No conversations found');
+        setConversations([]);
+        return;
+      }
 
-          // Fetch last message if exists
-          let lastMessage = null;
-          if (conv.last_message_id) {
-            const { data: messageData } = await supabase
-              .from('messages')
-              .select('id, content, sender_id, created_at')
-              .eq('id', conv.last_message_id)
-              .single();
+      console.log(`Found ${conversationsData.length} conversations`);
+
+      // Process each conversation
+      const processedConversations = await Promise.all(
+        conversationsData.map(async (conv) => {
+          try {
+            // Determine the other user ID
+            const otherUserId = conv.user1_id === user.id ? conv.user2_id : conv.user1_id;
             
-            lastMessage = messageData;
-          }
+            // Fetch other user's profile with better error handling
+            const { data: profile, error: profileError } = await supabase
+              .from('profiles')
+              .select('user_id, username, display_name, avatar_url')
+              .eq('user_id', otherUserId)
+              .maybeSingle();
 
-          return {
-            ...conv,
-            other_user: profile ? {
-              id: profile.user_id,
-              username: profile.username,
-              display_name: profile.display_name,
-              avatar_url: profile.avatar_url,
-            } : undefined,
-            last_message: lastMessage,
-          };
+            if (profileError) {
+              console.warn(`Error fetching profile for user ${otherUserId}:`, profileError);
+            }
+
+            // Fetch last message if exists
+            let lastMessage = null;
+            if (conv.last_message_id) {
+              const { data: messageData, error: messageError } = await supabase
+                .from('messages')
+                .select('id, content, sender_id, created_at')
+                .eq('id', conv.last_message_id)
+                .maybeSingle();
+              
+              if (messageError) {
+                console.warn(`Error fetching last message ${conv.last_message_id}:`, messageError);
+              } else {
+                lastMessage = messageData;
+              }
+            }
+
+            // Build conversation object with fallback values
+            return {
+              id: conv.id,
+              user1_id: conv.user1_id,
+              user2_id: conv.user2_id,
+              last_message_id: conv.last_message_id,
+              last_message_at: conv.last_message_at,
+              user1_unread_count: conv.user1_unread_count || 0,
+              user2_unread_count: conv.user2_unread_count || 0,
+              is_active: conv.is_active,
+              created_at: conv.created_at,
+              updated_at: conv.updated_at,
+              other_user: {
+                id: otherUserId,
+                username: profile?.username || 'Usuario',
+                display_name: profile?.display_name || profile?.username || 'Usuario',
+                avatar_url: profile?.avatar_url || null,
+              },
+              last_message: lastMessage,
+            };
+          } catch (convError) {
+            console.error(`Error processing conversation ${conv.id}:`, convError);
+            // Return conversation with minimal data to avoid breaking the entire list
+            const otherUserId = conv.user1_id === user.id ? conv.user2_id : conv.user1_id;
+            return {
+              id: conv.id,
+              user1_id: conv.user1_id,
+              user2_id: conv.user2_id,
+              last_message_id: conv.last_message_id,
+              last_message_at: conv.last_message_at,
+              user1_unread_count: conv.user1_unread_count || 0,
+              user2_unread_count: conv.user2_unread_count || 0,
+              is_active: conv.is_active,
+              created_at: conv.created_at,
+              updated_at: conv.updated_at,
+              other_user: {
+                id: otherUserId,
+                username: 'Usuario',
+                display_name: 'Usuario',
+                avatar_url: null,
+              },
+              last_message: null,
+            };
+          }
         })
       );
 
-      setConversations(conversationsWithUsers);
+      console.log(`Successfully processed ${processedConversations.length} conversations`);
+      setConversations(processedConversations);
     } catch (err) {
       console.error('Error fetching conversations:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch conversations');
+      setConversations([]); // Set empty array to stop loading
     } finally {
       setLoading(false);
     }

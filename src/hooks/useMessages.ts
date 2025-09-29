@@ -80,15 +80,38 @@ export const useMessages = (conversationId?: string) => {
     console.log('content:', content);
     console.log('type:', type);
     
+    // Enhanced validation
     if (!user) {
       console.error('User not authenticated in sendMessage');
-      throw new Error('User not authenticated');
+      throw new Error('Debes iniciar sesión para enviar mensajes');
+    }
+
+    if (!recipientId) {
+      console.error('No recipient ID provided');
+      throw new Error('ID del destinatario es requerido');
+    }
+
+    if (!content.trim()) {
+      console.error('No message content provided');
+      throw new Error('El mensaje no puede estar vacío');
+    }
+
+    // Validate UUID format
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(recipientId)) {
+      console.error('Invalid UUID format for recipientId:', recipientId);
+      throw new Error('Formato de ID de destinatario inválido');
+    }
+
+    if (recipientId === user.id) {
+      console.error('User trying to send message to themselves');
+      throw new Error('No puedes enviarte un mensaje a ti mismo');
     }
 
     try {
-      console.log('Calling RPC send_message with params:', {
+      console.log('Calling RPC send_message with validated params:', {
         recipient_id: recipientId,
-        message_content: content,
+        message_content: content.trim(),
         msg_type: type,
         poll_ref_id: pollId,
         image_ref_url: imageUrl,
@@ -96,7 +119,7 @@ export const useMessages = (conversationId?: string) => {
       
       const { data, error } = await supabase.rpc('send_message', {
         recipient_id: recipientId,
-        message_content: content,
+        message_content: content.trim(),
         msg_type: type,
         poll_ref_id: pollId,
         image_ref_url: imageUrl,
@@ -105,18 +128,45 @@ export const useMessages = (conversationId?: string) => {
       console.log('RPC response:', { data, error });
 
       if (error) {
-        console.error('RPC error:', error);
-        throw error;
+        console.error('RPC error details:', {
+          message: error.message,
+          code: error.code,
+          details: error.details,
+          hint: error.hint
+        });
+        
+        // Enhanced error handling with specific messages
+        let errorMessage = error.message;
+        
+        if (error.code === '23505') {
+          errorMessage = 'Ya existe una conversación con este usuario';
+        } else if (error.code === '42501') {
+          errorMessage = 'No tienes permisos para enviar este mensaje';
+        } else if (error.message.includes('invalid input syntax for type uuid')) {
+          errorMessage = 'Formato de ID de usuario inválido';
+        } else if (error.message.includes('not authenticated')) {
+          errorMessage = 'Debes iniciar sesión para enviar mensajes';
+        }
+        
+        throw new Error(errorMessage);
       }
 
+      console.log('Message sent successfully, message ID:', data);
+      
       // Refresh messages to show the new message
       console.log('Refreshing messages after send...');
       await fetchMessages();
 
       return data;
     } catch (err) {
-      console.error('Error sending message:', err);
-      throw err;
+      console.error('Error in sendMessage:', err);
+      
+      // Re-throw the error with preserved message
+      if (err instanceof Error) {
+        throw err;
+      } else {
+        throw new Error('Error desconocido al enviar el mensaje');
+      }
     }
   };
 

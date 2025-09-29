@@ -57,6 +57,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [conversationId, markAsRead]);
 
+  // Helper function to validate UUID
+  const isValidUUID = (uuid: string): boolean => {
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    return uuidRegex.test(uuid);
+  };
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -68,6 +74,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     console.log('conversationId:', conversationId);
     console.log('messages length:', messages.length);
     
+    // Basic validation
     if (!messageText.trim() || sending || !user) {
       console.log('Returning early due to validation:', {
         hasText: !!messageText.trim(),
@@ -77,12 +84,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       return;
     }
 
+    // Calculate target recipient ID
     const targetRecipientId = recipientId || (messages.length > 0 ? 
       (messages[0]?.sender_id === user.id ? messages[0]?.recipient_id : messages[0]?.sender_id) : 
       null);
 
     console.log('targetRecipientId calculated:', targetRecipientId);
 
+    // Validate recipient ID exists
     if (!targetRecipientId) {
       console.log('No targetRecipientId found, cannot send message');
       toast({
@@ -93,33 +102,83 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       return;
     }
 
+    // Validate that recipient ID is a valid UUID
+    if (!isValidUUID(targetRecipientId)) {
+      console.error('Invalid UUID format for targetRecipientId:', targetRecipientId);
+      toast({
+        title: 'Error de validación',
+        description: 'El ID del destinatario no tiene un formato válido.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Validate that user is not trying to send to themselves
+    if (targetRecipientId === user.id) {
+      console.log('User trying to send message to themselves');
+      toast({
+        title: 'Error',
+        description: 'No puedes enviarte un mensaje a ti mismo.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     try {
       setSending(true);
-      console.log('Calling sendMessage with:', {
+      console.log('Calling sendMessage with validated params:', {
         recipientId: targetRecipientId,
-        content: messageText.trim()
+        content: messageText.trim(),
+        userAuthenticated: !!user,
+        userID: user.id
       });
       
       const result = await sendMessage(targetRecipientId, messageText.trim());
       console.log('sendMessage result:', result);
       
-      // If this was a new conversation, get the conversation ID
-      if (!conversationId && result && typeof result === 'string') {
-        // The result is the message ID, but we need to get the conversation from the message
-        // This is handled by the useMessages hook refetch
-      }
-      
+      // Clear message input on success
       setMessageText('');
       
       toast({
         title: 'Mensaje enviado',
         description: 'Tu mensaje ha sido enviado correctamente.',
       });
+
+      // If this was a new conversation and we got a result, trigger conversation creation callback
+      if (!conversationId && result && onConversationCreated) {
+        // Note: The onConversationCreated should be called by useMessages hook after refetch
+        console.log('New conversation should be created, waiting for refetch...');
+      }
+      
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      // Provide more specific error messages
+      let errorMessage = 'Error desconocido';
+      let errorTitle = 'Error al enviar mensaje';
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+        
+        // Handle specific error types
+        if (error.message.includes('invalid input syntax for type uuid')) {
+          errorTitle = 'Error de formato';
+          errorMessage = 'Formato de ID de usuario inválido. Por favor, intenta de nuevo.';
+        } else if (error.message.includes('not authenticated')) {
+          errorTitle = 'Error de autenticación';
+          errorMessage = 'Debes iniciar sesión para enviar mensajes.';
+        } else if (error.message.includes('permission denied')) {
+          errorTitle = 'Sin permisos';
+          errorMessage = 'No tienes permisos para enviar este mensaje.';
+        } else if (error.message.includes('violates row-level security')) {
+          errorTitle = 'Error de seguridad';
+          errorMessage = 'No tienes permisos para realizar esta acción.';
+        }
+      }
+      
       toast({
-        title: 'Error',
-        description: `No se pudo enviar el mensaje: ${error instanceof Error ? error.message : 'Error desconocido'}`,
+        title: errorTitle,
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {

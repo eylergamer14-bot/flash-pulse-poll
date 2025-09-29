@@ -506,13 +506,13 @@ export const CampaignsPanel = () => {
 
       {/* Statistics Dialog */}
       <Dialog open={showStatsDialog} onOpenChange={setShowStatsDialog}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Estadísticas de Campaña</DialogTitle>
-            <DialogDescription>
-              Visualiza métricas detalladas y el rendimiento de tu campaña
-            </DialogDescription>
-          </DialogHeader>
+              <DialogContent className="max-w-2xl" aria-describedby="campaign-stats-description">
+                <DialogHeader>
+                  <DialogTitle>Estadísticas de Campaña</DialogTitle>
+                  <DialogDescription id="campaign-stats-description">
+                    Visualiza métricas detalladas y el rendimiento de tu campaña
+                  </DialogDescription>
+                </DialogHeader>
           {campaignStats && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">

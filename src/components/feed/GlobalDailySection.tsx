@@ -48,14 +48,6 @@ export function GlobalDailySection({
   const { isGuest } = useAuth();
   const { isMapboxConfigured, loading: mapboxLoading } = useMapboxToken();
   
-  // Debug mapbox configuration
-  console.log('🗺️ GlobalDailySection - Mapbox Debug:', {
-    isMapboxConfigured,
-    mapboxLoading,
-    onViewMapExists: Boolean(onViewMap),
-    shouldShowButton: isMapboxConfigured && onViewMap
-  });
-  
   const hasVoted = selectedOption !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   

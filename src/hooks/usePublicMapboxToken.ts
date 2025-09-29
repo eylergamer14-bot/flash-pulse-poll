@@ -41,13 +41,6 @@ export const usePublicMapboxToken = () => {
   }, []);
 
   const isMapboxConfigured = Boolean(mapboxToken && mapboxToken.trim());
-  
-  console.log('🗺️ Public Mapbox Token Hook:', {
-    loading,
-    tokenExists: Boolean(mapboxToken),
-    isConfigured: isMapboxConfigured,
-    shouldShowMapButton: !loading && isMapboxConfigured
-  });
 
   return {
     mapboxToken,

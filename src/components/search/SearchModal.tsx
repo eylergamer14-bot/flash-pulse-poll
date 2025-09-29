@@ -18,7 +18,7 @@ interface SearchModalProps {
   onLike: (pollId: string) => void;
   onComment: (pollId: string) => void;
   onShare: (pollId: string) => void;
-  onUserSelect?: (userId: string) => void;
+  onUserSelect?: (username: string) => void;
   initialTab?: 'polls' | 'users';
 }
 
@@ -81,9 +81,9 @@ export function SearchModal({
     localStorage.removeItem('flashpolls_recent_searches');
   };
 
-  const handleUserSelect = (userId: string) => {
+  const handleUserSelect = (username: string) => {
     if (onUserSelect) {
-      onUserSelect(userId);
+      onUserSelect(username);
       onClose();
     }
   };
@@ -284,13 +284,13 @@ export function SearchModal({
                     {users.length} usuario{users.length !== 1 ? 's' : ''} encontrado{users.length !== 1 ? 's' : ''} para "{query}"
                   </p>
                   <div className="space-y-3">
-                    {users.map((user) => (
-                      <UserCard
-                        key={user.user_id}
-                        user={user}
-                        onClick={() => handleUserSelect(user.user_id)}
-                      />
-                    ))}
+                     {users.map((user) => (
+                       <UserCard
+                         key={user.user_id}
+                         user={user}
+                         onClick={() => handleUserSelect(user.username)}
+                       />
+                     ))}
                   </div>
                 </div>
               )}

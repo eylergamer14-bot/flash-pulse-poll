@@ -626,7 +626,7 @@ function HomeContent() {
           onLike={handleLike} 
           onComment={handleComment} 
           onShare={handleShare} 
-          onUserSelect={(userId) => navigate(`/profile/${userId}`)} 
+          onUserSelect={(username) => navigate(`/profile/${username}`)} 
         />
         
         <MessagesModal

@@ -1,0 +1,103 @@
+import React from 'react';
+import { cn } from '@/lib/utils';
+import { useUserPresence, PresenceStatus } from '@/hooks/useUserPresence';
+
+interface OnlineIndicatorProps {
+  userId: string;
+  size?: 'sm' | 'md' | 'lg';
+  showText?: boolean;
+  className?: string;
+}
+
+export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
+  userId,
+  size = 'sm',
+  showText = false,
+  className
+}) => {
+  const { getPresenceStatus, userPresences } = useUserPresence();
+  const status = getPresenceStatus(userId);
+  const presence = userPresences[userId];
+
+  // Size classes
+  const sizeClasses = {
+    sm: 'w-2 h-2',
+    md: 'w-3 h-3',
+    lg: 'w-4 h-4'
+  };
+
+  // Status colors and labels
+  const statusConfig = {
+    online: {
+      color: 'bg-success',
+      label: 'En línea',
+      textColor: 'text-success'
+    },
+    away: {
+      color: 'bg-warning',
+      label: 'Ausente',
+      textColor: 'text-warning'
+    },
+    offline: {
+      color: 'bg-muted-foreground',
+      label: 'Desconectado',
+      textColor: 'text-muted-foreground'
+    }
+  };
+
+  const config = statusConfig[status];
+
+  // Format last seen time
+  const getLastSeenText = () => {
+    if (!presence || status === 'online') return null;
+    
+    const lastSeen = new Date(presence.last_seen_at);
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - lastSeen.getTime()) / (1000 * 60));
+    
+    if (diffMinutes < 1) return 'Hace un momento';
+    if (diffMinutes < 60) return `Hace ${diffMinutes}m`;
+    
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `Hace ${diffHours}h`;
+    
+    const diffDays = Math.floor(diffHours / 24);
+    return `Hace ${diffDays}d`;
+  };
+
+  if (showText) {
+    return (
+      <div className={cn("flex items-center gap-2", className)}>
+        <div
+          className={cn(
+            "rounded-full flex-shrink-0",
+            sizeClasses[size],
+            config.color
+          )}
+        />
+        <div className="flex flex-col">
+          <span className={cn("text-xs font-medium", config.textColor)}>
+            {config.label}
+          </span>
+          {status !== 'online' && (
+            <span className="text-xs text-muted-foreground">
+              {getLastSeenText()}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "rounded-full flex-shrink-0",
+        sizeClasses[size],
+        config.color,
+        className
+      )}
+      title={`${config.label}${status !== 'online' && getLastSeenText() ? ` - ${getLastSeenText()}` : ''}`}
+    />
+  );
+};

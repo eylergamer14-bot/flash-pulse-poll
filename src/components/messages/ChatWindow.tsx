@@ -5,7 +5,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Send, Loader2 } from 'lucide-react';
 import { useMessages } from '@/hooks/useMessages';
 import { useConversations } from '@/hooks/useConversations';
+import { useTypingIndicator } from '@/hooks/useTypingIndicator';
+import { useUserPresence } from '@/hooks/useUserPresence';
 import { MessageBubble } from './MessageBubble';
+import { OnlineIndicator } from './OnlineIndicator';
+import { TypingIndicator } from './TypingIndicator';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -30,6 +34,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   
   const { messages, loading, sendMessage } = useMessages(conversationId);
   const { markAsRead } = useConversations();
+  const { handleTypingActivity, stopTyping } = useTypingIndicator(conversationId);
+  const { fetchPresences } = useUserPresence();
 
   // Fetch recipient profile if we have recipientId but no conversationId
   useEffect(() => {
@@ -41,9 +47,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         .single()
         .then(({ data }) => {
           setRecipientProfile(data);
+          // Fetch presence for this user
+          if (data) {
+            fetchPresences([data.user_id]);
+          }
         });
     }
-  }, [recipientId, conversationId]);
+  }, [recipientId, conversationId, fetchPresences]);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -56,6 +66,19 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       markAsRead(conversationId);
     }
   }, [conversationId, markAsRead]);
+
+  // Fetch presence for users in the conversation
+  useEffect(() => {
+    if (messages.length > 0 && user) {
+      const userIds = Array.from(new Set(
+        messages.map(msg => msg.sender_id === user.id ? msg.recipient_id : msg.sender_id)
+      )).filter(Boolean);
+      
+      if (userIds.length > 0) {
+        fetchPresences(userIds);
+      }
+    }
+  }, [messages, user, fetchPresences]);
 
   // Helper function to validate UUID
   const isValidUUID = (uuid: string): boolean => {
@@ -138,6 +161,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       
       // Clear message input on success
       setMessageText('');
+      
+      // Stop typing indicator
+      stopTyping();
 
       // If this was a new conversation and we got a result, trigger conversation creation callback
       if (!conversationId && result && onConversationCreated) {
@@ -220,19 +246,39 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       {recipient && (
         <div className="p-4 border-b bg-muted/20">
           <div className="flex items-center gap-3">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={recipient.avatar_url} alt={recipient.display_name || recipient.username} />
-              <AvatarFallback>
-                {(recipient.display_name || recipient.username || 'U').charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
+            <div className="relative">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={recipient.avatar_url} alt={recipient.display_name || recipient.username} />
+                <AvatarFallback>
+                  {(recipient.display_name || recipient.username || 'U').charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              {/* Online indicator positioned at bottom-right of avatar */}
+              <div className="absolute -bottom-0.5 -right-0.5 border-2 border-background rounded-full">
+                <OnlineIndicator 
+                  userId={recipientId || (messages.length > 0 && user ? 
+                    (messages[0].sender_id === user.id ? messages[0].recipient_id : messages[0].sender_id) : 
+                    '')} 
+                  size="sm" 
+                />
+              </div>
+            </div>
+            <div className="flex-1">
               <h3 className="font-medium">
                 {recipient.display_name || recipient.username || 'Usuario'}
               </h3>
-              <p className="text-sm text-muted-foreground">
-                @{recipient.username || 'usuario'}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-muted-foreground">
+                  @{recipient.username || 'usuario'}
+                </p>
+                <OnlineIndicator 
+                  userId={recipientId || (messages.length > 0 && user ? 
+                    (messages[0].sender_id === user.id ? messages[0].recipient_id : messages[0].sender_id) : 
+                    '')} 
+                  showText 
+                  size="sm"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -258,12 +304,24 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         )}
       </div>
 
+      {/* Typing Indicator */}
+      {conversationId && (
+        <TypingIndicator conversationId={conversationId} />
+      )}
+
       {/* Message Input */}
       <form onSubmit={handleSendMessage} className="p-4 border-t bg-background">
         <div className="flex gap-2">
           <Input
             value={messageText}
-            onChange={(e) => setMessageText(e.target.value)}
+            onChange={(e) => {
+              setMessageText(e.target.value);
+              // Trigger typing indicator when user types
+              if (e.target.value.trim()) {
+                handleTypingActivity();
+              }
+            }}
+            onBlur={stopTyping}
             placeholder="Escribe tu mensaje..."
             disabled={sending}
             className="flex-1"

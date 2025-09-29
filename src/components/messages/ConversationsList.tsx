@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, Plus, MessageCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { SearchModal } from '@/components/search/SearchModal';
+import { OnlineIndicator } from './OnlineIndicator';
 import { useConversations } from '@/hooks/useConversations';
+import { useUserPresence } from '@/hooks/useUserPresence';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -19,6 +21,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   onNewConversation,
 }) => {
   const { conversations, loading, getUnreadCount } = useConversations();
+  const { fetchPresences } = useUserPresence();
   const [searchTerm, setSearchTerm] = useState('');
   const [showUserSearch, setShowUserSearch] = useState(false);
 
@@ -43,6 +46,19 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     onNewConversation(userId);
     setShowUserSearch(false);
   };
+
+  // Fetch presence for all users in conversations
+  useEffect(() => {
+    if (conversations.length > 0) {
+      const userIds = conversations
+        .map(conv => conv.other_user?.id)
+        .filter(Boolean) as string[];
+        
+      if (userIds.length > 0) {
+        fetchPresences(userIds);
+      }
+    }
+  }, [conversations, fetchPresences]);
 
   if (loading) {
     return (
@@ -98,15 +114,26 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
                   onClick={() => onConversationSelect(conversation.id)}
                 >
                   <div className="flex items-start gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage 
-                        src={conversation.other_user?.avatar_url} 
-                        alt={conversation.other_user?.display_name || conversation.other_user?.username} 
-                      />
-                      <AvatarFallback>
-                        {(conversation.other_user?.display_name || conversation.other_user?.username || 'U').charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <div className="relative">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage 
+                          src={conversation.other_user?.avatar_url} 
+                          alt={conversation.other_user?.display_name || conversation.other_user?.username} 
+                        />
+                        <AvatarFallback>
+                          {(conversation.other_user?.display_name || conversation.other_user?.username || 'U').charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      {/* Online indicator positioned at bottom-right of avatar */}
+                      {conversation.other_user?.id && (
+                        <div className="absolute -bottom-0.5 -right-0.5 border-2 border-background rounded-full">
+                          <OnlineIndicator 
+                            userId={conversation.other_user.id} 
+                            size="sm" 
+                          />
+                        </div>
+                      )}
+                    </div>
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">

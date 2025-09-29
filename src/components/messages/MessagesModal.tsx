@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { ConversationsList } from './ConversationsList';
@@ -75,6 +75,9 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
               : 'Mensajes'
             }
           </DialogTitle>
+          <DialogDescription>
+            Visualiza y administra tus conversaciones, envía mensajes y mantente conectado
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden">

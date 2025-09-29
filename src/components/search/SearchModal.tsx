@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -109,6 +109,9 @@ export function SearchModal({
             <Search className="w-5 h-5" />
             Buscar
           </DialogTitle>
+          <DialogDescription>
+            Busca encuestas por título o categoría, y encuentra usuarios para iniciar conversaciones
+          </DialogDescription>
         </DialogHeader>
 
         <div className="px-6 space-y-4">

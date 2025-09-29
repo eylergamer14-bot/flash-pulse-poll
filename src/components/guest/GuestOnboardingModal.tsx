@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -55,6 +55,9 @@ export function GuestOnboardingModal({
               <X className="w-4 h-4" />
             </Button>
           </div>
+          <DialogDescription>
+            Descubre las funciones disponibles como invitado y desbloquea más características al registrarte
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">

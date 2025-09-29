@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
@@ -183,6 +183,9 @@ export const CampaignsPanel = () => {
                   <DialogTitle>
                     {editingCampaign ? 'Editar Campaña' : 'Nueva Campaña'}
                   </DialogTitle>
+                  <DialogDescription>
+                    Crea y configura campañas de comunicación masiva para tus usuarios
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -376,6 +379,9 @@ export const CampaignsPanel = () => {
                   <DialogTitle>
                     {editingTemplate ? 'Editar Plantilla' : 'Nueva Plantilla'}
                   </DialogTitle>
+                  <DialogDescription>
+                    Crea plantillas reutilizables para tus campañas de email
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -503,6 +509,9 @@ export const CampaignsPanel = () => {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Estadísticas de Campaña</DialogTitle>
+            <DialogDescription>
+              Visualiza métricas detalladas y el rendimiento de tu campaña
+            </DialogDescription>
           </DialogHeader>
           {campaignStats && (
             <div className="space-y-4">

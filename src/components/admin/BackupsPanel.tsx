@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { 
   Download, 
@@ -282,6 +282,9 @@ const BackupsPanel: React.FC = () => {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Crear Programación de Backup</DialogTitle>
+                      <DialogDescription>
+                        Configura backups automáticos para proteger tus datos de forma regular
+                      </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
                       <div>

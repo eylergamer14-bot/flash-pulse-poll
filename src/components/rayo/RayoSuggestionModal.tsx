@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -83,6 +83,9 @@ export function RayoSuggestionModal({
             <span>Sugerencias Inteligentes</span>
             {isPro && <Badge className="bg-yellow-500 text-black"><Crown className="w-3 h-3 mr-1" />Pro</Badge>}
           </DialogTitle>
+          <DialogDescription>
+            Rayo ⚡ te ayuda a crear encuestas atractivas generando sugerencias inteligentes basadas en tus ideas
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">

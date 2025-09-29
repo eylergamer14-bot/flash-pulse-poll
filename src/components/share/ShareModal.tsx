@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -153,6 +153,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <Share2 className="w-5 h-5" />
             <span>Compartir encuesta</span>
           </DialogTitle>
+          <DialogDescription>
+            Comparte esta encuesta con tus amigos y redes sociales para obtener más votos
+          </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-6">

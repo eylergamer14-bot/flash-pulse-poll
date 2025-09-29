@@ -37,11 +37,13 @@ const useCountUp = (end: number, duration: number = 1000) => {
 export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
   const features = data?.features || [];
   
-  console.log('📊 MapStatsPanel data:', { 
-    hasData: !!data, 
-    featuresCount: features.length,
-    viewMode 
-  });
+  useEffect(() => {
+    console.log('📊 MapStatsPanel data:', { 
+      hasData: !!data, 
+      featuresCount: features.length,
+      viewMode 
+    });
+  }, [data, features.length, viewMode]);
   
   if (features.length === 0) {
     return (

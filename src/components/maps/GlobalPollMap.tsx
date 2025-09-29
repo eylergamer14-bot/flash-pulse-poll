@@ -35,11 +35,9 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Extract poll options with stats
   const pollOptions = useMemo(() => {
     if (!pollOptionStats || pollOptionStats.length === 0) {
-      console.log('🗺️ No poll option stats available');
       return [];
     }
     
-    console.log('🗺️ Poll options with stats:', pollOptionStats);
     return pollOptionStats;
   }, [pollOptionStats]);
 
@@ -63,8 +61,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Initialize map
   useEffect(() => {
     if (!mapContainer.current || map.current || !isMapboxConfigured || !mapboxToken) return;
-
-    console.log('🗺️ Initializing Mapbox map...');
 
     try {
       mapboxgl.accessToken = mapboxToken;

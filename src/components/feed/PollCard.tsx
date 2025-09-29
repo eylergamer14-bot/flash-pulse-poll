@@ -195,19 +195,19 @@ export function PollCard({
 
         {/* Actions */}
         <div className="flex items-center justify-between pt-3 border-t border-border">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleLike}
-              className={`min-h-[2.25rem] px-3 ${
+              className={`min-h-[2.25rem] px-2 sm:px-3 ${
                 poll.user_like 
                   ? 'text-red-500 hover:text-red-600' 
                   : 'text-muted-foreground hover:text-red-500'
               }`}
             >
-              <Heart className={`w-4 h-4 mr-1 ${poll.user_like ? 'fill-current' : ''}`} />
-              {poll.likes_count > 0 && <span className="text-sm">{poll.likes_count}</span>}
+              <Heart className={`w-4 h-4 ${poll.likes_count > 0 ? 'mr-1' : ''} ${poll.user_like ? 'fill-current' : ''}`} />
+              {poll.likes_count > 0 && <span className="text-sm hidden xs:inline">{poll.likes_count}</span>}
             </Button>
             
             <CommentsModal 
@@ -217,13 +217,13 @@ export function PollCard({
             />
           </div>
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
             <ShareModal 
               pollId={poll.id}
               title={poll.title}
               description={poll.description}
             >
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary min-h-[2.25rem] px-3">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary min-h-[2.25rem] px-2 sm:px-3">
                 <Share2 className="w-4 h-4" />
               </Button>
             </ShareModal>
@@ -234,7 +234,7 @@ export function PollCard({
               reportedUserId={poll.user_id}
               variant="ghost"
               size="sm"
-              className="min-h-[2.25rem] px-3"
+              className="min-h-[2.25rem] px-2 sm:px-3"
             />
           </div>
         </div>

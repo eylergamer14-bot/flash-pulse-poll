@@ -39,7 +39,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
       : conversation.user2_unread_count;
   };
 
-  const handleUserSelect = (userId: string) => {
+  const handleUserMessage = (userId: string) => {
     onNewConversation(userId);
     setShowUserSearch(false);
   };
@@ -148,7 +148,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
       <SearchModal
         open={showUserSearch}
         onClose={() => setShowUserSearch(false)}
-        onUserSelect={handleUserSelect}
+        onUserMessage={handleUserMessage}
         initialTab="users"
         onVote={() => {}}
         onLike={() => {}}

@@ -275,7 +275,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       <SearchModal
         open={showUserSearch}
         onClose={() => setShowUserSearch(false)}
-        onUserSelect={handleSendMessage}
+        onUserMessage={handleSendMessage}
         onVote={() => {}}
         onLike={() => {}}
         onComment={() => {}}

@@ -18,7 +18,8 @@ interface SearchModalProps {
   onLike: (pollId: string) => void;
   onComment: (pollId: string) => void;
   onShare: (pollId: string) => void;
-  onUserSelect?: (userId: string) => void;
+  onUserSelect?: (username: string) => void;
+  onUserMessage?: (userId: string) => void;
   initialTab?: 'polls' | 'users';
 }
 
@@ -30,6 +31,7 @@ export function SearchModal({
   onComment, 
   onShare, 
   onUserSelect,
+  onUserMessage,
   initialTab = 'polls'
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
@@ -81,11 +83,13 @@ export function SearchModal({
     localStorage.removeItem('flashpolls_recent_searches');
   };
 
-  const handleUserSelect = (userId: string) => {
+  const handleUserSelect = (user: any) => {
     if (onUserSelect) {
-      onUserSelect(userId);
-      onClose();
+      onUserSelect(user.username);
+    } else if (onUserMessage) {
+      onUserMessage(user.user_id);
     }
+    onClose();
   };
 
   const handleTabChange = (tab: string) => {
@@ -288,7 +292,7 @@ export function SearchModal({
                        <UserCard
                          key={user.user_id}
                          user={user}
-                         onClick={() => handleUserSelect(user.user_id)}
+                         onClick={() => handleUserSelect(user)}
                        />
                      ))}
                   </div>

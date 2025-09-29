@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapLegend } from './MapLegend';
@@ -31,12 +31,40 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
 
   // Extract poll options from choropleth data
-  const pollOptions = choroplethData ? [
-    ...new Map(
-      [...(choroplethData.world?.features || []), ...(choroplethData.us?.features || [])]
-        .map(f => [f.properties.winner_option_id, f.properties.winner_option_text])
-    ).entries()
-  ].map(([id, text]) => ({ id, text })) : [];
+  const pollOptions = useMemo(() => {
+    if (!choroplethData) {
+      console.log('🗺️ No choropleth data available');
+      return [];
+    }
+    
+    const allFeatures = [
+      ...(choroplethData.world?.features || []),
+      ...(choroplethData.us?.features || [])
+    ];
+    
+    console.log('🗺️ All features:', allFeatures.length);
+    
+    // Extract unique options
+    const uniqueOptions = new Map<string, string>();
+    allFeatures.forEach(feature => {
+      if (feature.properties?.winner_option_id && feature.properties?.winner_option_text) {
+        uniqueOptions.set(
+          feature.properties.winner_option_id,
+          feature.properties.winner_option_text
+        );
+      }
+    });
+    
+    const options = Array.from(uniqueOptions.entries()).map(([id, text]) => ({ id, text }));
+    console.log('🗺️ Poll options extracted:', options);
+    console.log('🗺️ Choropleth data:', {
+      hasData: !!choroplethData,
+      worldFeatures: choroplethData?.world?.features?.length || 0,
+      usFeatures: choroplethData?.us?.features?.length || 0
+    });
+    
+    return options;
+  }, [choroplethData]);
 
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);

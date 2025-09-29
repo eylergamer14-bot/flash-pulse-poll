@@ -167,18 +167,16 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   }, [voteData, selectedOptions, getOptionColor]);
 
   useEffect(() => {
-    // Verificaciones antes de inicializar (permitir inicialización sin datos)
+    // Verificaciones antes de inicializar (solo una vez cuando el token esté listo)
     if (!mapContainer.current || 
         map.current || 
         !isMapboxConfigured || 
-        !mapboxToken ||
-        dataLoading) {
+        !mapboxToken) {
       console.log('🗺️ [DEBUG] Map initialization blocked:', { 
         hasContainer: !!mapContainer.current, 
         hasMap: !!map.current, 
         isConfigured: isMapboxConfigured,
-        hasToken: !!mapboxToken,
-        dataLoading 
+        hasToken: !!mapboxToken
       });
       return;
     }
@@ -243,7 +241,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         map.current = null;
       }
     };
-  }, [mapboxToken, isMapboxConfigured, dataLoading, voteData]);
+  }, [mapboxToken, isMapboxConfigured]);
 
   // Separate effect for handling marker updates
   useEffect(() => {

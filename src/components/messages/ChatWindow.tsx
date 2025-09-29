@@ -6,7 +6,7 @@ import { Send, Loader2 } from 'lucide-react';
 import { useMessages } from '@/hooks/useMessages';
 import { useConversations } from '@/hooks/useConversations';
 import { useTypingIndicator } from '@/hooks/useTypingIndicator';
-import { useUserPresence } from '@/hooks/useUserPresence';
+import { usePresence } from '@/contexts/PresenceContext';
 import { MessageBubble } from './MessageBubble';
 import { OnlineIndicator } from './OnlineIndicator';
 import { TypingIndicator } from './TypingIndicator';
@@ -35,7 +35,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const { messages, loading, sendMessage } = useMessages(conversationId);
   const { markAsRead } = useConversations();
   const { handleTypingActivity, stopTyping } = useTypingIndicator(conversationId);
-  const { fetchPresences } = useUserPresence();
+  const { fetchPresences } = usePresence();
 
   // Fetch recipient profile if we have recipientId but no conversationId
   useEffect(() => {

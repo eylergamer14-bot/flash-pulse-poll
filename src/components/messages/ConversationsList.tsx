@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { SearchModal } from '@/components/search/SearchModal';
 import { OnlineIndicator } from './OnlineIndicator';
 import { useConversations } from '@/hooks/useConversations';
-import { useUserPresence } from '@/hooks/useUserPresence';
+import { usePresence } from '@/contexts/PresenceContext';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -21,7 +21,7 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   onNewConversation,
 }) => {
   const { conversations, loading, getUnreadCount } = useConversations();
-  const { fetchPresences } = useUserPresence();
+  const { fetchPresences } = usePresence();
   const [searchTerm, setSearchTerm] = useState('');
   const [showUserSearch, setShowUserSearch] = useState(false);
 
@@ -60,7 +60,6 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   // Optimized presence fetching with memoized user IDs
   useEffect(() => {
     if (userIds.length > 0) {
-      console.log('🔄 ConversationsList fetching presences for:', userIds);
       fetchPresences(userIds);
     }
   }, [userIds, fetchPresences]);

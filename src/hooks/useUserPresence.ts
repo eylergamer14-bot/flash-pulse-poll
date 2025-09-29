@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
-const HEARTBEAT_INTERVAL = 30000; // 30 seconds (reduced frequency)
+const HEARTBEAT_INTERVAL = 60000; // 60 seconds (1 minute)
 const AWAY_TIMEOUT = 300000; // 5 minutes
   
 const debounce = (func: Function, wait: number) => {
@@ -35,16 +35,13 @@ export const useUserPresence = () => {
   const cachedUserIds = useRef<Set<string>>(new Set());
   const lastFetchTime = useRef<number>(0);
   const CACHE_DURATION = 60000; // 1 minuto
+  const isHeartbeatPaused = useRef<boolean>(false);
+  const realtimeChannelRef = useRef<any>(null);
 
   const updatePresence = useCallback(async (status: PresenceStatus) => {
     if (!user) return;
 
     try {
-      // Only log in development
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`🔄 Updating presence to: ${status} for user ${user.id}`);
-      }
-      
       const { error } = await supabase.rpc('update_user_presence', {
         target_user_id: user.id,
         new_status: status
@@ -52,8 +49,6 @@ export const useUserPresence = () => {
 
       if (error) {
         console.error('❌ Error updating presence:', error);
-      } else if (process.env.NODE_ENV === 'development') {
-        console.log(`✅ Presence updated to: ${status}`);
       }
     } catch (err) {
       console.error('💥 Error in updatePresence:', err);
@@ -61,9 +56,6 @@ export const useUserPresence = () => {
   }, [user]);
 
   const goOnline = useCallback(async () => {
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🟢 Going online...');
-    }
     await updatePresence('online');
     
     // Clear any existing intervals/timeouts
@@ -74,19 +66,15 @@ export const useUserPresence = () => {
       clearTimeout(awayTimeout.current);
     }
 
-    // Send heartbeat with reduced frequency
+    // Send heartbeat only if not paused
     heartbeatInterval.current = setInterval(() => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('💗 Sending heartbeat...');
+      if (!isHeartbeatPaused.current) {
+        updatePresence('online');
       }
-      updatePresence('online');
     }, HEARTBEAT_INTERVAL);
 
     // Set away after 5 minutes of inactivity
     awayTimeout.current = setTimeout(() => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('🟡 Setting away due to inactivity...');
-      }
       updatePresence('away');
     }, AWAY_TIMEOUT);
   }, [updatePresence]);
@@ -110,17 +98,10 @@ export const useUserPresence = () => {
       clearTimeout(awayTimeout.current);
     }
     
-    // Only log in development and reset presence less frequently
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🔄 Resetting away timer due to user activity...');
-    }
     updatePresence('online');
     
     // Set new away timer
     awayTimeout.current = setTimeout(() => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('🟡 Setting away due to inactivity after reset...');
-      }
       updatePresence('away');
     }, AWAY_TIMEOUT);
   }, [updatePresence]);
@@ -224,8 +205,13 @@ export const useUserPresence = () => {
   useEffect(() => {
     if (!user) return;
 
+    // Protect against multiple subscriptions
+    if (realtimeChannelRef.current) {
+      return;
+    }
+
     const channel = supabase
-      .channel('user-presence')
+      .channel('user-presence-single')
       .on(
         'postgres_changes',
         {
@@ -258,8 +244,13 @@ export const useUserPresence = () => {
       )
       .subscribe();
 
+    realtimeChannelRef.current = channel;
+
     return () => {
-      supabase.removeChannel(channel);
+      if (realtimeChannelRef.current) {
+        supabase.removeChannel(realtimeChannelRef.current);
+        realtimeChannelRef.current = null;
+      }
     };
   }, [user]);
 
@@ -273,18 +264,24 @@ export const useUserPresence = () => {
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        console.log('📱 Tab hidden, setting away...');
+        isHeartbeatPaused.current = true;
         updatePresence('away');
       } else {
-        console.log('👀 Tab visible, going online...');
+        isHeartbeatPaused.current = false;
         goOnline();
       }
     };
 
     const handleBeforeUnload = () => {
-      console.log('🚪 Page unloading, setting offline...');
-      // Simplified offline handling - remove problematic sendBeacon
-      updatePresence('offline');
+      const data = JSON.stringify({
+        target_user_id: user?.id,
+        new_status: 'offline'
+      });
+      
+      navigator.sendBeacon(
+        `https://hcwrwxqrupnhtflndxsv.supabase.co/rest/v1/rpc/update_user_presence`,
+        new Blob([data], { type: 'application/json' })
+      );
     };
 
     // Activity events

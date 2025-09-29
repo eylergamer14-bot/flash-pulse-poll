@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { useUserPresence, PresenceStatus } from '@/hooks/useUserPresence';
+import { usePresence } from '@/contexts/PresenceContext';
+import type { PresenceStatus } from '@/hooks/useUserPresence';
 
 interface OnlineIndicatorProps {
   userId: string;
@@ -15,7 +16,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
   showText = false,
   className
 }) => {
-  const { getPresenceStatus, userPresences } = useUserPresence();
+  const { getPresenceStatus, userPresences } = usePresence();
   
   // Memoize calculations to avoid unnecessary re-renders
   const presenceInfo = useMemo(() => {

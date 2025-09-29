@@ -328,14 +328,14 @@ export function RayoAnalyticsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" aria-describedby="rayo-analytics-description">
         <DialogHeader className="space-y-3">
           <DialogTitle className="flex items-center gap-2">
             <RayoBrand variant="default" size="lg" />
             <span>Analytics Avanzado</span>
             {isPro && <Badge className="bg-yellow-500 text-black"><Crown className="w-3 h-3 mr-1" />Pro</Badge>}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="rayo-analytics-description">
             Análisis avanzado con inteligencia artificial para optimizar tus encuestas y maximizar su impacto
           </DialogDescription>
         </DialogHeader>

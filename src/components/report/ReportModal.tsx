@@ -83,13 +83,13 @@ export function ReportModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby="report-modal-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Flag className="h-5 w-5 text-destructive" />
             Reportar contenido
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="report-modal-description">
             Ayúdanos a mantener una comunidad segura reportando contenido inapropiado.
           </DialogDescription>
         </DialogHeader>

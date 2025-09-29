@@ -99,10 +99,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent>
+        <DialogContent aria-describedby="edit-message-description">
           <DialogHeader>
             <DialogTitle>Editar mensaje</DialogTitle>
-            <DialogDescription>
+            <DialogDescription id="edit-message-description">
               Puedes editar este mensaje dentro de los primeros 5 minutos.
             </DialogDescription>
           </DialogHeader>
@@ -134,10 +134,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
       {/* Delete Dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
+        <DialogContent aria-describedby="delete-message-description">
           <DialogHeader>
             <DialogTitle>Eliminar mensaje</DialogTitle>
-            <DialogDescription>
+            <DialogDescription id="delete-message-description">
               ¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>

@@ -45,7 +45,7 @@ export function GuestOnboardingModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby="guest-onboarding-description">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function GuestOnboardingModal({
               <X className="w-4 h-4" />
             </Button>
           </div>
-          <DialogDescription>
+          <DialogDescription id="guest-onboarding-description">
             Descubre las funciones disponibles como invitado y desbloquea más características al registrarte
           </DialogDescription>
         </DialogHeader>

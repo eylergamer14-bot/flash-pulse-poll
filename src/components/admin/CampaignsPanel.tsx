@@ -178,12 +178,12 @@ export const CampaignsPanel = () => {
                   Nueva Campaña
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-2xl" aria-describedby="campaign-form-description">
                 <DialogHeader>
                   <DialogTitle>
                     {editingCampaign ? 'Editar Campaña' : 'Nueva Campaña'}
                   </DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription id="campaign-form-description">
                     Crea y configura campañas de comunicación masiva para tus usuarios
                   </DialogDescription>
                 </DialogHeader>
@@ -374,12 +374,12 @@ export const CampaignsPanel = () => {
                   Nueva Plantilla
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" aria-describedby="template-form-description">
                 <DialogHeader>
                   <DialogTitle>
                     {editingTemplate ? 'Editar Plantilla' : 'Nueva Plantilla'}
                   </DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription id="template-form-description">
                     Crea plantillas reutilizables para tus campañas de email
                   </DialogDescription>
                 </DialogHeader>

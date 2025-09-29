@@ -103,13 +103,13 @@ export function SearchModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-2xl h-[80vh] flex flex-col p-0">
+      <DialogContent className="sm:max-w-2xl h-[80vh] flex flex-col p-0" aria-describedby="search-modal-description">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle className="flex items-center gap-2">
             <Search className="w-5 h-5" />
             Buscar
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="search-modal-description">
             Busca encuestas por título o categoría, y encuentra usuarios para iniciar conversaciones
           </DialogDescription>
         </DialogHeader>

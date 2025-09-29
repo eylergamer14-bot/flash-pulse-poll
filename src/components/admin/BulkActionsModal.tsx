@@ -200,13 +200,13 @@ export function BulkActionsModal({
       onOpenChange(open);
       if (!open) resetForm();
     }}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl" aria-describedby="bulk-actions-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
             Acciones Masivas
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="bulk-actions-description">
             Aplicar acciones a múltiples usuarios seleccionados
           </DialogDescription>
         </DialogHeader>

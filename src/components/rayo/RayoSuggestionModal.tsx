@@ -76,14 +76,14 @@ export function RayoSuggestionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby="rayo-suggestion-description">
         <DialogHeader className="space-y-3">
           <DialogTitle className="flex items-center gap-2">
             <RayoBrand variant="default" size="lg" />
             <span>Sugerencias Inteligentes</span>
             {isPro && <Badge className="bg-yellow-500 text-black"><Crown className="w-3 h-3 mr-1" />Pro</Badge>}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="rayo-suggestion-description">
             Rayo ⚡ te ayuda a crear encuestas atractivas generando sugerencias inteligentes basadas en tus ideas
           </DialogDescription>
         </DialogHeader>

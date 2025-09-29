@@ -123,7 +123,7 @@ export function UserEditModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" aria-describedby="user-edit-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="w-10 h-10">
@@ -143,7 +143,7 @@ export function UserEditModal({
               </div>
             </div>
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="user-edit-description">
             Gestionar información y permisos del usuario
           </DialogDescription>
         </DialogHeader>

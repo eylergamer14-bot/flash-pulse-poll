@@ -147,13 +147,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" aria-describedby="share-modal-description">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <Share2 className="w-5 h-5" />
             <span>Compartir encuesta</span>
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription id="share-modal-description">
             Comparte esta encuesta con tus amigos y redes sociales para obtener más votos
           </DialogDescription>
         </DialogHeader>

@@ -279,10 +279,10 @@ const BackupsPanel: React.FC = () => {
                       Nueva Programación
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent aria-describedby="backup-schedule-description">
                     <DialogHeader>
                       <DialogTitle>Crear Programación de Backup</DialogTitle>
-                      <DialogDescription>
+                      <DialogDescription id="backup-schedule-description">
                         Configura backups automáticos para proteger tus datos de forma regular
                       </DialogDescription>
                     </DialogHeader>

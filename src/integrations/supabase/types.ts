@@ -2272,7 +2272,13 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       badge_type: "bronze" | "silver" | "gold" | "platinum"
-      notification_type: "vote" | "comment" | "like" | "badge" | "security"
+      notification_type:
+        | "vote"
+        | "comment"
+        | "like"
+        | "badge"
+        | "security"
+        | "message"
       poll_category:
         | "general"
         | "entertainment"
@@ -2412,7 +2418,14 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       badge_type: ["bronze", "silver", "gold", "platinum"],
-      notification_type: ["vote", "comment", "like", "badge", "security"],
+      notification_type: [
+        "vote",
+        "comment",
+        "like",
+        "badge",
+        "security",
+        "message",
+      ],
       poll_category: [
         "general",
         "entertainment",

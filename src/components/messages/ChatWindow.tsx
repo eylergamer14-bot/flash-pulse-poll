@@ -73,8 +73,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       const result = await sendMessage(targetRecipientId, messageText.trim());
       
       // If this was a new conversation, get the conversation ID
-      if (!conversationId && result && typeof result === 'object' && 'conversation_id' in result) {
-        onConversationCreated?.(result.conversation_id as string);
+      if (!conversationId && result && typeof result === 'string') {
+        // The result is the message ID, but we need to get the conversation from the message
+        // This is handled by the useMessages hook refetch
       }
       
       setMessageText('');

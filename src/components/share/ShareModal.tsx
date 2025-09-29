@@ -12,10 +12,14 @@ import {
   Linkedin, 
   Facebook,
   Twitter,
-  Smartphone
+  Smartphone,
+  Users
 } from 'lucide-react';
 import { useShare } from '@/hooks/useShare';
 import { toast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { SearchModal } from '@/components/search/SearchModal';
+import { useMessages } from '@/hooks/useMessages';
 
 interface ShareModalProps {
   pollId: string;
@@ -31,6 +35,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   children 
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showUserSearch, setShowUserSearch] = useState(false);
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const { user } = useAuth();
+  const { sendMessage } = useMessages();
   const { 
     isSharing, 
     shareWithWebAPI, 
@@ -55,6 +63,41 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   const handleSocialShare = async (platform: string) => {
     await shareToSocialMedia(platform, { pollId, title, description });
+  };
+
+  const handleSendMessage = async (recipientId: string) => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "Debes iniciar sesión para enviar mensajes",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      setSendingMessage(true);
+      const message = `¡Te compartí esta encuesta! "${title}" - ¡Ve y vota!`;
+      
+      await sendMessage(recipientId, message, 'poll_reference', pollId);
+      
+      toast({
+        title: "¡Mensaje enviado!",
+        description: "La encuesta ha sido compartida por mensaje privado"
+      });
+      
+      setShowUserSearch(false);
+      setIsOpen(false);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   const socialPlatforms = [
@@ -141,6 +184,28 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             </>
           )}
 
+          {/* Send Private Message */}
+          {user && (
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">
+                Enviar por mensaje privado
+              </Label>
+              <Button
+                onClick={() => setShowUserSearch(true)}
+                disabled={sendingMessage}
+                variant="outline"
+                className="w-full flex items-center justify-center space-x-2 h-12 hover:bg-primary/5 hover:text-primary"
+              >
+                <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                  <Users className="w-3 h-3 text-white" />
+                </div>
+                <span className="text-sm font-medium">
+                  {sendingMessage ? 'Enviando...' : 'Compartir por mensaje'}
+                </span>
+              </Button>
+            </div>
+          )}
+
           {/* Copy Link */}
           <div className="space-y-3">
             <Label htmlFor="shareUrl" className="text-sm font-medium">
@@ -205,6 +270,18 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
         </div>
       </DialogContent>
+      
+      {/* User Search Modal for Messaging */}
+      <SearchModal
+        open={showUserSearch}
+        onClose={() => setShowUserSearch(false)}
+        onUserSelect={handleSendMessage}
+        onVote={() => {}}
+        onLike={() => {}}
+        onComment={() => {}}
+        onShare={() => {}}
+        initialTab="users"
+      />
     </Dialog>
   );
 };

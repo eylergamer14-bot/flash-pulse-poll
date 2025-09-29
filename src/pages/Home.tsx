@@ -44,6 +44,9 @@ import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
 import { FeedSkeleton } from '@/components/ui/skeletons';
 import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
+import { MessageNotificationBadge } from '@/components/messages/MessageNotificationBadge';
+import { useMessageNotifications } from '@/hooks/useMessageNotifications';
+import { MessagesModal } from '@/components/messages/MessagesModal';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
@@ -51,6 +54,7 @@ function HomeContent() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showGuestOnboarding, setShowGuestOnboarding] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -72,6 +76,7 @@ function HomeContent() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
+  const { pendingNotifications, clearNotifications } = useMessageNotifications();
   const handleGuestContinue = () => {
     setShowAuthModal(false);
   };
@@ -622,6 +627,19 @@ function HomeContent() {
           onComment={handleComment} 
           onShare={handleShare} 
           onUserSelect={() => {}} 
+        />
+        
+        <MessagesModal
+          isOpen={showMessages}
+          onClose={() => setShowMessages(false)}
+        />
+        
+        <MessageNotificationBadge
+          count={pendingNotifications}
+          onClick={() => {
+            setShowMessages(true);
+            clearNotifications();
+          }}
         />
       </div>
     </SidebarProvider>

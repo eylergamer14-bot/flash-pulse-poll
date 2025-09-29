@@ -60,9 +60,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         )}>
           {/* Special message types */}
           {message.message_type === 'poll_reference' && message.poll_id && (
-            <Badge variant="secondary" className="mb-2">
-              📊 Encuesta compartida
-            </Badge>
+            <div className="mb-2 p-3 bg-primary/10 rounded-lg border border-primary/20">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="secondary" className="text-xs">
+                  📊 Encuesta compartida
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Se ha compartido una encuesta contigo. ¡Toca para verla y votar!
+              </p>
+            </div>
           )}
           
           {message.image_url && (

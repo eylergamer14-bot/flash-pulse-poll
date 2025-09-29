@@ -2228,7 +2228,7 @@ export type Database = {
           poll_ref_id?: string
           recipient_id: string
         }
-        Returns: Json
+        Returns: string
       }
       send_push_notification: {
         Args: {

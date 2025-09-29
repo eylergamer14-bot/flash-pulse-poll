@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { ChoroplethCollection } from '@/hooks/useChoroplethData';
 
 interface MapStatsPanelProps {
-  data: ChoroplethCollection;
+  data: ChoroplethCollection | undefined;
   viewMode: 'world' | 'us';
+  isLoading?: boolean;
 }
 
 // Counter animation hook
@@ -15,8 +17,10 @@ const useCountUp = (end: number, duration: number = 1000) => {
   useEffect(() => {
     let startTime: number;
     let animationFrame: number;
+    let isMounted = true;
 
     const animate = (currentTime: number) => {
+      if (!isMounted) return;
       if (!startTime) startTime = currentTime;
       const progress = Math.min((currentTime - startTime) / duration, 1);
       
@@ -28,23 +32,61 @@ const useCountUp = (end: number, duration: number = 1000) => {
     };
 
     animationFrame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrame);
+    return () => {
+      isMounted = false;
+      cancelAnimationFrame(animationFrame);
+    };
   }, [end, duration]);
 
   return count;
 };
 
-export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
-  const features = data?.features || [];
+export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps) => {
+  const features = useMemo(() => data?.features || [], [data]);
   
   useEffect(() => {
-    console.log('📊 MapStatsPanel data:', { 
-      hasData: !!data, 
-      featuresCount: features.length,
-      viewMode 
-    });
+    if (import.meta.env.DEV) {
+      console.log('📊 MapStatsPanel data:', { 
+        hasData: !!data, 
+        featuresCount: features.length,
+        viewMode 
+      });
+    }
   }, [data, features.length, viewMode]);
   
+  const totalVotes = useMemo(
+    () => features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0),
+    [features]
+  );
+  
+  const totalRegions = useMemo(() => features.length, [features]);
+  
+  // Loading state
+  if (isLoading) {
+    return (
+      <Card className="transition-all hover:shadow-md">
+        <CardHeader>
+          <CardTitle className="text-lg">
+            {viewMode === 'world' ? '🌍 Estadísticas Mundiales' : '🇺🇸 Estadísticas USA'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-16 w-full rounded-lg" />
+            <Skeleton className="h-16 w-full rounded-lg" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  
+  // Empty state
   if (features.length === 0) {
     return (
       <Card>
@@ -53,23 +95,23 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            No hay datos disponibles
+            Sin datos para esta encuesta en este modo
           </p>
         </CardContent>
       </Card>
     );
   }
-
-  const totalVotes = features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0);
-  const totalRegions = features.length;
   
   const animatedVotes = useCountUp(totalVotes, 1500);
   const animatedRegions = useCountUp(totalRegions, 1000);
 
   // Find top regions by votes
-  const topRegions = [...features]
-    .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
-    .slice(0, 5);
+  const topRegions = useMemo(
+    () => [...features]
+      .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
+      .slice(0, 5),
+    [features]
+  );
 
   return (
     <Card className="transition-all hover:shadow-md">

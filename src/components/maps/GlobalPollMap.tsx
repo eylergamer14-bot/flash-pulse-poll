@@ -22,7 +22,13 @@ const OPTION_COLORS = ['#E53935', '#1E88E5', '#43A047', '#FDD835', '#8E24AA', '#
 export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
-  const [viewMode, setViewMode] = useState<'world' | 'us'>('world');
+  
+  // Restore viewMode from localStorage
+  const [viewMode, setViewMode] = useState<'world' | 'us'>(() => {
+    const saved = localStorage.getItem('map-view-mode');
+    return (saved === 'us' ? 'us' : 'world') as 'world' | 'us';
+  });
+  
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<{ code: string; isUsState: boolean } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -204,6 +210,30 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     };
   }, [choroplethData, addChoroplethLayers]);
 
+  // Update map layers when viewMode changes
+  useEffect(() => {
+    if (!map.current || !choroplethData || !map.current.loaded()) return;
+    
+    const currentData = viewMode === 'world' 
+      ? choroplethData.world 
+      : choroplethData.us;
+    
+    // Update the source without recreating the map
+    const source = map.current.getSource('choropleth') as mapboxgl.GeoJSONSource;
+    if (source && currentData) {
+      source.setData(currentData as any);
+    }
+    
+    // Update fill-color in case poll options changed
+    if (map.current.getLayer('choropleth-fill')) {
+      map.current.setPaintProperty(
+        'choropleth-fill', 
+        'fill-color', 
+        generateColorExpression() as any
+      );
+    }
+  }, [viewMode, choroplethData, generateColorExpression]);
+
   // Handle hover interactions
   useEffect(() => {
     if (!map.current || !map.current.getLayer('choropleth-fill')) return;
@@ -298,7 +328,11 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   // Handle view mode changes
   const handleViewModeChange = (mode: 'world' | 'us') => {
+    if (mode === viewMode) return;
+    
     setViewMode(mode);
+    localStorage.setItem('map-view-mode', mode);
+    
     if (map.current) {
       if (mode === 'world') {
         map.current.flyTo({ center: [0, 20], zoom: 1.5, duration: 1500 });
@@ -307,16 +341,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       }
     }
   };
-
-  // Loading states
-  if (tokenLoading || dataLoading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-[600px] w-full rounded-lg" />
-      </div>
-    );
-  }
 
   // Error states
   if (error) {
@@ -330,7 +354,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     );
   }
 
-  if (!isMapboxConfigured) {
+  if (!isMapboxConfigured && !tokenLoading) {
     return (
       <Alert>
         <AlertCircle className="h-4 w-4" />
@@ -354,26 +378,17 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   const worldFeatures = choroplethData?.world?.features?.length || 0;
   const usFeatures = choroplethData?.us?.features?.length || 0;
-
-  if (worldFeatures === 0 && usFeatures === 0) {
-    return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          No hay datos geográficos disponibles para esta encuesta.
-        </AlertDescription>
-      </Alert>
-    );
-  }
+  const hasData = worldFeatures > 0 || usFeatures > 0;
+  const isMapReady = !tokenLoading && !dataLoading && isMapboxConfigured && !!pollId;
 
   return (
     <div className="space-y-4">
-      {/* View selector */}
+      {/* View selector - Always visible */}
       <div className="flex items-center gap-2">
         <Button
           variant={viewMode === 'world' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('world')}
-          disabled={worldFeatures === 0}
+          disabled={worldFeatures === 0 || dataLoading}
           className="transition-all hover:scale-105"
         >
           🌍 Mundo ({worldFeatures})
@@ -381,7 +396,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <Button
           variant={viewMode === 'us' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('us')}
-          disabled={usFeatures === 0}
+          disabled={usFeatures === 0 || dataLoading}
           className="transition-all hover:scale-105"
         >
           🇺🇸 Estados Unidos ({usFeatures})
@@ -390,24 +405,39 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
       {/* Map and sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        {/* Map canvas - conditional rendering */}
         <div className="lg:col-span-3">
-          <div 
-            ref={mapContainer} 
-            className="w-full h-[600px] rounded-lg shadow-lg border border-border transition-all hover:shadow-xl"
-          />
+          {!isMapReady || !hasData ? (
+            <div className="space-y-4">
+              {!hasData && !dataLoading && (
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    No hay datos geográficos disponibles para esta encuesta.
+                  </AlertDescription>
+                </Alert>
+              )}
+              <Skeleton className="h-[600px] w-full rounded-lg" />
+            </div>
+          ) : (
+            <div 
+              ref={mapContainer} 
+              className="w-full h-[600px] rounded-lg shadow-lg border border-border transition-all hover:shadow-xl"
+            />
+          )}
         </div>
 
+        {/* Side panels - Always visible */}
         <div className="space-y-4">
           <MapLegend 
             pollOptions={pollOptions}
             getOptionColor={getOptionColor}
           />
-          {choroplethData && (
-            <MapStatsPanel 
-              data={viewMode === 'world' ? choroplethData.world : choroplethData.us}
-              viewMode={viewMode}
-            />
-          )}
+          <MapStatsPanel 
+            data={viewMode === 'world' ? choroplethData?.world : choroplethData?.us}
+            viewMode={viewMode}
+            isLoading={dataLoading || statsLoading}
+          />
         </div>
       </div>
 

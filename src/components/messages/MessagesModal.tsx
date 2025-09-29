@@ -5,6 +5,7 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { ConversationsList } from './ConversationsList';
 import { ChatWindow } from './ChatWindow';
 import { useConversations } from '@/hooks/useConversations';
+import { useUserPresence } from '@/hooks/useUserPresence';
 
 interface MessagesModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
   );
   const [recipientId, setRecipientId] = useState<string | undefined>(initialRecipientId);
   const { conversations } = useConversations();
+  const { goOnline } = useUserPresence();
 
   const selectedConversation = selectedConversationId 
     ? conversations.find(c => c.id === selectedConversationId)
@@ -51,6 +53,14 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
       setRecipientId(undefined);
     }
   }, [isOpen]);
+
+  // Update presence when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      console.log('💬 Messages modal opened - updating presence to online');
+      goOnline();
+    }
+  }, [isOpen, goOnline]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

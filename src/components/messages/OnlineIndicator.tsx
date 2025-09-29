@@ -22,14 +22,6 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
     const status = getPresenceStatus(userId);
     const presence = userPresences[userId];
     
-    console.log(`🔍 OnlineIndicator for user ${userId}:`, {
-      status,
-      presence,
-      presenceExists: !!presence,
-      lastSeenAt: presence?.last_seen_at,
-      currentTime: new Date().toISOString()
-    });
-    
     return { status, presence };
   }, [getPresenceStatus, userId, userPresences]);
 
@@ -61,7 +53,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
 
   const config = statusConfig[presenceInfo.status];
 
-  // Format last seen time with better debugging
+  // Format last seen time
   const getLastSeenText = useMemo(() => {
     const { status, presence } = presenceInfo;
     
@@ -72,15 +64,6 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
     const diffMs = now.getTime() - lastSeen.getTime();
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
     
-    console.log(`⏰ Time calculation for user ${userId}:`, {
-      lastSeenAt: presence.last_seen_at,
-      lastSeenDate: lastSeen.toISOString(),
-      nowDate: now.toISOString(),
-      diffMs,
-      diffMinutes,
-      status
-    });
-    
     if (diffMinutes < 1) return 'Hace un momento';
     if (diffMinutes < 60) return `Hace ${diffMinutes}m`;
     
@@ -89,7 +72,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
     
     const diffDays = Math.floor(diffHours / 24);
     return `Hace ${diffDays}d`;
-  }, [presenceInfo, userId]);
+  }, [presenceInfo]);
 
   if (showText) {
     return (

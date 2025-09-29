@@ -178,71 +178,90 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   });
 
   useEffect(() => {
-    if (!mapContainer.current || !isMapboxConfigured || !mapboxToken) {
+    // Verificaciones completas antes de inicializar
+    if (!mapContainer.current || 
+        map.current || 
+        !isMapboxConfigured || 
+        !mapboxToken ||
+        dataLoading ||
+        !voteData ||
+        voteData.length === 0) {
       console.log('🗺️ Map initialization blocked:', { 
-        container: !!mapContainer.current, 
+        container: !!mapContainer.current,
+        mapExists: !!map.current,
         configured: isMapboxConfigured, 
-        token: !!mapboxToken 
+        token: !!mapboxToken,
+        dataLoading,
+        voteDataLength: voteData?.length || 0
       });
       return;
     }
 
     console.log('🗺️ Initializing map with token:', mapboxToken.substring(0, 20) + '...');
 
-    try {
-      // Set Mapbox access token
-      mapboxgl.accessToken = mapboxToken;
-      
-      // Initialize map
-      map.current = new mapboxgl.Map({
-        container: mapContainer.current,
-        style: 'mapbox://styles/mapbox/light-v11',
-        projection: 'globe',
-        zoom: 8,
-        center: [-74.0858, 4.6044], // Center on Bogotá where the votes are
-        pitch: 0,
-        antialias: true
-      });
+    // Delay de seguridad para asegurar que el DOM esté completamente renderizado
+    const initTimeout = setTimeout(() => {
+      if (!mapContainer.current) {
+        console.log('🗺️ Container disappeared before initialization');
+        return;
+      }
 
-      console.log('🗺️ Map instance created successfully');
-
-      // Add navigation controls
-      map.current.addControl(
-        new mapboxgl.NavigationControl({
-          visualizePitch: true,
-        }),
-        'top-right'
-      );
-
-      // Add fullscreen control
-      map.current.addControl(new mapboxgl.FullscreenControl(), 'top-right');
-
-      // Add atmosphere effects when style loads
-      map.current.on('style.load', () => {
-        console.log('🗺️ Map style loaded, adding atmosphere');
-        map.current?.setFog({
-          color: 'rgb(255, 255, 255)',
-          'high-color': 'rgb(200, 200, 225)',
-          'horizon-blend': 0.2,
+      try {
+        // Set Mapbox access token
+        mapboxgl.accessToken = mapboxToken;
+        
+        // Initialize map
+        map.current = new mapboxgl.Map({
+          container: mapContainer.current,
+          style: 'mapbox://styles/mapbox/light-v11',
+          projection: 'globe',
+          zoom: 8,
+          center: [-74.0858, 4.6044], // Center on Bogotá where the votes are
+          pitch: 0,
+          antialias: true
         });
-      });
 
-      // Log when map is loaded
-      map.current.on('load', () => {
-        console.log('🗺️ Map fully loaded and ready');
-      });
+        console.log('🗺️ Map instance created successfully');
 
-      // Handle errors
-      map.current.on('error', (e) => {
-        console.error('🗺️ Map error:', e);
-      });
+        // Add navigation controls
+        map.current.addControl(
+          new mapboxgl.NavigationControl({
+            visualizePitch: true,
+          }),
+          'top-right'
+        );
 
-    } catch (error) {
-      console.error('🗺️ Failed to initialize map:', error);
-    }
+        // Add fullscreen control
+        map.current.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+
+        // Add atmosphere effects when style loads
+        map.current.on('style.load', () => {
+          console.log('🗺️ Map style loaded, adding atmosphere');
+          map.current?.setFog({
+            color: 'rgb(255, 255, 255)',
+            'high-color': 'rgb(200, 200, 225)',
+            'horizon-blend': 0.2,
+          });
+        });
+
+        // Log when map is loaded
+        map.current.on('load', () => {
+          console.log('🗺️ Map fully loaded and ready');
+        });
+
+        // Handle errors
+        map.current.on('error', (e) => {
+          console.error('🗺️ Map error:', e);
+        });
+
+      } catch (error) {
+        console.error('🗺️ Failed to initialize map:', error);
+      }
+    }, 50);
 
     // Cleanup
     return () => {
+      clearTimeout(initTimeout);
       console.log('🗺️ Cleaning up map');
       clearMarkers();
       if (map.current) {
@@ -250,19 +269,29 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         map.current = null;
       }
     };
-  }, [mapboxToken, isMapboxConfigured]);
+  }, [mapboxToken, isMapboxConfigured, dataLoading, voteData]);
 
   // Separate effect for handling marker updates
   useEffect(() => {
-    if (map.current && voteData) {
-      console.log('🗺️ Updating markers due to data change');
-      // Add small delay to ensure map is fully loaded
-      const timeoutId = setTimeout(() => {
-        addMarkersToMap();
-      }, 100);
-      
-      return () => clearTimeout(timeoutId);
+    if (!map.current || !voteData || voteData.length === 0) {
+      return;
     }
+    
+    console.log('🗺️ Updating markers due to data change');
+    
+    // Esperar a que el mapa esté completamente cargado antes de agregar marcadores
+    const addMarkersWhenReady = () => {
+      if (map.current?.loaded()) {
+        addMarkersToMap();
+      } else {
+        map.current?.once('load', () => {
+          addMarkersToMap();
+        });
+      }
+    };
+    
+    const timeoutId = setTimeout(addMarkersWhenReady, 100);
+    return () => clearTimeout(timeoutId);
   }, [voteData, selectedOptions]);
 
   if (tokenLoading || dataLoading) {

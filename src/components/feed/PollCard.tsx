@@ -200,14 +200,14 @@ export function PollCard({
               variant="ghost"
               size="sm"
               onClick={handleLike}
-              className={`${
+              className={`min-h-[2.25rem] px-3 ${
                 poll.user_like 
                   ? 'text-red-500 hover:text-red-600' 
                   : 'text-muted-foreground hover:text-red-500'
               }`}
             >
               <Heart className={`w-4 h-4 mr-1 ${poll.user_like ? 'fill-current' : ''}`} />
-              {poll.likes_count > 0 && <span>{poll.likes_count}</span>}
+              {poll.likes_count > 0 && <span className="text-sm">{poll.likes_count}</span>}
             </Button>
             
             <CommentsModal 
@@ -223,7 +223,7 @@ export function PollCard({
               title={poll.title}
               description={poll.description}
             >
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary min-h-[2.25rem] px-3">
                 <Share2 className="w-4 h-4" />
               </Button>
             </ShareModal>
@@ -234,6 +234,7 @@ export function PollCard({
               reportedUserId={poll.user_id}
               variant="ghost"
               size="sm"
+              className="min-h-[2.25rem] px-3"
             />
           </div>
         </div>

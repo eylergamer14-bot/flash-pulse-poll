@@ -1,79 +1,65 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { VoteLocation } from '@/hooks/useMapData';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 
 interface MapLegendProps {
-  voteData: VoteLocation[];
-  selectedOptions: string[];
-  onToggleOption: (optionText: string) => void;
-  getOptionColor: (optionText: string) => string;
+  pollOptions: Array<{ id: string; text: string }>;
+  getOptionColor: (optionId: string) => string;
 }
 
-export const MapLegend = ({ voteData, selectedOptions, onToggleOption, getOptionColor }: MapLegendProps) => {
-  // Get unique options with vote counts
-  const optionStats = voteData.reduce((acc, vote) => {
-    const option = vote.option_text;
-    if (!acc[option]) {
-      acc[option] = 0;
-    }
-    acc[option]++;
-    return acc;
-  }, {} as Record<string, number>);
-
-  const totalVotes = voteData.length;
+export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
+  if (pollOptions.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Leyenda</CardTitle>
+          <CardDescription className="text-xs">
+            No hay datos disponibles
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Leyenda del Mapa</CardTitle>
+        <CardTitle className="text-lg">Opciones de Encuesta</CardTitle>
+        <CardDescription className="text-xs">
+          La opacidad indica la fortaleza del ganador
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {Object.entries(optionStats).map(([optionText, count]) => {
-          const isSelected = selectedOptions.includes(optionText);
-          const percentage = totalVotes > 0 ? ((count / totalVotes) * 100).toFixed(1) : 0;
-          const color = getOptionColor(optionText);
+        {pollOptions.map((option) => {
+          const color = getOptionColor(option.id);
           
           return (
-            <Button
-              key={optionText}
-              variant={isSelected ? "default" : "outline"}
-              className="w-full justify-start h-auto p-3 text-left"
-              onClick={() => onToggleOption(optionText)}
+            <div
+              key={option.id}
+              className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors"
             >
-              <div className="flex items-center space-x-3 w-full">
+              {/* Strength indicator: 3 circles with increasing opacity */}
+              <div className="flex gap-1 shrink-0">
                 <div 
-                  className="w-4 h-4 rounded-full border-2 border-white shadow-sm"
-                  style={{ backgroundColor: color }}
+                  className="w-3 h-3 rounded-full" 
+                  style={{ backgroundColor: color, opacity: 0.3 }} 
                 />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{optionText}</p>
-                  <div className="flex items-center space-x-2 mt-1">
-                    <Badge variant="secondary" className="text-xs">
-                      {count} votos
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {percentage}%
-                    </span>
-                  </div>
-                </div>
+                <div 
+                  className="w-3 h-3 rounded-full" 
+                  style={{ backgroundColor: color, opacity: 0.6 }} 
+                />
+                <div 
+                  className="w-3 h-3 rounded-full" 
+                  style={{ backgroundColor: color, opacity: 1 }} 
+                />
               </div>
-            </Button>
+              <span className="text-sm font-medium">{option.text}</span>
+            </div>
           );
         })}
         
-        {Object.keys(optionStats).length === 0 && (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            Sin datos para mostrar
+        <div className="pt-3 mt-3 border-t border-border">
+          <p className="text-xs text-muted-foreground">
+            💡 Las regiones se colorean según la opción ganadora
           </p>
-        )}
-
-        <div className="pt-2 border-t">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium">Total de votos:</span>
-            <Badge variant="outline">{totalVotes}</Badge>
-          </div>
         </div>
       </CardContent>
     </Card>

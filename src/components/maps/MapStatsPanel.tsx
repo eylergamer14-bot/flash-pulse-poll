@@ -1,112 +1,104 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { VoteLocation } from '@/hooks/useMapData';
+import type { ChoroplethCollection } from '@/hooks/useChoroplethData';
 
 interface MapStatsPanelProps {
-  voteData: VoteLocation[];
-  selectedOptions: string[];
+  data: ChoroplethCollection;
+  viewMode: 'world' | 'us';
 }
 
-interface LocationStats {
-  city: string;
-  country: string;
-  totalVotes: number;
-  optionBreakdown: Record<string, number>;
-}
+export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
+  const features = data?.features || [];
+  
+  if (features.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Estadísticas</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            No hay datos disponibles
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
-export const MapStatsPanel = ({ voteData, selectedOptions }: MapStatsPanelProps) => {
-  // Filter data based on selected options
-  const filteredData = selectedOptions.length > 0 
-    ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
-    : voteData;
+  const totalVotes = features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0);
+  const totalRegions = features.length;
 
-  // Group votes by location
-  const locationStats = filteredData.reduce((acc, vote) => {
-    const locationKey = `${vote.city || 'Ciudad desconocida'}, ${vote.country || 'País desconocido'}`;
-    
-    if (!acc[locationKey]) {
-      acc[locationKey] = {
-        city: vote.city || 'Ciudad desconocida',
-        country: vote.country || 'País desconocido',
-        totalVotes: 0,
-        optionBreakdown: {}
-      };
-    }
-    
-    acc[locationKey].totalVotes++;
-    
-    if (!acc[locationKey].optionBreakdown[vote.option_text]) {
-      acc[locationKey].optionBreakdown[vote.option_text] = 0;
-    }
-    acc[locationKey].optionBreakdown[vote.option_text]++;
-    
-    return acc;
-  }, {} as Record<string, LocationStats>);
-
-  // Sort locations by vote count
-  const sortedLocations = Object.values(locationStats)
-    .sort((a, b) => b.totalVotes - a.totalVotes);
-
-  const totalVotes = filteredData.length;
-  const totalLocations = sortedLocations.length;
+  // Find top regions by votes
+  const topRegions = [...features]
+    .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
+    .slice(0, 5);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Estadísticas por Ubicación</CardTitle>
-        <div className="flex items-center space-x-2">
-          <Badge variant="outline">{totalLocations} ubicaciones</Badge>
-          <Badge variant="secondary">{totalVotes} votos</Badge>
-        </div>
+        <CardTitle className="text-lg">
+          {viewMode === 'world' ? '🌍 Estadísticas Mundiales' : '🇺🇸 Estadísticas USA'}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-[300px]">
-          <div className="space-y-4">
-            {sortedLocations.map((location, index) => {
-              const percentage = totalVotes > 0 ? ((location.totalVotes / totalVotes) * 100).toFixed(1) : 0;
-              
+      <CardContent className="space-y-4">
+        {/* Summary */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="p-3 rounded-lg bg-accent/50">
+            <p className="text-xs text-muted-foreground">Total Votos</p>
+            <p className="text-2xl font-bold">{totalVotes.toLocaleString()}</p>
+          </div>
+          <div className="p-3 rounded-lg bg-accent/50">
+            <p className="text-xs text-muted-foreground">
+              {viewMode === 'world' ? 'Países' : 'Estados'}
+            </p>
+            <p className="text-2xl font-bold">{totalRegions}</p>
+          </div>
+        </div>
+
+        {/* Top regions */}
+        <div>
+          <h3 className="text-sm font-semibold mb-2">
+            {viewMode === 'world' ? 'Top Países' : 'Top Estados'}
+          </h3>
+          <div className="space-y-2">
+            {topRegions.map((feature, index) => {
+              const props = feature.properties;
+              const percentage = totalVotes > 0 
+                ? ((props.total_votes / totalVotes) * 100).toFixed(1)
+                : '0.0';
+
               return (
-                <div key={`${location.city}-${location.country}-${index}`} className="border-b pb-3 last:border-b-0">
-                  <div className="flex items-center justify-between mb-2">
+                <div 
+                  key={feature.id}
+                  className="flex items-center justify-between p-2 rounded-md bg-accent/30"
+                >
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="w-6 h-6 flex items-center justify-center p-0">
+                      {index + 1}
+                    </Badge>
                     <div>
-                      <p className="font-medium text-sm">{location.city}</p>
-                      <p className="text-xs text-muted-foreground">{location.country}</p>
-                    </div>
-                    <div className="text-right">
-                      <Badge variant="secondary">{location.totalVotes}</Badge>
-                      <p className="text-xs text-muted-foreground mt-1">{percentage}%</p>
+                      <p className="text-sm font-medium">{props.region_name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {props.winner_option_text}
+                      </p>
                     </div>
                   </div>
-                  
-                  <div className="space-y-1">
-                    {Object.entries(location.optionBreakdown).map(([option, count]) => {
-                      const optionPercentage = ((count / location.totalVotes) * 100).toFixed(0);
-                      return (
-                        <div key={option} className="flex items-center justify-between text-xs">
-                          <span className="truncate flex-1 mr-2">{option}</span>
-                          <span className="text-muted-foreground">
-                            {count} ({optionPercentage}%)
-                          </span>
-                        </div>
-                      );
-                    })}
+                  <div className="text-right">
+                    <p className="text-sm font-bold">{props.total_votes}</p>
+                    <p className="text-xs text-muted-foreground">{percentage}%</p>
                   </div>
                 </div>
               );
             })}
-            
-            {sortedLocations.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                {selectedOptions.length > 0 
-                  ? 'No hay datos para las opciones seleccionadas'
-                  : 'Sin datos de ubicación disponibles'
-                }
-              </p>
-            )}
           </div>
-        </ScrollArea>
+        </div>
+
+        {/* Info */}
+        <div className="pt-3 border-t border-border">
+          <p className="text-xs text-muted-foreground">
+            🎯 Datos actualizados en tiempo real
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

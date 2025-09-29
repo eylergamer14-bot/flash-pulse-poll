@@ -1,411 +1,395 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { useMapboxToken } from '@/hooks/useMapboxToken';
-import { useMapData } from '@/hooks/useMapData';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { LoadingSkeleton } from '@/components/ui/skeletons';
 import { MapLegend } from './MapLegend';
 import { MapStatsPanel } from './MapStatsPanel';
+import { useChoroplethData } from '@/hooks/useChoroplethData';
+import { useMapboxToken } from '@/hooks/useMapboxToken';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { AlertCircle } from 'lucide-react';
 
 interface GlobalPollMapProps {
   pollId?: string;
 }
 
+// Electoral-style colors (red, blue, green, yellow, purple, cyan)
+const OPTION_COLORS = ['#E53935', '#1E88E5', '#43A047', '#FDD835', '#8E24AA', '#00ACC1'];
+
 export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const [viewMode, setViewMode] = useState<'world' | 'us'>('world');
+  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
+  const popupRef = useRef<mapboxgl.Popup | null>(null);
+
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
-  const { voteData, loading: dataLoading, error } = useMapData(pollId);
-  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
 
-  // Color palette for different poll options
-  const getOptionColor = useCallback((optionText: string) => {
-    const colors = [
-      '#3B82F6', // blue
-      '#EF4444', // red
-      '#10B981', // emerald
-      '#F59E0B', // amber
-      '#8B5CF6', // violet
-      '#EC4899', // pink
-      '#06B6D4', // cyan
-      '#84CC16', // lime
-    ];
+  // Extract poll options from choropleth data
+  const pollOptions = choroplethData ? [
+    ...new Map(
+      [...(choroplethData.world?.features || []), ...(choroplethData.us?.features || [])]
+        .map(f => [f.properties.winner_option_id, f.properties.winner_option_text])
+    ).entries()
+  ].map(([id, text]) => ({ id, text })) : [];
+
+  const getOptionColor = useCallback((optionId: string) => {
+    const index = pollOptions.findIndex(opt => opt.id === optionId);
+    return OPTION_COLORS[index % OPTION_COLORS.length];
+  }, [pollOptions]);
+
+  const generateColorExpression = useCallback(() => {
+    const expression: any[] = ['match', ['get', 'winner_option_id']];
     
-    // Create a simple hash from the option text to consistently assign colors
-    const hash = optionText.split('').reduce((acc, char) => {
-      return char.charCodeAt(0) + ((acc << 5) - acc);
-    }, 0);
-    
-    return colors[Math.abs(hash) % colors.length];
-  }, []);
-
-  const handleToggleOption = (optionText: string) => {
-    setSelectedOptions(prev => 
-      prev.includes(optionText)
-        ? prev.filter(opt => opt !== optionText)
-        : [...prev, optionText]
-    );
-  };
-
-  // Clear existing markers
-  const clearMarkers = () => {
-    markersRef.current.forEach(marker => marker.remove());
-    markersRef.current = [];
-  };
-
-  // Add markers to map with simplified logic
-  const addMarkersToMap = useCallback(() => {
-    if (!map.current || !voteData || voteData.length === 0) {
-      console.log('🗺️ [DEBUG] Cannot add markers - map:', !!map.current, 'voteData:', voteData?.length);
-      return;
-    }
-    
-    clearMarkers();
-    
-    // Filter votes based on selected options
-    const filteredVotes = selectedOptions.length > 0 
-      ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
-      : voteData;
-
-    console.log('🗺️ [DEBUG] Adding markers - Total votes:', voteData.length, 'Filtered:', filteredVotes.length);
-
-    // Group votes by exact location to handle overlapping markers
-    const locationGroups = new Map<string, typeof filteredVotes>();
-    
-    filteredVotes.forEach((vote) => {
-      if (vote.latitude && vote.longitude) {
-        const locationKey = `${vote.latitude},${vote.longitude}`;
-        if (!locationGroups.has(locationKey)) {
-          locationGroups.set(locationKey, []);
-        }
-        locationGroups.get(locationKey)!.push(vote);
-      }
-    });
-
-    console.log('🗺️ [DEBUG] Location groups:', locationGroups.size);
-
-    // Add markers for each location group
-    let markerCount = 0;
-    locationGroups.forEach((votes, locationKey) => {
-      const [lat, lng] = locationKey.split(',').map(Number);
-      
-      // Apply circular offset for overlapping votes
-      votes.forEach((vote, index) => {
-        const color = getOptionColor(vote.option_text);
-        console.log('🗺️ [DEBUG] Creating marker - Option:', vote.option_text, 'Color:', color);
-        
-        // Calculate offset in a circle pattern for overlapping markers
-        let offsetLat = lat;
-        let offsetLng = lng;
-        
-        if (votes.length > 1) {
-          const offsetRadius = 0.01; // ~1km offset for better visibility
-          const angle = (index / votes.length) * 2 * Math.PI;
-          offsetLat = lat + Math.cos(angle) * offsetRadius;
-          offsetLng = lng + Math.sin(angle) * offsetRadius;
-        }
-        
-        const el = document.createElement('div');
-        el.className = 'vote-marker';
-        el.style.cssText = `
-          background-color: ${color};
-          width: 20px;
-          height: 20px;
-          border-radius: 50%;
-          border: 3px solid white;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-          cursor: pointer;
-          transition: all 0.2s ease;
-          position: relative;
-        `;
-        
-        // Add hover effects
-        el.addEventListener('mouseenter', () => {
-          el.style.transform = 'scale(1.5)';
-          el.style.zIndex = '1000';
-        });
-        el.addEventListener('mouseleave', () => {
-          el.style.transform = 'scale(1)';
-          el.style.zIndex = 'auto';
-        });
-
-        // Create popup with vote information
-        const popup = new mapboxgl.Popup({ 
-          offset: 25,
-          closeButton: true,
-          closeOnClick: false
-        }).setHTML(`
-          <div class="p-3 min-w-[180px]">
-            <div class="flex items-center gap-2 mb-2">
-              <div class="w-3 h-3 rounded-full" style="background-color: ${color}"></div>
-              <p class="font-medium text-sm">${vote.option_text}</p>
-            </div>
-            <p class="text-xs text-gray-600 mb-1">${vote.city || 'Ubicación desconocida'}</p>
-            <p class="text-xs text-gray-500">${vote.country || ''}</p>
-            ${votes.length > 1 ? `<p class="text-xs text-gray-400 mt-2">${votes.length} votos en esta ubicación</p>` : ''}
-          </div>
-        `);
-
-        try {
-          const marker = new mapboxgl.Marker(el)
-            .setLngLat([offsetLng, offsetLat])
-            .setPopup(popup)
-            .addTo(map.current!);
-            
-          markersRef.current.push(marker);
-          markerCount++;
-        } catch (error) {
-          console.error('🗺️ Error adding marker:', error);
-        }
-      });
+    pollOptions.forEach((option, index) => {
+      expression.push(option.id);
+      expression.push(OPTION_COLORS[index % OPTION_COLORS.length]);
     });
     
-    console.log('🗺️ [DEBUG] Total markers added to map:', markerCount);
-  }, [voteData, selectedOptions, getOptionColor]);
+    expression.push('#CCCCCC'); // Default color
+    return expression;
+  }, [pollOptions]);
 
+  // Initialize map
   useEffect(() => {
-    // Verificaciones antes de inicializar (solo una vez cuando el token esté listo)
-    if (!mapContainer.current || 
-        map.current || 
-        !isMapboxConfigured || 
-        !mapboxToken) {
-      console.log('🗺️ [DEBUG] Map initialization blocked:', { 
-        hasContainer: !!mapContainer.current, 
-        hasMap: !!map.current, 
+    if (!mapContainer.current || map.current || !isMapboxConfigured || !mapboxToken) {
+      console.log('🗺️ [DEBUG] Map initialization blocked:', {
+        hasContainer: !!mapContainer.current,
+        hasMap: !!map.current,
         isConfigured: isMapboxConfigured,
         hasToken: !!mapboxToken
       });
       return;
     }
 
-    // Delay de seguridad para asegurar que el DOM esté completamente renderizado
-    const initTimeout = setTimeout(() => {
-      if (!mapContainer.current) {
-        return;
-      }
+    console.log('🗺️ Initializing Mapbox map...');
 
-      try {
-        // Set Mapbox access token
-        mapboxgl.accessToken = mapboxToken;
-        
-        // Initialize map
-        map.current = new mapboxgl.Map({
-          container: mapContainer.current,
-          style: 'mapbox://styles/mapbox/light-v11',
-          projection: 'globe',
-          zoom: 8,
-          center: [-74.0858, 4.6044], // Center on Bogotá where the votes are
-          pitch: 0,
-          antialias: true
-        });
+    try {
+      mapboxgl.accessToken = mapboxToken;
+      
+      map.current = new mapboxgl.Map({
+        container: mapContainer.current,
+        style: 'mapbox://styles/mapbox/light-v11',
+        projection: { name: 'mercator' },
+        zoom: viewMode === 'world' ? 1.5 : 4,
+        center: viewMode === 'world' ? [0, 20] : [-98, 39],
+        pitch: 0,
+        antialias: true
+      });
 
-        // Add navigation controls
-        map.current.addControl(
-          new mapboxgl.NavigationControl({
-            visualizePitch: true,
-          }),
-          'top-right'
-        );
+      map.current.addControl(
+        new mapboxgl.NavigationControl({ visualizePitch: true }),
+        'top-right'
+      );
 
-        // Add fullscreen control
-        map.current.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+      map.current.on('load', () => {
+        console.log('🗺️ Map loaded successfully');
+      });
 
-        // Add atmosphere effects when style loads
-        map.current.on('style.load', () => {
-          map.current?.setFog({
-            color: 'rgb(255, 255, 255)',
-            'high-color': 'rgb(200, 200, 225)',
-            'horizon-blend': 0.2,
-          });
-        });
+      map.current.on('error', (e) => {
+        console.error('🗺️ Map error:', e);
+      });
 
-        // Handle errors
-        map.current.on('error', (e) => {
-          console.error('🗺️ Map error:', e);
-        });
+    } catch (error) {
+      console.error('🗺️ Error initializing map:', error);
+    }
 
-      } catch (error) {
-        console.error('🗺️ Failed to initialize map:', error);
-      }
-    }, 50);
-
-    // Cleanup
     return () => {
-      clearTimeout(initTimeout);
-      clearMarkers();
-      if (map.current) {
-        map.current.remove();
-        map.current = null;
+      console.log('🗺️ Cleaning up map instance');
+      if (popupRef.current) {
+        popupRef.current.remove();
       }
+      map.current?.remove();
+      map.current = null;
     };
-  }, [mapboxToken, isMapboxConfigured]);
+  }, [mapboxToken, isMapboxConfigured, viewMode]);
 
-  // Separate effect for handling marker updates
+  // Add choropleth layers
+  const addChoroplethLayers = useCallback(() => {
+    if (!map.current || !choroplethData) return;
+
+    const currentData = viewMode === 'world' 
+      ? choroplethData.world 
+      : choroplethData.us;
+
+    console.log('🗺️ Adding choropleth layers:', {
+      viewMode,
+      featureCount: currentData?.features?.length || 0
+    });
+
+    // Add or update source
+    if (!map.current.getSource('choropleth')) {
+      map.current.addSource('choropleth', {
+        type: 'geojson',
+        data: currentData as any,
+      });
+    } else {
+      (map.current.getSource('choropleth') as mapboxgl.GeoJSONSource)
+        .setData(currentData as any);
+    }
+
+    // Add fill layer
+    if (!map.current.getLayer('choropleth-fill')) {
+      map.current.addLayer({
+        id: 'choropleth-fill',
+        type: 'fill',
+        source: 'choropleth',
+        paint: {
+          'fill-color': generateColorExpression() as any,
+          'fill-opacity': [
+            'interpolate',
+            ['linear'],
+            ['get', 'winner_pct'],
+            0, 0.2,
+            0.5, 0.5,
+            1, 0.85
+          ],
+        },
+      });
+    } else {
+      map.current.setPaintProperty('choropleth-fill', 'fill-color', generateColorExpression() as any);
+    }
+
+    // Add outline layer
+    if (!map.current.getLayer('choropleth-outline')) {
+      map.current.addLayer({
+        id: 'choropleth-outline',
+        type: 'line',
+        source: 'choropleth',
+        paint: {
+          'line-color': 'hsl(var(--border))',
+          'line-width': [
+            'case',
+            ['==', ['get', 'region_code'], hoveredRegion ?? ''],
+            3,
+            0.8
+          ],
+        },
+      });
+    } else {
+      map.current.setPaintProperty('choropleth-outline', 'line-width', [
+        'case',
+        ['==', ['get', 'region_code'], hoveredRegion ?? ''],
+        3,
+        0.8
+      ]);
+    }
+  }, [choroplethData, viewMode, hoveredRegion, generateColorExpression]);
+
+  // Render choropleth layers
   useEffect(() => {
-    if (!map.current || !voteData || voteData.length === 0) {
-      console.log('🗺️ [DEBUG] Marker update effect - Not ready:', { hasMap: !!map.current, voteCount: voteData?.length });
+    if (!map.current || !choroplethData) {
+      console.log('🗺️ [DEBUG] Layer update blocked:', {
+        hasMap: !!map.current,
+        hasData: !!choroplethData
+      });
       return;
     }
     
-    console.log('🗺️ [DEBUG] Marker update effect triggered - Map loaded:', map.current?.loaded());
-    
-    // Esperar a que el mapa esté completamente cargado antes de agregar marcadores
-    const addMarkersWhenReady = () => {
-      if (map.current?.loaded()) {
-        console.log('🗺️ [DEBUG] Map is loaded, adding markers immediately');
-        addMarkersToMap();
-      } else if (map.current) {
-        console.log('🗺️ [DEBUG] Map not loaded yet, waiting for load event');
+    const onLoad = () => {
+      addChoroplethLayers();
+    };
+
+    if (map.current.loaded()) {
+      addChoroplethLayers();
+    } else {
+      map.current.once('load', onLoad);
+    }
+
+    return () => {
+      map.current?.off('load', onLoad);
+    };
+  }, [choroplethData, addChoroplethLayers]);
+
+  // Handle hover interactions
+  useEffect(() => {
+    if (!map.current || !map.current.getLayer('choropleth-fill')) return;
+
+    const onMouseMove = (e: mapboxgl.MapMouseEvent) => {
+      if (e.features && e.features.length > 0) {
+        const feature = e.features[0];
+        const props = feature.properties as any;
         
-        // Usar 'on' en vez de 'once' para mejor manejo
-        const onLoad = () => {
-          console.log('🗺️ [DEBUG] Map load event fired, adding markers now');
-          addMarkersToMap();
-        };
+        setHoveredRegion(props.region_code);
+        map.current!.getCanvas().style.cursor = 'pointer';
         
-        map.current.on('load', onLoad);
+        // Remove existing popup
+        if (popupRef.current) {
+          popupRef.current.remove();
+        }
         
-        // Fallback: Si después de 2 segundos no carga, intentar igual
-        const fallbackTimeout = setTimeout(() => {
-          if (map.current && voteData.length > 0) {
-            console.log('🗺️ [DEBUG] Fallback timeout: forcing marker addition');
-            addMarkersToMap();
-          }
-        }, 2000);
-        
-        // Cleanup
-        return () => {
-          if (map.current) {
-            map.current.off('load', onLoad);
-          }
-          clearTimeout(fallbackTimeout);
-        };
+        // Create new popup
+        popupRef.current = new mapboxgl.Popup({ 
+          closeButton: false, 
+          offset: 15,
+          className: 'choropleth-popup'
+        })
+          .setLngLat(e.lngLat)
+          .setHTML(`
+            <div class="p-3 min-w-[200px]">
+              <p class="font-bold text-sm mb-1">${props.region_name}</p>
+              <div class="flex items-center gap-2 mb-1">
+                <div class="w-3 h-3 rounded-full" style="background: ${getOptionColor(props.winner_option_id)}"></div>
+                <span class="text-sm">${props.winner_option_text}</span>
+              </div>
+              <p class="text-xs text-muted-foreground">
+                ${(props.winner_pct * 100).toFixed(1)}% • ${props.winner_votes} de ${props.total_votes} votos
+              </p>
+            </div>
+          `)
+          .addTo(map.current!);
       }
     };
-    
-    const timeoutId = setTimeout(addMarkersWhenReady, 100);
-    return () => clearTimeout(timeoutId);
-  }, [voteData, selectedOptions, addMarkersToMap]);
 
+    const onMouseLeave = () => {
+      setHoveredRegion(null);
+      map.current!.getCanvas().style.cursor = '';
+      if (popupRef.current) {
+        popupRef.current.remove();
+        popupRef.current = null;
+      }
+    };
+
+    map.current.on('mousemove', 'choropleth-fill', onMouseMove);
+    map.current.on('mouseleave', 'choropleth-fill', onMouseLeave);
+
+    return () => {
+      map.current?.off('mousemove', 'choropleth-fill', onMouseMove);
+      map.current?.off('mouseleave', 'choropleth-fill', onMouseLeave);
+    };
+  }, [getOptionColor]);
+
+  // Handle click interactions
+  useEffect(() => {
+    if (!map.current || !map.current.getLayer('choropleth-fill')) return;
+
+    const onClick = (e: mapboxgl.MapMouseEvent) => {
+      if (e.features && e.features.length > 0) {
+        const props = e.features[0].properties;
+        console.log('🗺️ Region clicked:', props);
+        // TODO: Open detailed modal
+      }
+    };
+
+    map.current.on('click', 'choropleth-fill', onClick);
+
+    return () => {
+      map.current?.off('click', 'choropleth-fill', onClick);
+    };
+  }, []);
+
+  // Handle view mode changes
+  const handleViewModeChange = (mode: 'world' | 'us') => {
+    setViewMode(mode);
+    if (map.current) {
+      if (mode === 'world') {
+        map.current.flyTo({ center: [0, 20], zoom: 1.5, duration: 1500 });
+      } else {
+        map.current.flyTo({ center: [-98, 39], zoom: 4, duration: 1500 });
+      }
+    }
+  };
+
+  // Loading states
   if (tokenLoading || dataLoading) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center space-x-2">
-            <LoadingSkeleton />
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-[600px] w-full rounded-lg" />
+      </div>
     );
   }
 
-  if (!pollId) {
+  // Error states
+  if (error) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Selecciona una Encuesta</CardTitle>
-          <CardDescription>
-            Elige una encuesta para ver los votos geolocalizados en el mapa.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          Error al cargar datos del mapa: {error.message}
+        </AlertDescription>
+      </Alert>
     );
   }
 
   if (!isMapboxConfigured) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Mapa no disponible</CardTitle>
-          <CardDescription>
-            El mapa requiere configuración de Mapbox en el panel de administración.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          El token de Mapbox no está configurado. Contacta al administrador.
+        </AlertDescription>
+      </Alert>
     );
   }
 
-  if (error) {
+  if (!pollId) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Error al cargar el mapa</CardTitle>
-          <CardDescription>
-            {error}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          No se proporcionó un ID de encuesta válido.
+        </AlertDescription>
+      </Alert>
     );
   }
 
-  if (!voteData || voteData.length === 0) {
+  const worldFeatures = choroplethData?.world?.features?.length || 0;
+  const usFeatures = choroplethData?.us?.features?.length || 0;
+
+  if (worldFeatures === 0 && usFeatures === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Sin Datos de Ubicación</CardTitle>
-          <CardDescription>
-            Aún no hay votos con geolocalización para esta encuesta.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          No hay datos geográficos disponibles para esta encuesta.
+        </AlertDescription>
+      </Alert>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold">Mapa de Votaciones</h2>
-          <p className="text-sm text-muted-foreground">
-            Explora dónde está votando la gente
-          </p>
-        </div>
-        {voteData && (
-          <Badge variant="secondary">
-            {selectedOptions.length > 0 
-              ? `${voteData.filter(v => selectedOptions.includes(v.option_text)).length} de ${voteData.length} votos`
-              : `${voteData.length} votos geolocalizados`
-            }
-          </Badge>
-        )}
+      {/* View selector */}
+      <div className="flex items-center gap-2">
+        <Button
+          variant={viewMode === 'world' ? 'default' : 'outline'}
+          onClick={() => handleViewModeChange('world')}
+          disabled={worldFeatures === 0}
+        >
+          🌍 Mundo ({worldFeatures})
+        </Button>
+        <Button
+          variant={viewMode === 'us' ? 'default' : 'outline'}
+          onClick={() => handleViewModeChange('us')}
+          disabled={usFeatures === 0}
+        >
+          🇺🇸 Estados Unidos ({usFeatures})
+        </Button>
       </div>
 
+      {/* Map and sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        {/* Map */}
-        <div className="lg:col-span-2">
-          <Card className="overflow-hidden">
-            <CardContent className="p-0">
-              <div 
-                ref={mapContainer} 
-                className="w-full h-[500px] relative" 
-                style={{ 
-                  minHeight: '500px',
-                  background: '#f8f9fa'
-                }}
-              />
-            </CardContent>
-          </Card>
+        <div className="lg:col-span-3">
+          <div 
+            ref={mapContainer} 
+            className="w-full h-[600px] rounded-lg shadow-lg border border-border"
+          />
         </div>
 
-        {/* Legend */}
-        <div className="lg:col-span-1">
+        <div className="space-y-4">
           <MapLegend 
-            voteData={voteData || []}
-            selectedOptions={selectedOptions}
-            onToggleOption={handleToggleOption}
+            pollOptions={pollOptions}
             getOptionColor={getOptionColor}
           />
-        </div>
-
-        {/* Stats */}
-        <div className="lg:col-span-1">
-          <MapStatsPanel 
-            voteData={voteData || []}
-            selectedOptions={selectedOptions}
-          />
+          {choroplethData && (
+            <MapStatsPanel 
+              data={viewMode === 'world' ? choroplethData.world : choroplethData.us}
+              viewMode={viewMode}
+            />
+          )}
         </div>
       </div>
     </div>

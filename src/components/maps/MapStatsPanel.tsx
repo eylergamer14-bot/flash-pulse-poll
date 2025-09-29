@@ -42,7 +42,26 @@ const useCountUp = (end: number, duration: number = 1000) => {
 };
 
 export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps) => {
+  // ✅ ALL HOOKS FIRST - no exceptions!
   const features = useMemo(() => data?.features || [], [data]);
+  
+  const totalVotes = useMemo(
+    () => features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0),
+    [features]
+  );
+  
+  const totalRegions = useMemo(() => features.length, [features]);
+  
+  // Always call useCountUp hooks (even if not used in early returns)
+  const animatedVotes = useCountUp(totalVotes, 1500);
+  const animatedRegions = useCountUp(totalRegions, 1000);
+  
+  const topRegions = useMemo(
+    () => [...features]
+      .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
+      .slice(0, 5),
+    [features]
+  );
   
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -54,13 +73,7 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
     }
   }, [data, features.length, viewMode]);
   
-  const totalVotes = useMemo(
-    () => features.reduce((sum, f) => sum + (f.properties.total_votes || 0), 0),
-    [features]
-  );
-  
-  const totalRegions = useMemo(() => features.length, [features]);
-  
+  // ✅ NOW conditional returns are safe
   // Loading state
   if (isLoading) {
     return (
@@ -102,17 +115,6 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
     );
   }
   
-  const animatedVotes = useCountUp(totalVotes, 1500);
-  const animatedRegions = useCountUp(totalRegions, 1000);
-
-  // Find top regions by votes
-  const topRegions = useMemo(
-    () => [...features]
-      .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
-      .slice(0, 5),
-    [features]
-  );
-
   return (
     <Card className="transition-all hover:shadow-md">
       <CardHeader>

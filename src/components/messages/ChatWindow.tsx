@@ -138,11 +138,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       
       // Clear message input on success
       setMessageText('');
-      
-      toast({
-        title: 'Mensaje enviado',
-        description: 'Tu mensaje ha sido enviado correctamente.',
-      });
 
       // If this was a new conversation and we got a result, trigger conversation creation callback
       if (!conversationId && result && onConversationCreated) {

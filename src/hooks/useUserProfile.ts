@@ -161,12 +161,12 @@ export const useUserProfile = (username: string | undefined) => {
 
       // Calculate user statistics
       const [
-        { data: votesGiven },
-        { data: votesReceived },
-        { data: likesGiven },
-        { data: likesReceived },
-        { data: commentsMade },
-        { data: commentsReceived }
+        { count: votesGivenCount },
+        { count: votesReceivedCount },
+        { count: likesGivenCount },
+        { count: likesReceivedCount },
+        { count: commentsMadeCount },
+        { count: commentsReceivedCount }
       ] = await Promise.all([
         // Votes given by user
         supabase
@@ -207,12 +207,12 @@ export const useUserProfile = (username: string | undefined) => {
 
       setUserStats({
         polls_created: pollsData?.length || 0,
-        votes_given: votesGiven?.length || 0,
-        votes_received: votesReceived?.length || 0,
-        likes_given: likesGiven?.length || 0,
-        likes_received: likesReceived?.length || 0,
-        comments_made: commentsMade?.length || 0,
-        comments_received: commentsReceived?.length || 0,
+        votes_given: votesGivenCount || 0,
+        votes_received: votesReceivedCount || 0,
+        likes_given: likesGivenCount || 0,
+        likes_received: likesReceivedCount || 0,
+        comments_made: commentsMadeCount || 0,
+        comments_received: commentsReceivedCount || 0,
       });
 
     } catch (err) {

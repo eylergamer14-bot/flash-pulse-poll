@@ -1502,6 +1502,36 @@ export type Database = {
         }
         Relationships: []
       }
+      typing_indicators: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          is_typing: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_typing?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_typing?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achieved_at: string
@@ -1605,6 +1635,30 @@ export type Database = {
           level_number?: number
           points_to_next_level?: number
           total_points?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_presence: {
+        Row: {
+          id: string
+          last_seen_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          last_seen_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_seen_at?: string
+          status?: string
           updated_at?: string
           user_id?: string
         }
@@ -1876,6 +1930,10 @@ export type Database = {
       cleanup_email_verification_inconsistencies: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      cleanup_expired_typing_indicators: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       create_admin_notification: {
         Args: {
@@ -2266,6 +2324,10 @@ export type Database = {
           p_tracking_data?: Json
           p_user_id: string
         }
+        Returns: undefined
+      }
+      update_user_presence: {
+        Args: { new_status?: string; target_user_id: string }
         Returns: undefined
       }
       validate_mfa_token: {

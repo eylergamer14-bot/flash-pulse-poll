@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
@@ -22,7 +22,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
   // Color palette for different poll options
-  const getOptionColor = (optionText: string) => {
+  const getOptionColor = useCallback((optionText: string) => {
     const colors = [
       '#3B82F6', // blue
       '#EF4444', // red
@@ -40,7 +40,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     }, 0);
     
     return colors[Math.abs(hash) % colors.length];
-  };
+  }, []);
 
   const handleToggleOption = (optionText: string) => {
     setSelectedOptions(prev => 
@@ -57,8 +57,9 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   };
 
   // Add markers to map with simplified logic
-  const addMarkersToMap = () => {
+  const addMarkersToMap = useCallback(() => {
     if (!map.current || !voteData || voteData.length === 0) {
+      console.log('🗺️ [DEBUG] Cannot add markers - map:', !!map.current, 'voteData:', voteData?.length);
       return;
     }
     
@@ -68,6 +69,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     const filteredVotes = selectedOptions.length > 0 
       ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
       : voteData;
+
+    console.log('🗺️ [DEBUG] Adding markers - Total votes:', voteData.length, 'Filtered:', filteredVotes.length);
 
     // Group votes by exact location to handle overlapping markers
     const locationGroups = new Map<string, typeof filteredVotes>();
@@ -82,13 +85,17 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       }
     });
 
+    console.log('🗺️ [DEBUG] Location groups:', locationGroups.size);
+
     // Add markers for each location group
+    let markerCount = 0;
     locationGroups.forEach((votes, locationKey) => {
       const [lat, lng] = locationKey.split(',').map(Number);
       
       // Apply circular offset for overlapping votes
       votes.forEach((vote, index) => {
         const color = getOptionColor(vote.option_text);
+        console.log('🗺️ [DEBUG] Creating marker - Option:', vote.option_text, 'Color:', color);
         
         // Calculate offset in a circle pattern for overlapping markers
         let offsetLat = lat;
@@ -149,12 +156,15 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             .addTo(map.current!);
             
           markersRef.current.push(marker);
+          markerCount++;
         } catch (error) {
           console.error('🗺️ Error adding marker:', error);
         }
       });
     });
-  };
+    
+    console.log('🗺️ [DEBUG] Total markers added to map:', markerCount);
+  }, [voteData, selectedOptions, getOptionColor]);
 
   useEffect(() => {
     // Verificaciones completas antes de inicializar
@@ -233,15 +243,21 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Separate effect for handling marker updates
   useEffect(() => {
     if (!map.current || !voteData || voteData.length === 0) {
+      console.log('🗺️ [DEBUG] Marker update effect - Not ready:', { hasMap: !!map.current, voteCount: voteData?.length });
       return;
     }
+    
+    console.log('🗺️ [DEBUG] Marker update effect triggered - Map loaded:', map.current?.loaded());
     
     // Esperar a que el mapa esté completamente cargado antes de agregar marcadores
     const addMarkersWhenReady = () => {
       if (map.current?.loaded()) {
+        console.log('🗺️ [DEBUG] Map is loaded, adding markers immediately');
         addMarkersToMap();
       } else {
+        console.log('🗺️ [DEBUG] Map not loaded yet, waiting for load event');
         map.current?.once('load', () => {
+          console.log('🗺️ [DEBUG] Map load event fired, adding markers now');
           addMarkersToMap();
         });
       }
@@ -249,7 +265,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     
     const timeoutId = setTimeout(addMarkersWhenReady, 100);
     return () => clearTimeout(timeoutId);
-  }, [voteData, selectedOptions]);
+  }, [voteData, selectedOptions, addMarkersToMap]);
 
   if (tokenLoading || dataLoading) {
     return (

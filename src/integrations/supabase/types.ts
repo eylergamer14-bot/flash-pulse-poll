@@ -637,10 +637,14 @@ export type Database = {
           content: string
           conversation_id: string
           created_at: string
+          edited_at: string | null
           id: string
           image_url: string | null
+          is_deleted: boolean
+          is_edited: boolean
           is_read: boolean
           message_type: string
+          original_content: string | null
           poll_id: string | null
           recipient_id: string
           sender_id: string
@@ -650,10 +654,14 @@ export type Database = {
           content: string
           conversation_id: string
           created_at?: string
+          edited_at?: string | null
           id?: string
           image_url?: string | null
+          is_deleted?: boolean
+          is_edited?: boolean
           is_read?: boolean
           message_type?: string
+          original_content?: string | null
           poll_id?: string | null
           recipient_id: string
           sender_id: string
@@ -663,10 +671,14 @@ export type Database = {
           content?: string
           conversation_id?: string
           created_at?: string
+          edited_at?: string | null
           id?: string
           image_url?: string | null
+          is_deleted?: boolean
+          is_edited?: boolean
           is_read?: boolean
           message_type?: string
+          original_content?: string | null
           poll_id?: string | null
           recipient_id?: string
           sender_id?: string

@@ -5,6 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import type { Message } from '@/hooks/useMessages';
+import { MessageActions } from './MessageActions';
 
 interface MessageBubbleProps {
   message: Message;
@@ -53,11 +54,18 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
         {/* Message content */}
         <div className={cn(
-          "relative px-3 py-2 rounded-lg max-w-full break-words",
+          "relative group px-3 py-2 rounded-lg max-w-full break-words",
           isCurrentUser 
             ? "bg-primary text-primary-foreground rounded-br-sm" 
-            : "bg-muted text-muted-foreground rounded-bl-sm"
+            : "bg-muted text-muted-foreground rounded-bl-sm",
+          message.is_deleted && "opacity-60"
         )}>
+          {/* Message actions for current user */}
+          {isCurrentUser && !message.is_deleted && (
+            <div className="absolute -top-1 -right-1">
+              <MessageActions message={message} isCurrentUser={isCurrentUser} />
+            </div>
+          )}
           {/* Special message types */}
           {message.message_type === 'poll_reference' && message.poll_id && (
             <div className="mb-2 p-3 bg-primary/10 rounded-lg border border-primary/20">
@@ -83,9 +91,22 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
 
           {/* Text content */}
-          <p className="text-sm leading-relaxed">
-            {message.content}
-          </p>
+          {message.is_deleted ? (
+            <p className="text-sm leading-relaxed italic text-muted-foreground">
+              Este mensaje fue eliminado
+            </p>
+          ) : (
+            <>
+              <p className="text-sm leading-relaxed">
+                {message.content}
+              </p>
+              {message.is_edited && (
+                <p className="text-xs opacity-70 mt-1">
+                  (editado)
+                </p>
+              )}
+            </>
+          )}
 
           {/* Read indicator */}
           {isCurrentUser && (

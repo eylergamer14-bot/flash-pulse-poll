@@ -12,6 +12,10 @@ export interface Message {
   poll_id?: string;
   image_url?: string;
   is_read: boolean;
+  is_deleted: boolean;
+  is_edited: boolean;
+  edited_at?: string;
+  original_content?: string;
   created_at: string;
   updated_at: string;
   sender?: {
@@ -271,6 +275,24 @@ export const useMessages = (conversationId?: string) => {
           };
           
           fetchSenderAndAddMessage();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${conversationId}`,
+        },
+        (payload) => {
+          const updatedMessage = payload.new as Message;
+          
+          setMessages(prev => prev.map(msg => 
+            msg.id === updatedMessage.id 
+              ? { ...msg, ...updatedMessage }
+              : msg
+          ));
         }
       )
       .subscribe();

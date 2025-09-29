@@ -217,8 +217,7 @@ export function GlobalDailySection({
               description={poll.description}
             >
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
-                <Share2 className="w-5 h-5 mr-2" />
-                Compartir
+                <Share2 className="w-5 h-5" />
               </Button>
             </ShareModal>
           </div>

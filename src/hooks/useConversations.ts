@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -33,7 +33,7 @@ export const useConversations = () => {
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -150,7 +150,7 @@ export const useConversations = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   const getUnreadCount = () => {
     if (!user) return 0;
@@ -206,7 +206,15 @@ export const useConversations = () => {
           const conversation = payload.new || payload.old;
           if (conversation && 'user1_id' in conversation && 'user2_id' in conversation) {
             if (conversation.user1_id === user.id || conversation.user2_id === user.id) {
-              fetchConversations();
+              // Update local state instead of refetching
+              setConversations(prev => {
+                if (payload.eventType === 'DELETE' && 'id' in conversation) {
+                  return prev.filter(conv => conv.id !== conversation.id);
+                }
+                // For INSERT/UPDATE, just trigger a refetch but debounced
+                setTimeout(() => fetchConversations(), 100);
+                return prev;
+              });
             }
           }
         }
@@ -224,7 +232,8 @@ export const useConversations = () => {
           // If this is a message from or to current user, refresh conversations
           if (message && 'sender_id' in message && 'recipient_id' in message) {
             if (message.sender_id === user.id || message.recipient_id === user.id) {
-              fetchConversations();
+              // Debounced refetch instead of immediate
+              setTimeout(() => fetchConversations(), 100);
             }
           }
         }
@@ -234,7 +243,7 @@ export const useConversations = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user, fetchConversations]);
 
   return {
     conversations,

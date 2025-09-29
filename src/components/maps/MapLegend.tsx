@@ -1,7 +1,8 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 
 interface MapLegendProps {
-  pollOptions: Array<{ id: string; text: string }>;
+  pollOptions: Array<{ id: string; text: string; votes: number; percentage: number }>;
   getOptionColor: (optionId: string) => string;
 }
 
@@ -24,7 +25,7 @@ export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
       <CardHeader>
         <CardTitle className="text-lg animate-fade-in">Opciones de Encuesta</CardTitle>
         <CardDescription className="text-xs">
-          La opacidad indica la fortaleza del ganador
+          Resultados globales de todas las regiones
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -34,31 +35,37 @@ export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
           return (
             <div
               key={option.id}
-              className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-all hover:translate-x-1 group"
+              className="space-y-2 p-3 rounded-md bg-accent/20 transition-all hover:bg-accent/40 hover:shadow-sm"
               style={{
                 animation: 'fade-in 0.4s ease-out forwards',
                 animationDelay: `${index * 100}ms`,
                 opacity: 0
               }}
             >
-              {/* Strength indicator: 3 circles with increasing opacity */}
-              <div className="flex gap-1 shrink-0 transition-transform group-hover:scale-110">
+              <div className="flex items-center gap-3">
+                {/* Color indicator */}
                 <div 
-                  className="w-3 h-3 rounded-full" 
-                  style={{ backgroundColor: color, opacity: 0.3 }} 
+                  className="w-4 h-4 rounded-full shrink-0 ring-2 ring-background" 
+                  style={{ backgroundColor: color }} 
                 />
-                <div 
-                  className="w-3 h-3 rounded-full" 
-                  style={{ backgroundColor: color, opacity: 0.6 }} 
-                />
-                <div 
-                  className="w-3 h-3 rounded-full" 
-                  style={{ backgroundColor: color, opacity: 1 }} 
-                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{option.text}</p>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                    <span className="font-bold text-primary">{option.percentage.toFixed(2)}%</span>
+                    <span>•</span>
+                    <span>{option.votes.toLocaleString()} votos</span>
+                  </div>
+                </div>
               </div>
-              <span className="text-sm font-medium transition-colors group-hover:text-primary">
-                {option.text}
-              </span>
+              {/* Progress bar */}
+              <Progress 
+                value={option.percentage} 
+                className="h-2"
+                style={{
+                  // @ts-ignore
+                  '--progress-background': color
+                } as React.CSSProperties}
+              />
             </div>
           );
         })}

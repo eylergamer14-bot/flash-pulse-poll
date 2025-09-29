@@ -6,6 +6,7 @@ import { MapStatsPanel } from './MapStatsPanel';
 import { RegionDetailsModal } from './RegionDetailsModal';
 import { useChoroplethData } from '@/hooks/useChoroplethData';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
+import { usePollOptionStats } from '@/hooks/usePollOptionStats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -29,42 +30,18 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
+  const { data: pollOptionStats, isLoading: statsLoading } = usePollOptionStats(pollId);
 
-  // Extract poll options from choropleth data
+  // Extract poll options with stats
   const pollOptions = useMemo(() => {
-    if (!choroplethData) {
-      console.log('🗺️ No choropleth data available');
+    if (!pollOptionStats || pollOptionStats.length === 0) {
+      console.log('🗺️ No poll option stats available');
       return [];
     }
     
-    const allFeatures = [
-      ...(choroplethData.world?.features || []),
-      ...(choroplethData.us?.features || [])
-    ];
-    
-    console.log('🗺️ All features:', allFeatures.length);
-    
-    // Extract unique options
-    const uniqueOptions = new Map<string, string>();
-    allFeatures.forEach(feature => {
-      if (feature.properties?.winner_option_id && feature.properties?.winner_option_text) {
-        uniqueOptions.set(
-          feature.properties.winner_option_id,
-          feature.properties.winner_option_text
-        );
-      }
-    });
-    
-    const options = Array.from(uniqueOptions.entries()).map(([id, text]) => ({ id, text }));
-    console.log('🗺️ Poll options extracted:', options);
-    console.log('🗺️ Choropleth data:', {
-      hasData: !!choroplethData,
-      worldFeatures: choroplethData?.world?.features?.length || 0,
-      usFeatures: choroplethData?.us?.features?.length || 0
-    });
-    
-    return options;
-  }, [choroplethData]);
+    console.log('🗺️ Poll options with stats:', pollOptionStats);
+    return pollOptionStats;
+  }, [pollOptionStats]);
 
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);

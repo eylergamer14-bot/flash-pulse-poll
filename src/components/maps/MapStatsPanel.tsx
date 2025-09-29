@@ -63,9 +63,6 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
           <div className="space-y-2">
             {topRegions.map((feature, index) => {
               const props = feature.properties;
-              const percentage = totalVotes > 0 
-                ? ((props.total_votes / totalVotes) * 100).toFixed(1)
-                : '0.0';
 
               return (
                 <div 
@@ -84,8 +81,8 @@ export const MapStatsPanel = ({ data, viewMode }: MapStatsPanelProps) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold">{props.total_votes}</p>
-                    <p className="text-xs text-muted-foreground">{percentage}%</p>
+                    <p className="text-sm font-bold">{(props.winner_pct * 100).toFixed(1)}%</p>
+                    <p className="text-xs text-muted-foreground">{props.winner_votes} de {props.total_votes} votos</p>
                   </div>
                 </div>
               );

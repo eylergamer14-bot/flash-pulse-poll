@@ -2,6 +2,19 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
+// Simple debounce utility
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+};
+
 export type PresenceStatus = 'online' | 'away' | 'offline';
 
 export interface UserPresence {
@@ -99,67 +112,107 @@ export const useUserPresence = () => {
     }, 3 * 60 * 1000);
   }, [updatePresence]);
 
-  // Get presence for specific users
-  const fetchPresences = useCallback(async (userIds: string[]) => {
-    if (userIds.length === 0) return;
-
-    try {
-      setLoading(true);
-      console.log('🔍 Fetching presences for users:', userIds);
-      
-      const { data, error } = await supabase
-        .from('user_presence')
-        .select('*')
-        .in('user_id', userIds);
-
-      if (error) {
-        console.error('❌ Error fetching presences:', error);
-        throw error;
+  // Debounced fetch function to avoid multiple calls
+  const debouncedFetchPresences = useCallback(
+    debounce(async (userIds: string[]) => {
+      if (userIds.length === 0) {
+        console.log('📭 No user IDs to fetch presences for');
+        return;
       }
 
-      const presenceMap: Record<string, UserPresence> = {};
-      (data || []).forEach((presence) => {
-        presenceMap[presence.user_id] = {
-          ...presence,
-          status: presence.status as PresenceStatus
-        };
-      });
+      console.log('🔄 Fetching presences for users:', userIds);
+      setLoading(true);
 
-      console.log('✅ Fetched presences:', presenceMap);
-      setUserPresences(prev => ({ ...prev, ...presenceMap }));
-    } catch (err) {
-      console.error('💥 Error in fetchPresences:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      try {
+        const { data, error } = await supabase
+          .from('user_presence')
+          .select('*')
+          .in('user_id', userIds);
+
+        if (error) {
+          console.error('❌ Error fetching presences:', error);
+          return;
+        }
+
+        console.log('✅ Fetched presences raw data:', data);
+
+        const presenceMap: Record<string, UserPresence> = {};
+        (data || []).forEach((presence) => {
+          presenceMap[presence.user_id] = {
+            ...presence,
+            status: presence.status as PresenceStatus
+          };
+          
+          // Enhanced debugging for each user
+          const lastSeen = new Date(presence.last_seen_at);
+          const now = new Date();
+          const minutesSinceLastSeen = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
+          
+          console.log(`📊 User ${presence.user_id} presence details:`, {
+            dbStatus: presence.status,
+            lastSeenAt: presence.last_seen_at,
+            lastSeenDate: lastSeen.toISOString(),
+            currentTime: now.toISOString(),
+            minutesSinceLastSeen: minutesSinceLastSeen.toFixed(2),
+            shouldShowOnline: presence.status === 'online' && minutesSinceLastSeen <= 3
+          });
+        });
+
+        setUserPresences(prev => {
+          const updated = { ...prev, ...presenceMap };
+          console.log('🔄 Updated presences state:', updated);
+          return updated;
+        });
+      } catch (err) {
+        console.error('💥 Error in fetchPresences:', err);
+      } finally {
+        setLoading(false);
+      }
+    }, 500), // 500ms debounce
+    []
+  );
+
+  // Get presence for specific users
+  const fetchPresences = useCallback(async (userIds: string[]) => {
+    debouncedFetchPresences(userIds);
+  }, [debouncedFetchPresences]);
 
   // Get presence status for a specific user
   const getPresenceStatus = useCallback((userId: string): PresenceStatus => {
     const presence = userPresences[userId];
+    
     if (!presence) {
       console.log(`❌ No presence data for user ${userId}`);
       return 'offline';
     }
 
-    // Check if user should be considered offline due to inactivity
     const lastSeen = new Date(presence.last_seen_at);
     const now = new Date();
     const minutesSinceLastSeen = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
-
-    console.log(`👤 User ${userId} presence:`, {
-      status: presence.status,
-      lastSeen: lastSeen.toLocaleTimeString(),
-      minutesAgo: Math.round(minutesSinceLastSeen)
+    
+    console.log(`🔍 Status check for user ${userId}:`, {
+      dbStatus: presence.status,
+      lastSeenAt: presence.last_seen_at,
+      lastSeenISO: lastSeen.toISOString(),
+      currentISO: now.toISOString(),
+      minutesSinceLastSeen: minutesSinceLastSeen.toFixed(2),
+      isRecentlyActive: minutesSinceLastSeen <= 3,
+      finalStatus: presence.status === 'online' && minutesSinceLastSeen <= 3 ? 'online' : 
+                  minutesSinceLastSeen <= 10 ? 'away' : 'offline'
     });
 
-    // If last seen more than 3 minutes ago, consider offline (más estricto)
-    if (minutesSinceLastSeen > 3) {
-      console.log(`🔴 User ${userId} considered offline (${Math.round(minutesSinceLastSeen)} minutes ago)`);
-      return 'offline';
+    // If marked as online and recently active (within 3 minutes), show online
+    if (presence.status === 'online' && minutesSinceLastSeen <= 3) {
+      return 'online';
     }
-
-    return presence.status;
+    
+    // If recently active (within 10 minutes) but not online, show away
+    if (minutesSinceLastSeen <= 10) {
+      return 'away';
+    }
+    
+    // Otherwise offline
+    return 'offline';
   }, [userPresences]);
 
   // Set up real-time subscriptions for presence updates

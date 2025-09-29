@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { useUserPresence, PresenceStatus } from '@/hooks/useUserPresence';
 
@@ -16,8 +16,22 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
   className
 }) => {
   const { getPresenceStatus, userPresences } = useUserPresence();
-  const status = getPresenceStatus(userId);
-  const presence = userPresences[userId];
+  
+  // Memoize calculations to avoid unnecessary re-renders
+  const presenceInfo = useMemo(() => {
+    const status = getPresenceStatus(userId);
+    const presence = userPresences[userId];
+    
+    console.log(`🔍 OnlineIndicator for user ${userId}:`, {
+      status,
+      presence,
+      presenceExists: !!presence,
+      lastSeenAt: presence?.last_seen_at,
+      currentTime: new Date().toISOString()
+    });
+    
+    return { status, presence };
+  }, [getPresenceStatus, userId, userPresences]);
 
   // Size classes
   const sizeClasses = {
@@ -45,15 +59,27 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
     }
   };
 
-  const config = statusConfig[status];
+  const config = statusConfig[presenceInfo.status];
 
-  // Format last seen time
-  const getLastSeenText = () => {
+  // Format last seen time with better debugging
+  const getLastSeenText = useMemo(() => {
+    const { status, presence } = presenceInfo;
+    
     if (!presence || status === 'online') return null;
     
     const lastSeen = new Date(presence.last_seen_at);
     const now = new Date();
-    const diffMinutes = Math.floor((now.getTime() - lastSeen.getTime()) / (1000 * 60));
+    const diffMs = now.getTime() - lastSeen.getTime();
+    const diffMinutes = Math.floor(diffMs / (1000 * 60));
+    
+    console.log(`⏰ Time calculation for user ${userId}:`, {
+      lastSeenAt: presence.last_seen_at,
+      lastSeenDate: lastSeen.toISOString(),
+      nowDate: now.toISOString(),
+      diffMs,
+      diffMinutes,
+      status
+    });
     
     if (diffMinutes < 1) return 'Hace un momento';
     if (diffMinutes < 60) return `Hace ${diffMinutes}m`;
@@ -63,7 +89,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
     
     const diffDays = Math.floor(diffHours / 24);
     return `Hace ${diffDays}d`;
-  };
+  }, [presenceInfo, userId]);
 
   if (showText) {
     return (
@@ -79,9 +105,9 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
           <span className={cn("text-xs font-medium", config.textColor)}>
             {config.label}
           </span>
-          {status !== 'online' && (
+          {presenceInfo.status !== 'online' && (
             <span className="text-xs text-muted-foreground">
-              {getLastSeenText()}
+              {getLastSeenText}
             </span>
           )}
         </div>
@@ -97,7 +123,7 @@ export const OnlineIndicator: React.FC<OnlineIndicatorProps> = ({
         config.color,
         className
       )}
-      title={`${config.label}${status !== 'online' && getLastSeenText() ? ` - ${getLastSeenText()}` : ''}`}
+      title={`${config.label}${presenceInfo.status !== 'online' && getLastSeenText ? ` - ${getLastSeenText}` : ''}`}
     />
   );
 };

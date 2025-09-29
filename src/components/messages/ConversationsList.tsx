@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, MessageCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -25,11 +25,21 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [showUserSearch, setShowUserSearch] = useState(false);
 
-  const filteredConversations = conversations.filter(conv => 
-    conv.other_user?.display_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    conv.other_user?.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    conv.last_message?.content?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Memoized filtered conversations to avoid unnecessary re-renders
+  const filteredConversations = useMemo(() => {
+    return conversations.filter(conv => 
+      conv.other_user?.display_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      conv.other_user?.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      conv.last_message?.content?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [conversations, searchTerm]);
+
+  // Memoized user IDs to avoid unnecessary fetchPresences calls
+  const userIds = useMemo(() => {
+    return conversations
+      .map(conv => conv.other_user?.id)
+      .filter(Boolean) as string[];
+  }, [conversations]);
 
   const formatMessagePreview = (content: string, maxLength: number = 50) => {
     if (content.length <= maxLength) return content;
@@ -47,18 +57,13 @@ export const ConversationsList: React.FC<ConversationsListProps> = ({
     setShowUserSearch(false);
   };
 
-  // Fetch presence for all users in conversations
+  // Optimized presence fetching with memoized user IDs
   useEffect(() => {
-    if (conversations.length > 0) {
-      const userIds = conversations
-        .map(conv => conv.other_user?.id)
-        .filter(Boolean) as string[];
-        
-      if (userIds.length > 0) {
-        fetchPresences(userIds);
-      }
+    if (userIds.length > 0) {
+      console.log('🔄 ConversationsList fetching presences for:', userIds);
+      fetchPresences(userIds);
     }
-  }, [conversations, fetchPresences]);
+  }, [userIds, fetchPresences]);
 
   if (loading) {
     return (

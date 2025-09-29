@@ -553,6 +553,24 @@ export function usePolls() {
           );
         }
       )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'comments' },
+        (payload) => {
+          const comment = payload.old as any;
+          setPolls(prev => prev.map(poll => 
+            poll.id === comment.poll_id 
+              ? { ...poll, comments_count: Math.max(0, poll.comments_count - 1) }
+              : poll
+          ));
+          
+          setGlobalDaily(prev => 
+            prev && prev.id === comment.poll_id 
+              ? { ...prev, comments_count: Math.max(0, prev.comments_count - 1) }
+              : prev
+          );
+        }
+      )
       .subscribe();
 
     return () => {

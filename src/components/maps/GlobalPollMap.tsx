@@ -167,14 +167,19 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   }, [voteData, selectedOptions, getOptionColor]);
 
   useEffect(() => {
-    // Verificaciones completas antes de inicializar
+    // Verificaciones antes de inicializar (permitir inicialización sin datos)
     if (!mapContainer.current || 
         map.current || 
         !isMapboxConfigured || 
         !mapboxToken ||
-        dataLoading ||
-        !voteData ||
-        voteData.length === 0) {
+        dataLoading) {
+      console.log('🗺️ [DEBUG] Map initialization blocked:', { 
+        hasContainer: !!mapContainer.current, 
+        hasMap: !!map.current, 
+        isConfigured: isMapboxConfigured,
+        hasToken: !!mapboxToken,
+        dataLoading 
+      });
       return;
     }
 
@@ -254,12 +259,32 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       if (map.current?.loaded()) {
         console.log('🗺️ [DEBUG] Map is loaded, adding markers immediately');
         addMarkersToMap();
-      } else {
+      } else if (map.current) {
         console.log('🗺️ [DEBUG] Map not loaded yet, waiting for load event');
-        map.current?.once('load', () => {
+        
+        // Usar 'on' en vez de 'once' para mejor manejo
+        const onLoad = () => {
           console.log('🗺️ [DEBUG] Map load event fired, adding markers now');
           addMarkersToMap();
-        });
+        };
+        
+        map.current.on('load', onLoad);
+        
+        // Fallback: Si después de 2 segundos no carga, intentar igual
+        const fallbackTimeout = setTimeout(() => {
+          if (map.current && voteData.length > 0) {
+            console.log('🗺️ [DEBUG] Fallback timeout: forcing marker addition');
+            addMarkersToMap();
+          }
+        }, 2000);
+        
+        // Cleanup
+        return () => {
+          if (map.current) {
+            map.current.off('load', onLoad);
+          }
+          clearTimeout(fallbackTimeout);
+        };
       }
     };
     

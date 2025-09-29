@@ -153,9 +153,9 @@ export const useMessages = (conversationId?: string) => {
 
       console.log('Message sent successfully, message ID:', data);
       
-      // Refresh messages to show the new message
-      console.log('Refreshing messages after send...');
-      await fetchMessages();
+      // The real-time subscription will handle adding the new message
+      // No need to refresh here as it will be added via real-time
+      console.log('Message will appear via real-time subscription');
 
       return data;
     } catch (err) {
@@ -232,21 +232,24 @@ export const useMessages = (conversationId?: string) => {
         (payload) => {
           const newMessage = payload.new as Message;
           
-          // Only add if it's not from current user (to avoid duplicates)
-          if (newMessage.sender_id !== user.id) {
-            // Fetch sender info and add to messages
-            supabase
-              .from('profiles')
-              .select('username, display_name, avatar_url')
-              .eq('user_id', newMessage.sender_id)
-              .single()
-              .then(({ data: sender }) => {
-                setMessages(prev => [...prev, {
+          // Fetch sender info and add to messages (avoiding duplicates by ID check)
+          supabase
+            .from('profiles')
+            .select('username, display_name, avatar_url')
+            .eq('user_id', newMessage.sender_id)
+            .single()
+            .then(({ data: sender }) => {
+              setMessages(prev => {
+                // Check if message already exists to avoid duplicates
+                const exists = prev.some(msg => msg.id === newMessage.id);
+                if (exists) return prev;
+                
+                return [...prev, {
                   ...newMessage,
                   sender: sender || undefined,
-                }]);
+                }];
               });
-          }
+            });
         }
       )
       .subscribe();

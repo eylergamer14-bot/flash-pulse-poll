@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export interface Notification {
   id: string;
-  type: 'vote' | 'comment' | 'like' | 'badge' | 'security';
+  type: 'vote' | 'comment' | 'like' | 'badge' | 'security' | 'message';
   title: string;
   message?: string;
   related_poll_id?: string;

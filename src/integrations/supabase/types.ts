@@ -2284,6 +2284,10 @@ export type Database = {
         }
         Returns: string
       }
+      insert_test_votes_for_choropleth: {
+        Args: { p_poll_id: string; p_votes_per_region?: number }
+        Returns: Json
+      }
       is_user_admin: {
         Args: { user_uuid?: string }
         Returns: boolean

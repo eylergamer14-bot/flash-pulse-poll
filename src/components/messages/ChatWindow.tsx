@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -67,18 +67,18 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [conversationId, markAsRead]);
 
-  // Fetch presence for users in the conversation
+  // Memoize user IDs to prevent unnecessary fetchPresences calls
+  const userIds = useMemo(() => {
+    if (messages.length === 0) return [];
+    return [...new Set(messages.map(m => m.sender_id))];
+  }, [messages]);
+
+  // Fetch user presences for message participants - memoized to prevent loops
   useEffect(() => {
-    if (messages.length > 0 && user) {
-      const userIds = Array.from(new Set(
-        messages.map(msg => msg.sender_id === user.id ? msg.recipient_id : msg.sender_id)
-      )).filter(Boolean);
-      
-      if (userIds.length > 0) {
-        fetchPresences(userIds);
-      }
+    if (userIds.length > 0) {
+      fetchPresences(userIds);
     }
-  }, [messages, user, fetchPresences]);
+  }, [userIds, fetchPresences]);
 
   // Helper function to validate UUID
   const isValidUUID = (uuid: string): boolean => {

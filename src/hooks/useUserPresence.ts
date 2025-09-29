@@ -2,7 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
-// Simple debounce utility
+const HEARTBEAT_INTERVAL = 30000; // 30 seconds (reduced frequency)
+const AWAY_TIMEOUT = 300000; // 5 minutes
+  
 const debounce = (func: Function, wait: number) => {
   let timeout: NodeJS.Timeout;
   return function executedFunction(...args: any[]) {
@@ -31,15 +33,15 @@ export const useUserPresence = () => {
   const heartbeatInterval = useRef<NodeJS.Timeout | null>(null);
   const awayTimeout = useRef<NodeJS.Timeout | null>(null);
 
-  // Update user's own presence status
   const updatePresence = useCallback(async (status: PresenceStatus) => {
-    if (!user) {
-      console.log('❌ No user found, cannot update presence');
-      return;
-    }
+    if (!user) return;
 
     try {
-      console.log(`🔄 Updating presence to: ${status} for user ${user.id}`);
+      // Only log in development
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`🔄 Updating presence to: ${status} for user ${user.id}`);
+      }
+      
       const { error } = await supabase.rpc('update_user_presence', {
         target_user_id: user.id,
         new_status: status
@@ -47,7 +49,7 @@ export const useUserPresence = () => {
 
       if (error) {
         console.error('❌ Error updating presence:', error);
-      } else {
+      } else if (process.env.NODE_ENV === 'development') {
         console.log(`✅ Presence updated to: ${status}`);
       }
     } catch (err) {
@@ -55,9 +57,10 @@ export const useUserPresence = () => {
     }
   }, [user]);
 
-  // Set user as online and start heartbeat
   const goOnline = useCallback(async () => {
-    console.log('🟢 Going online...');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🟢 Going online...');
+    }
     await updatePresence('online');
     
     // Clear any existing intervals/timeouts
@@ -68,17 +71,21 @@ export const useUserPresence = () => {
       clearTimeout(awayTimeout.current);
     }
 
-    // Send heartbeat every 15 seconds (más frecuente)
+    // Send heartbeat with reduced frequency
     heartbeatInterval.current = setInterval(() => {
-      console.log('💗 Sending heartbeat...');
+      if (process.env.NODE_ENV === 'development') {
+        console.log('💗 Sending heartbeat...');
+      }
       updatePresence('online');
-    }, 15000);
+    }, HEARTBEAT_INTERVAL);
 
-    // Set away after 3 minutes of inactivity (más corto)
+    // Set away after 5 minutes of inactivity
     awayTimeout.current = setTimeout(() => {
-      console.log('🟡 Setting away due to inactivity...');
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🟡 Setting away due to inactivity...');
+      }
       updatePresence('away');
-    }, 3 * 60 * 1000);
+    }, AWAY_TIMEOUT);
   }, [updatePresence]);
 
   // Set user as offline
@@ -95,33 +102,29 @@ export const useUserPresence = () => {
     }
   }, [updatePresence]);
 
-  // Reset away timer (call this on user activity)
   const resetAwayTimer = useCallback(() => {
     if (awayTimeout.current) {
       clearTimeout(awayTimeout.current);
     }
     
-    console.log('🔄 Resetting away timer due to user activity...');
-    // Reset to online if currently away
+    // Only log in development and reset presence less frequently
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🔄 Resetting away timer due to user activity...');
+    }
     updatePresence('online');
     
-    // Set new away timer (3 minutos)
+    // Set new away timer
     awayTimeout.current = setTimeout(() => {
-      console.log('🟡 Setting away due to inactivity after reset...');
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🟡 Setting away due to inactivity after reset...');
+      }
       updatePresence('away');
-    }, 3 * 60 * 1000);
+    }, AWAY_TIMEOUT);
   }, [updatePresence]);
 
-  // Debounced fetch function to avoid multiple calls
   const debouncedFetchPresences = useCallback(
     debounce(async (userIds: string[]) => {
-      if (userIds.length === 0) {
-        console.log('📭 No user IDs to fetch presences for');
-        return;
-      }
-
-      console.log('🔄 Fetching presences for users:', userIds);
-      setLoading(true);
+      if (userIds.length === 0) return;
 
       try {
         const { data, error } = await supabase
@@ -130,11 +133,9 @@ export const useUserPresence = () => {
           .in('user_id', userIds);
 
         if (error) {
-          console.error('❌ Error fetching presences:', error);
+          console.error('Error fetching presences:', error);
           return;
         }
-
-        console.log('✅ Fetched presences raw data:', data);
 
         const presenceMap: Record<string, UserPresence> = {};
         (data || []).forEach((presence) => {
@@ -142,33 +143,15 @@ export const useUserPresence = () => {
             ...presence,
             status: presence.status as PresenceStatus
           };
-          
-          // Enhanced debugging for each user
-          const lastSeen = new Date(presence.last_seen_at);
-          const now = new Date();
-          const minutesSinceLastSeen = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
-          
-          console.log(`📊 User ${presence.user_id} presence details:`, {
-            dbStatus: presence.status,
-            lastSeenAt: presence.last_seen_at,
-            lastSeenDate: lastSeen.toISOString(),
-            currentTime: now.toISOString(),
-            minutesSinceLastSeen: minutesSinceLastSeen.toFixed(2),
-            shouldShowOnline: presence.status === 'online' && minutesSinceLastSeen <= 3
-          });
         });
 
-        setUserPresences(prev => {
-          const updated = { ...prev, ...presenceMap };
-          console.log('🔄 Updated presences state:', updated);
-          return updated;
-        });
+        setUserPresences(prev => ({ ...prev, ...presenceMap }));
       } catch (err) {
-        console.error('💥 Error in fetchPresences:', err);
+        console.error('Error in fetchPresences:', err);
       } finally {
         setLoading(false);
       }
-    }, 500), // 500ms debounce
+    }, 2000), // Increased debounce to 2 seconds
     []
   );
 
@@ -177,29 +160,14 @@ export const useUserPresence = () => {
     debouncedFetchPresences(userIds);
   }, [debouncedFetchPresences]);
 
-  // Get presence status for a specific user
   const getPresenceStatus = useCallback((userId: string): PresenceStatus => {
     const presence = userPresences[userId];
     
-    if (!presence) {
-      console.log(`❌ No presence data for user ${userId}`);
-      return 'offline';
-    }
+    if (!presence) return 'offline';
 
     const lastSeen = new Date(presence.last_seen_at);
     const now = new Date();
     const minutesSinceLastSeen = (now.getTime() - lastSeen.getTime()) / (1000 * 60);
-    
-    console.log(`🔍 Status check for user ${userId}:`, {
-      dbStatus: presence.status,
-      lastSeenAt: presence.last_seen_at,
-      lastSeenISO: lastSeen.toISOString(),
-      currentISO: now.toISOString(),
-      minutesSinceLastSeen: minutesSinceLastSeen.toFixed(2),
-      isRecentlyActive: minutesSinceLastSeen <= 3,
-      finalStatus: presence.status === 'online' && minutesSinceLastSeen <= 3 ? 'online' : 
-                  minutesSinceLastSeen <= 10 ? 'away' : 'offline'
-    });
 
     // If marked as online and recently active (within 3 minutes), show online
     if (presence.status === 'online' && minutesSinceLastSeen <= 3) {
@@ -211,7 +179,6 @@ export const useUserPresence = () => {
       return 'away';
     }
     
-    // Otherwise offline
     return 'offline';
   }, [userPresences]);
 

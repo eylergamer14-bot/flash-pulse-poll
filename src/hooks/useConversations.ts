@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -32,11 +32,13 @@ export const useConversations = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
+  const fetchingRef = useRef(false);
 
-  const fetchConversations = useCallback(async () => {
-    if (!user) return;
+  const fetchConversations = useRef(async () => {
+    if (!user || fetchingRef.current) return;
 
     try {
+      fetchingRef.current = true;
       setLoading(true);
       setError(null);
       
@@ -149,8 +151,9 @@ export const useConversations = () => {
       setConversations([]); // Set empty array to stop loading
     } finally {
       setLoading(false);
+      fetchingRef.current = false;
     }
-  }, [user]);
+  }).current;
 
   const getUnreadCount = () => {
     if (!user) return 0;
@@ -185,8 +188,10 @@ export const useConversations = () => {
   };
 
   useEffect(() => {
-    fetchConversations();
-  }, [fetchConversations]);
+    if (user) {
+      fetchConversations();
+    }
+  }, [user?.id]);
 
   // Set up real-time subscriptions
   useEffect(() => {
@@ -202,38 +207,31 @@ export const useConversations = () => {
           table: 'conversations',
         },
         (payload) => {
-          // Only listen to conversations where current user participates
           const conversation = payload.new || payload.old;
           if (conversation && 'user1_id' in conversation && 'user2_id' in conversation) {
             if (conversation.user1_id === user.id || conversation.user2_id === user.id) {
               if (payload.eventType === 'DELETE' && 'id' in conversation) {
-                // Only update local state for deletes
                 setConversations(prev => prev.filter(conv => conv.id !== (conversation as any).id));
               } else if (payload.eventType === 'INSERT' && 'id' in conversation) {
-                // For new conversations, only add if not already exists
+                // Only refetch for new conversations to get full data
                 const conversationId = (conversation as any).id;
                 setConversations(prev => {
                   const exists = prev.some(conv => conv.id === conversationId);
-                  if (!exists) {
-                    // Trigger a single refetch for new conversation to get full data
+                  if (!exists && !fetchingRef.current) {
                     fetchConversations();
                   }
                   return prev;
                 });
               } else if (payload.eventType === 'UPDATE' && 'id' in conversation) {
-                // Update local conversation data with proper typing
                 const updatedConv = conversation as Partial<Conversation>;
                 setConversations(prev => prev.map(conv => 
-                  conv.id === updatedConv.id 
-                    ? { ...conv, ...updatedConv }
-                    : conv
+                  conv.id === updatedConv.id ? { ...conv, ...updatedConv } : conv
                 ));
               }
             }
           }
         }
       )
-      // Also listen to messages table to update conversation timestamps
       .on(
         'postgres_changes',
         {
@@ -243,13 +241,10 @@ export const useConversations = () => {
         },
         (payload) => {
           const message = payload.new;
-          // If this is a message from or to current user, update conversation locally
           if (message && 'sender_id' in message && 'recipient_id' in message && 'conversation_id' in message) {
             if (message.sender_id === user.id || message.recipient_id === user.id) {
-              // Update the conversation's last message info and unread count locally
               setConversations(prev => prev.map(conv => {
                 if (conv.id === (message as any).conversation_id) {
-                  // Update last message info
                   const updatedConv = { 
                     ...conv, 
                     last_message_at: (message as any).created_at,
@@ -261,7 +256,6 @@ export const useConversations = () => {
                     }
                   };
                   
-                  // Update unread count if message is not from current user
                   if ((message as any).sender_id !== user.id) {
                     if (conv.user1_id === user.id) {
                       updatedConv.user1_unread_count = (conv.user1_unread_count || 0) + 1;
@@ -283,7 +277,7 @@ export const useConversations = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, fetchConversations]);
+  }, [user?.id]);
 
   return {
     conversations,

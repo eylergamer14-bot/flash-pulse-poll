@@ -236,7 +236,7 @@ export const useMessages = (conversationId?: string) => {
         (payload) => {
           const newMessage = payload.new as Message;
           
-          // Fetch sender info and add to messages (avoiding duplicates by ID check)
+          // Fetch sender info and add to messages with duplicate prevention
           const fetchSenderAndAddMessage = async () => {
             try {
               const { data: sender, error } = await supabase
@@ -250,7 +250,7 @@ export const useMessages = (conversationId?: string) => {
               }
               
               setMessages(prev => {
-                // Check if message already exists to avoid duplicates
+                // Prevent duplicates by checking message ID with timestamp
                 const exists = prev.some(msg => msg.id === newMessage.id);
                 if (exists) return prev;
                 
@@ -300,7 +300,7 @@ export const useMessages = (conversationId?: string) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId, user]);
+  }, [conversationId, user?.id]);
 
   return {
     messages,

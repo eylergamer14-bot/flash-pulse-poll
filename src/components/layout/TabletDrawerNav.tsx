@@ -44,7 +44,7 @@ export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps
           <Menu className="w-5 h-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-80">
+      <SheetContent side="left" className="w-80" aria-describedby="tablet-nav-description">
         <SheetHeader>
           <SheetTitle className="flex items-center space-x-2">
             <img src="/logo.png" alt="FlashPolls" className="w-8 h-8" />
@@ -52,6 +52,9 @@ export function TabletDrawerNav({ activeTab, onTabChange }: TabletDrawerNavProps
               FlashPolls
             </span>
           </SheetTitle>
+          <p id="tablet-nav-description" className="sr-only">
+            Menú de navegación principal con acceso a feed, tendencias, versus, mapa y herramientas
+          </p>
         </SheetHeader>
         
         <div className="mt-6 space-y-6">

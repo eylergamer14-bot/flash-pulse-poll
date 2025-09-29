@@ -59,19 +59,15 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Add markers to map with simplified logic
   const addMarkersToMap = () => {
     if (!map.current || !voteData || voteData.length === 0) {
-      console.log('🗺️ Cannot add markers:', { mapExists: !!map.current, voteDataLength: voteData?.length || 0 });
       return;
     }
     
-    console.log('🗺️ Adding markers to map:', { voteCount: voteData.length, selectedOptions });
     clearMarkers();
     
     // Filter votes based on selected options
     const filteredVotes = selectedOptions.length > 0 
       ? voteData.filter(vote => selectedOptions.includes(vote.option_text))
       : voteData;
-
-    console.log('🗺️ Filtered votes:', filteredVotes.length);
 
     // Group votes by exact location to handle overlapping markers
     const locationGroups = new Map<string, typeof filteredVotes>();
@@ -85,8 +81,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         locationGroups.get(locationKey)!.push(vote);
       }
     });
-
-    console.log('🗺️ Location groups:', locationGroups.size);
 
     // Add markers for each location group
     locationGroups.forEach((votes, locationKey) => {
@@ -155,27 +149,12 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             .addTo(map.current!);
             
           markersRef.current.push(marker);
-          console.log(`🗺️ Added marker for ${vote.option_text} at [${offsetLng}, ${offsetLat}]`);
         } catch (error) {
           console.error('🗺️ Error adding marker:', error);
         }
       });
     });
-
-    console.log('🗺️ Total markers added:', markersRef.current.length);
   };
-
-  // Debug logging
-  console.log('🗺️ GlobalPollMap Debug:', {
-    pollId,
-    mapboxToken: mapboxToken ? `${mapboxToken.substring(0, 10)}...` : 'No token',
-    isMapboxConfigured,
-    tokenLoading,
-    dataLoading,
-    voteDataLength: voteData?.length || 0,
-    selectedOptionsLength: selectedOptions.length,
-    error
-  });
 
   useEffect(() => {
     // Verificaciones completas antes de inicializar
@@ -186,23 +165,12 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         dataLoading ||
         !voteData ||
         voteData.length === 0) {
-      console.log('🗺️ Map initialization blocked:', { 
-        container: !!mapContainer.current,
-        mapExists: !!map.current,
-        configured: isMapboxConfigured, 
-        token: !!mapboxToken,
-        dataLoading,
-        voteDataLength: voteData?.length || 0
-      });
       return;
     }
-
-    console.log('🗺️ Initializing map with token:', mapboxToken.substring(0, 20) + '...');
 
     // Delay de seguridad para asegurar que el DOM esté completamente renderizado
     const initTimeout = setTimeout(() => {
       if (!mapContainer.current) {
-        console.log('🗺️ Container disappeared before initialization');
         return;
       }
 
@@ -221,8 +189,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           antialias: true
         });
 
-        console.log('🗺️ Map instance created successfully');
-
         // Add navigation controls
         map.current.addControl(
           new mapboxgl.NavigationControl({
@@ -236,17 +202,11 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
         // Add atmosphere effects when style loads
         map.current.on('style.load', () => {
-          console.log('🗺️ Map style loaded, adding atmosphere');
           map.current?.setFog({
             color: 'rgb(255, 255, 255)',
             'high-color': 'rgb(200, 200, 225)',
             'horizon-blend': 0.2,
           });
-        });
-
-        // Log when map is loaded
-        map.current.on('load', () => {
-          console.log('🗺️ Map fully loaded and ready');
         });
 
         // Handle errors
@@ -262,7 +222,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     // Cleanup
     return () => {
       clearTimeout(initTimeout);
-      console.log('🗺️ Cleaning up map');
       clearMarkers();
       if (map.current) {
         map.current.remove();
@@ -276,8 +235,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     if (!map.current || !voteData || voteData.length === 0) {
       return;
     }
-    
-    console.log('🗺️ Updating markers due to data change');
     
     // Esperar a que el mapa esté completamente cargado antes de agregar marcadores
     const addMarkersWhenReady = () => {

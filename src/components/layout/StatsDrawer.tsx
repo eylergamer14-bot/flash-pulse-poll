@@ -21,12 +21,15 @@ export function StatsDrawer() {
           <span className="sm:hidden">Stats</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-96 overflow-y-auto">
+      <SheetContent side="right" className="w-96 overflow-y-auto" aria-describedby="stats-drawer-description">
         <SheetHeader>
           <SheetTitle className="flex items-center space-x-2">
             <BarChart3 className="w-5 h-5" />
             <span>Estadísticas y Tendencias</span>
           </SheetTitle>
+          <p id="stats-drawer-description" className="sr-only">
+            Panel de estadísticas con widgets de suscripción, tendencias y datos globales
+          </p>
         </SheetHeader>
         
         <div className="mt-6 space-y-6">

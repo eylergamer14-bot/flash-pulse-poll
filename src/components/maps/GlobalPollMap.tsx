@@ -152,7 +152,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
             'case',
             ['==', ['get', 'region_code'], hoveredRegion ?? ''],
             '#ffffff',
-            'hsl(var(--border))'
+            '#d1d5db'
           ],
           'line-width': [
             'case',
@@ -173,7 +173,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         'case',
         ['==', ['get', 'region_code'], hoveredRegion ?? ''],
         '#ffffff',
-        'hsl(var(--border))'
+        '#d1d5db'
       ]);
       map.current.setPaintProperty('choropleth-outline', 'line-width', [
         'case',

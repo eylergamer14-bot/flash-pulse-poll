@@ -74,9 +74,26 @@ export const useMessages = (conversationId?: string) => {
     pollId?: string,
     imageUrl?: string
   ) => {
-    if (!user) throw new Error('User not authenticated');
+    console.log('=== SEND MESSAGE HOOK ===');
+    console.log('user:', user);
+    console.log('recipientId:', recipientId);
+    console.log('content:', content);
+    console.log('type:', type);
+    
+    if (!user) {
+      console.error('User not authenticated in sendMessage');
+      throw new Error('User not authenticated');
+    }
 
     try {
+      console.log('Calling RPC send_message with params:', {
+        recipient_id: recipientId,
+        message_content: content,
+        msg_type: type,
+        poll_ref_id: pollId,
+        image_ref_url: imageUrl,
+      });
+      
       const { data, error } = await supabase.rpc('send_message', {
         recipient_id: recipientId,
         message_content: content,
@@ -85,9 +102,15 @@ export const useMessages = (conversationId?: string) => {
         image_ref_url: imageUrl,
       });
 
-      if (error) throw error;
+      console.log('RPC response:', { data, error });
+
+      if (error) {
+        console.error('RPC error:', error);
+        throw error;
+      }
 
       // Refresh messages to show the new message
+      console.log('Refreshing messages after send...');
       await fetchMessages();
 
       return data;

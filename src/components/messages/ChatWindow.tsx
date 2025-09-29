@@ -59,18 +59,49 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageText.trim() || sending || !user) return;
+    
+    console.log('=== DEBUGGING MESSAGE SEND ===');
+    console.log('messageText:', messageText.trim());
+    console.log('sending:', sending);
+    console.log('user:', user);
+    console.log('recipientId:', recipientId);
+    console.log('conversationId:', conversationId);
+    console.log('messages length:', messages.length);
+    
+    if (!messageText.trim() || sending || !user) {
+      console.log('Returning early due to validation:', {
+        hasText: !!messageText.trim(),
+        sending,
+        hasUser: !!user
+      });
+      return;
+    }
 
-    const targetRecipientId = recipientId || messages[0]?.sender_id === user.id 
-      ? messages[0]?.recipient_id 
-      : messages[0]?.sender_id;
+    const targetRecipientId = recipientId || (messages.length > 0 ? 
+      (messages[0]?.sender_id === user.id ? messages[0]?.recipient_id : messages[0]?.sender_id) : 
+      null);
 
-    if (!targetRecipientId) return;
+    console.log('targetRecipientId calculated:', targetRecipientId);
+
+    if (!targetRecipientId) {
+      console.log('No targetRecipientId found, cannot send message');
+      toast({
+        title: 'Error',
+        description: 'No se puede determinar el destinatario del mensaje.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     try {
       setSending(true);
+      console.log('Calling sendMessage with:', {
+        recipientId: targetRecipientId,
+        content: messageText.trim()
+      });
       
       const result = await sendMessage(targetRecipientId, messageText.trim());
+      console.log('sendMessage result:', result);
       
       // If this was a new conversation, get the conversation ID
       if (!conversationId && result && typeof result === 'string') {
@@ -88,7 +119,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       console.error('Error sending message:', error);
       toast({
         title: 'Error',
-        description: 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
+        description: `No se pudo enviar el mensaje: ${error instanceof Error ? error.message : 'Error desconocido'}`,
         variant: 'destructive',
       });
     } finally {

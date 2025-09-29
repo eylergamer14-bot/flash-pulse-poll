@@ -206,15 +206,13 @@ export const useConversations = () => {
           const conversation = payload.new || payload.old;
           if (conversation && 'user1_id' in conversation && 'user2_id' in conversation) {
             if (conversation.user1_id === user.id || conversation.user2_id === user.id) {
-              // Update local state instead of refetching
-              setConversations(prev => {
-                if (payload.eventType === 'DELETE' && 'id' in conversation) {
-                  return prev.filter(conv => conv.id !== conversation.id);
-                }
-                // For INSERT/UPDATE, just trigger a refetch but debounced
+              if (payload.eventType === 'DELETE' && 'id' in conversation) {
+                // Only update local state for deletes
+                setConversations(prev => prev.filter(conv => conv.id !== conversation.id));
+              } else {
+                // For INSERT/UPDATE, debounced refetch outside state callback
                 setTimeout(() => fetchConversations(), 100);
-                return prev;
-              });
+              }
             }
           }
         }
@@ -232,7 +230,7 @@ export const useConversations = () => {
           // If this is a message from or to current user, refresh conversations
           if (message && 'sender_id' in message && 'recipient_id' in message) {
             if (message.sender_id === user.id || message.recipient_id === user.id) {
-              // Debounced refetch instead of immediate
+              // Debounced refetch outside any state callback
               setTimeout(() => fetchConversations(), 100);
             }
           }

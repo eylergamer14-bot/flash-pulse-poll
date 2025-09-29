@@ -1532,6 +1532,33 @@ export type Database = {
         }
         Relationships: []
       }
+      us_states: {
+        Row: {
+          centroid: Json
+          created_at: string | null
+          fips: string | null
+          geometry: Json
+          name: string
+          state_abbr: string
+        }
+        Insert: {
+          centroid: Json
+          created_at?: string | null
+          fips?: string | null
+          geometry: Json
+          name: string
+          state_abbr: string
+        }
+        Update: {
+          centroid?: Json
+          created_at?: string | null
+          fips?: string | null
+          geometry?: Json
+          name?: string
+          state_abbr?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achieved_at: string
@@ -1753,6 +1780,7 @@ export type Database = {
       votes: {
         Row: {
           city: string | null
+          country: string | null
           country_code: string | null
           created_at: string
           device_id: string | null
@@ -1762,10 +1790,12 @@ export type Database = {
           longitude: number | null
           option_id: string
           poll_id: string
+          state_code: string | null
           user_id: string | null
         }
         Insert: {
           city?: string | null
+          country?: string | null
           country_code?: string | null
           created_at?: string
           device_id?: string | null
@@ -1775,10 +1805,12 @@ export type Database = {
           longitude?: number | null
           option_id: string
           poll_id: string
+          state_code?: string | null
           user_id?: string | null
         }
         Update: {
           city?: string | null
+          country?: string | null
           country_code?: string | null
           created_at?: string
           device_id?: string | null
@@ -1788,6 +1820,7 @@ export type Database = {
           longitude?: number | null
           option_id?: string
           poll_id?: string
+          state_code?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -1855,9 +1888,111 @@ export type Database = {
         }
         Relationships: []
       }
+      world_countries: {
+        Row: {
+          centroid: Json
+          created_at: string | null
+          geometry: Json
+          iso_a2: string
+          name: string
+        }
+        Insert: {
+          centroid: Json
+          created_at?: string | null
+          geometry: Json
+          iso_a2: string
+          name: string
+        }
+        Update: {
+          centroid?: Json
+          created_at?: string | null
+          geometry?: Json
+          iso_a2?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      v_poll_results_by_country: {
+        Row: {
+          country_code: string | null
+          option_id: string | null
+          option_text: string | null
+          poll_id: string | null
+          votes: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_poll_winner_by_country: {
+        Row: {
+          country_code: string | null
+          poll_id: string | null
+          total_votes: number | null
+          winner_option_id: string | null
+          winner_option_text: string | null
+          winner_pct: number | null
+          winner_votes: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_option_id_fkey"
+            columns: ["winner_option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_poll_winner_by_us_state: {
+        Row: {
+          poll_id: string | null
+          state_code: string | null
+          total_votes: number | null
+          winner_option_id: string | null
+          winner_option_text: string | null
+          winner_pct: number | null
+          winner_votes: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_option_id_fkey"
+            columns: ["winner_option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       advanced_search_polls: {
@@ -1973,6 +2108,10 @@ export type Database = {
           p_date_to?: string
           p_export_type: string
         }
+        Returns: Json
+      }
+      fn_poll_choropleth_geojson: {
+        Args: { p_poll_id: string }
         Returns: Json
       }
       get_active_global_poll_with_countdown: {

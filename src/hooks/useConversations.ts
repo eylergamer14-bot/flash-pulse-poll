@@ -186,7 +186,7 @@ export const useConversations = () => {
 
   useEffect(() => {
     fetchConversations();
-  }, [user]);
+  }, [fetchConversations]);
 
   // Set up real-time subscriptions
   useEffect(() => {
@@ -208,10 +208,26 @@ export const useConversations = () => {
             if (conversation.user1_id === user.id || conversation.user2_id === user.id) {
               if (payload.eventType === 'DELETE' && 'id' in conversation) {
                 // Only update local state for deletes
-                setConversations(prev => prev.filter(conv => conv.id !== conversation.id));
-              } else {
-                // For INSERT/UPDATE, debounced refetch outside state callback
-                setTimeout(() => fetchConversations(), 100);
+                setConversations(prev => prev.filter(conv => conv.id !== (conversation as any).id));
+              } else if (payload.eventType === 'INSERT' && 'id' in conversation) {
+                // For new conversations, only add if not already exists
+                const conversationId = (conversation as any).id;
+                setConversations(prev => {
+                  const exists = prev.some(conv => conv.id === conversationId);
+                  if (!exists) {
+                    // Trigger a single refetch for new conversation to get full data
+                    fetchConversations();
+                  }
+                  return prev;
+                });
+              } else if (payload.eventType === 'UPDATE' && 'id' in conversation) {
+                // Update local conversation data with proper typing
+                const updatedConv = conversation as Partial<Conversation>;
+                setConversations(prev => prev.map(conv => 
+                  conv.id === updatedConv.id 
+                    ? { ...conv, ...updatedConv }
+                    : conv
+                ));
               }
             }
           }
@@ -227,11 +243,37 @@ export const useConversations = () => {
         },
         (payload) => {
           const message = payload.new;
-          // If this is a message from or to current user, refresh conversations
-          if (message && 'sender_id' in message && 'recipient_id' in message) {
+          // If this is a message from or to current user, update conversation locally
+          if (message && 'sender_id' in message && 'recipient_id' in message && 'conversation_id' in message) {
             if (message.sender_id === user.id || message.recipient_id === user.id) {
-              // Debounced refetch outside any state callback
-              setTimeout(() => fetchConversations(), 100);
+              // Update the conversation's last message info and unread count locally
+              setConversations(prev => prev.map(conv => {
+                if (conv.id === (message as any).conversation_id) {
+                  // Update last message info
+                  const updatedConv = { 
+                    ...conv, 
+                    last_message_at: (message as any).created_at,
+                    last_message: {
+                      id: (message as any).id,
+                      content: (message as any).content,
+                      sender_id: (message as any).sender_id,
+                      created_at: (message as any).created_at,
+                    }
+                  };
+                  
+                  // Update unread count if message is not from current user
+                  if ((message as any).sender_id !== user.id) {
+                    if (conv.user1_id === user.id) {
+                      updatedConv.user1_unread_count = (conv.user1_unread_count || 0) + 1;
+                    } else {
+                      updatedConv.user2_unread_count = (conv.user2_unread_count || 0) + 1;
+                    }
+                  }
+                  
+                  return updatedConv;
+                }
+                return conv;
+              }));
             }
           }
         }

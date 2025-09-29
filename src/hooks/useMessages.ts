@@ -233,12 +233,18 @@ export const useMessages = (conversationId?: string) => {
           const newMessage = payload.new as Message;
           
           // Fetch sender info and add to messages (avoiding duplicates by ID check)
-          supabase
-            .from('profiles')
-            .select('username, display_name, avatar_url')
-            .eq('user_id', newMessage.sender_id)
-            .single()
-            .then(({ data: sender }) => {
+          const fetchSenderAndAddMessage = async () => {
+            try {
+              const { data: sender, error } = await supabase
+                .from('profiles')
+                .select('username, display_name, avatar_url')
+                .eq('user_id', newMessage.sender_id)
+                .single();
+              
+              if (error) {
+                console.warn('Failed to fetch sender profile for real-time message:', error);
+              }
+              
               setMessages(prev => {
                 // Check if message already exists to avoid duplicates
                 const exists = prev.some(msg => msg.id === newMessage.id);
@@ -249,7 +255,22 @@ export const useMessages = (conversationId?: string) => {
                   sender: sender || undefined,
                 }];
               });
-            });
+            } catch (err) {
+              console.error('Error fetching sender profile for real-time message:', err);
+              // Still add the message even if we can't get the profile
+              setMessages(prev => {
+                const exists = prev.some(msg => msg.id === newMessage.id);
+                if (exists) return prev;
+                
+                return [...prev, {
+                  ...newMessage,
+                  sender: undefined,
+                }];
+              });
+            }
+          };
+          
+          fetchSenderAndAddMessage();
         }
       )
       .subscribe();

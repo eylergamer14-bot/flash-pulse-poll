@@ -23,11 +23,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   
-  // Restore viewMode from localStorage
-  const [viewMode, setViewMode] = useState<'world' | 'us'>(() => {
-    const saved = localStorage.getItem('map-view-mode');
-    return (saved === 'us' ? 'us' : 'world') as 'world' | 'us';
-  });
+  // ✅ Force initial viewMode to 'world' to show global data first
+  const [viewMode, setViewMode] = useState<'world' | 'us'>('world');
   
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<{ code: string; isUsState: boolean } | null>(null);
@@ -216,6 +213,21 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     };
   }, [choroplethData, addChoroplethLayers]);
 
+  // ✅ Force re-render when choroplethData becomes available
+  useEffect(() => {
+    if (!map.current || !choroplethData || !map.current.loaded()) return;
+    
+    console.log('🔄 Choropleth data changed, forcing map update');
+    
+    // Ensure layers are added/updated
+    addChoroplethLayers();
+    
+    // Trigger map resize to ensure proper rendering
+    setTimeout(() => {
+      map.current?.resize();
+    }, 100);
+  }, [choroplethData, addChoroplethLayers]);
+
   // Update map layers when viewMode changes
   useEffect(() => {
     if (!map.current || !choroplethData || !map.current.loaded()) return;
@@ -223,6 +235,10 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     const currentData = viewMode === 'world' 
       ? choroplethData.world 
       : choroplethData.us;
+    
+    console.log(`🌍 Switching to ${viewMode} view`, {
+      features: currentData?.features?.length
+    });
     
     // Update the source without recreating the map
     const source = map.current.getSource('choropleth') as mapboxgl.GeoJSONSource;
@@ -405,28 +421,42 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         <Button
           variant={viewMode === 'world' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('world')}
-          disabled={worldFeatures === 0 || dataLoading}
+          disabled={isLoading}
           className="transition-all hover:scale-105"
         >
-          🌍 Mundo ({worldFeatures})
+          🌍 Mundo {worldFeatures > 0 && `(${worldFeatures})`}
         </Button>
         <Button
           variant={viewMode === 'us' ? 'default' : 'outline'}
           onClick={() => handleViewModeChange('us')}
-          disabled={usFeatures === 0 || dataLoading}
+          disabled={isLoading}
           className="transition-all hover:scale-105"
         >
-          🇺🇸 Estados Unidos ({usFeatures})
+          🇺🇸 Estados Unidos {usFeatures > 0 && `(${usFeatures})`}
         </Button>
       </div>
 
       {/* Map and sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        {/* Map canvas - conditional rendering */}
+        {/* Map canvas - improved conditional rendering */}
         <div className="lg:col-span-3">
-          {!isMapboxConfigured || tokenLoading ? (
+          {tokenLoading ? (
             <Skeleton className="h-[600px] w-full rounded-lg" />
-          ) : !hasData && !dataLoading ? (
+          ) : !isMapboxConfigured ? (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                El token de Mapbox no está configurado. Contacta al administrador.
+              </AlertDescription>
+            </Alert>
+          ) : dataLoading ? (
+            <div className="h-[600px] w-full rounded-lg border border-border flex items-center justify-center bg-accent/10">
+              <div className="text-center space-y-2">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+                <p className="text-sm text-muted-foreground">Cargando datos del mapa...</p>
+              </div>
+            </div>
+          ) : !hasData ? (
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
@@ -441,19 +471,19 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           )}
         </div>
 
-        {/* Side panels - Always visible */}
+        {/* Side panels - Always visible, pass loading states correctly */}
         <div className="space-y-4" role="complementary" aria-busy={isLoading}>
           <PollOptionsPanel 
             pollOptions={pollOptions}
             getOptionColor={getOptionColor}
-            isLoading={isLoading}
+            isLoading={optionsLoading}
           />
           <MapStatsPanel 
             data={viewMode === 'world' ? choroplethData?.world : choroplethData?.us}
             viewMode={viewMode}
             optionStats={pollOptions}
             getOptionColor={getOptionColor}
-            isLoading={isLoading}
+            isLoading={dataLoading}
           />
         </div>
       </div>

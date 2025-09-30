@@ -9,7 +9,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 interface CountryData {
   country_code: string;
   total_votes: number;
-  unique_users: number;
+  unique_voters: number;
   percentage: number;
 }
 
@@ -37,7 +37,7 @@ export const GeographicalAnalytics = () => {
       // Get votes by country
       const { data: votesData } = await supabase
         .from('votes')
-        .select('country_code, user_id')
+        .select('country_code, user_id, device_id')
         .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
         .not('country_code', 'is', null);
 
@@ -46,11 +46,12 @@ export const GeographicalAnalytics = () => {
         const countryMap = votesData.reduce((acc: any, vote) => {
           const country = vote.country_code;
           if (!acc[country]) {
-            acc[country] = { votes: 0, users: new Set() };
+            acc[country] = { votes: 0, voters: new Set() };
           }
           acc[country].votes++;
-          if (vote.user_id) {
-            acc[country].users.add(vote.user_id);
+          const voterId = vote.user_id || vote.device_id;
+          if (voterId) {
+            acc[country].voters.add(voterId);
           }
           return acc;
         }, {});
@@ -60,7 +61,7 @@ export const GeographicalAnalytics = () => {
           .map(country_code => ({
             country_code,
             total_votes: countryMap[country_code].votes,
-            unique_users: countryMap[country_code].users.size,
+            unique_voters: countryMap[country_code].voters.size,
             percentage: totalCount ? Math.round((countryMap[country_code].votes / totalCount) * 100 * 10) / 10 : 0
           }))
           .sort((a, b) => b.total_votes - a.total_votes)
@@ -166,7 +167,7 @@ export const GeographicalAnalytics = () => {
                     <TableHead>#</TableHead>
                     <TableHead>País</TableHead>
                     <TableHead>Total Votos</TableHead>
-                    <TableHead>Usuarios Únicos</TableHead>
+                    <TableHead>Votantes Únicos</TableHead>
                     <TableHead>% del Total</TableHead>
                     <TableHead>Indicador</TableHead>
                   </TableRow>
@@ -186,7 +187,7 @@ export const GeographicalAnalytics = () => {
                           {getCountryName(country.country_code)}
                         </TableCell>
                         <TableCell>{country.total_votes.toLocaleString()}</TableCell>
-                        <TableCell>{country.unique_users.toLocaleString()}</TableCell>
+                        <TableCell>{country.unique_voters.toLocaleString()}</TableCell>
                         <TableCell>
                           <Badge variant={index === 0 ? 'default' : 'secondary'}>
                             {country.percentage}%
@@ -251,14 +252,14 @@ export const GeographicalAnalytics = () => {
                     Engagement por País
                   </h4>
                   <p className="text-sm text-muted-foreground">
-                    Promedio de votos por usuario único: {' '}
+                    Promedio de votos por votante único: {' '}
                     <span className="font-bold text-primary">
                       {topCountries.length > 0 
                         ? (topCountries.reduce((sum, c) => sum + c.total_votes, 0) / 
-                           topCountries.reduce((sum, c) => sum + c.unique_users, 0)).toFixed(1)
+                           topCountries.reduce((sum, c) => sum + c.unique_voters, 0)).toFixed(1)
                         : 0}
                     </span>
-                    {' '} votos/usuario
+                    {' '} votos/votante
                   </p>
                 </div>
               </>

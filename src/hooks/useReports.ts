@@ -4,9 +4,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
 interface ReportData {
-  pollId?: string;
-  commentId?: string;
-  profileId?: string;
+  poll_id?: string;
+  comment_id?: string;
+  profile_id?: string;
+  pollId?: string;      // Backward compatibility
+  commentId?: string;   // Backward compatibility
+  profileId?: string;   // Backward compatibility
   reportedUserId?: string;
   reason: string;
   description?: string;
@@ -29,14 +32,19 @@ export const useReports = () => {
 
     setLoading(true);
     try {
+      // Support both new (poll_id) and old (pollId) formats
+      const poll_id = reportData.poll_id || reportData.pollId;
+      const comment_id = reportData.comment_id || reportData.commentId;
+      const profile_id = reportData.profile_id || reportData.profileId;
+
       const { error } = await supabase
         .from('content_reports')
         .insert({
           reporter_id: user.id,
           reported_user_id: reportData.reportedUserId,
-          poll_id: reportData.pollId || null,
-          comment_id: reportData.commentId || null,
-          profile_id: reportData.profileId || null,
+          poll_id: poll_id || null,
+          comment_id: comment_id || null,
+          profile_id: profile_id || null,
           report_reason: reportData.reason,
           report_description: reportData.description
         });

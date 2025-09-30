@@ -45,8 +45,7 @@ export function ReportsPanel() {
           *,
           polls (id, title, description, user_id),
           comments (id, content, user_id, poll_id),
-          profiles!content_reports_profile_id_fkey (user_id, username, display_name),
-          reported_user:profiles!content_reports_reported_user_id_fkey (username)
+          profiles!content_reports_reported_user_id_fkey (user_id, username, display_name)
         `)
         .order('created_at', { ascending: false });
 
@@ -78,8 +77,7 @@ export function ReportsPanel() {
             poll_title: report.polls?.title,
             poll_description: report.polls?.description,
             comment_content: report.comments?.content,
-            profile_username: report.profiles?.username,
-            reported_username: report.reported_user?.username,
+            reported_username: report.profiles?.username,
             reported_user_ban_count: banCount
           };
         })

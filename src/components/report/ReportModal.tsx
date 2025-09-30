@@ -22,6 +22,10 @@ interface ReportModalProps {
   reportedUserId?: string;
 }
 
+// Nota: Este componente actualmente no se usa en el código
+// La interfaz se mantiene para compatibilidad pero debería actualizarse
+// para usar poll_id, comment_id, profile_id en lugar de las props actuales
+
 const reportReasons = {
   poll: [
     { value: 'spam', label: 'Spam o contenido repetitivo' },

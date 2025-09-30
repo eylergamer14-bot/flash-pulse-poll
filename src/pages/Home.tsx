@@ -16,6 +16,7 @@ const CreateContentModal = lazy(() => import('@/components/create/CreateContentM
 const SearchModal = lazy(() => import('@/components/search/SearchModal').then(m => ({ default: m.SearchModal })));
 const GuestOnboardingModal = lazy(() => import('@/components/guest/GuestOnboardingModal').then(m => ({ default: m.GuestOnboardingModal })));
 const MessagesModal = lazy(() => import('@/components/messages/MessagesModal').then(m => ({ default: m.MessagesModal })));
+const UserTutorialModal = lazy(() => import('@/components/onboarding/UserTutorialModal').then(m => ({ default: m.UserTutorialModal })));
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
@@ -57,6 +58,7 @@ function HomeContent() {
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showGuestOnboarding, setShowGuestOnboarding] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
+  const [showUserTutorial, setShowUserTutorial] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showHistory, setShowHistory] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -148,6 +150,16 @@ function HomeContent() {
       setTimeout(() => setShowGuestOnboarding(true), 2000);
     }
   }, [isGuest, guestSession]);
+
+  // Show tutorial for registered users (first login)
+  useEffect(() => {
+    if (!isGuest && user) {
+      const hasSeenTutorial = localStorage.getItem('user_tutorial_seen');
+      if (!hasSeenTutorial) {
+        setTimeout(() => setShowUserTutorial(true), 1000);
+      }
+    }
+  }, [isGuest, user]);
 
   // Listen for guest conversion events
   useEffect(() => {
@@ -670,6 +682,33 @@ function HomeContent() {
             <MessagesModal
               isOpen={showMessages}
               onClose={() => setShowMessages(false)}
+            />
+          )}
+        </Suspense>
+
+        <Suspense fallback={null}>
+          {showGuestOnboarding && (
+            <GuestOnboardingModal
+              isOpen={showGuestOnboarding}
+              onClose={() => {
+                setShowGuestOnboarding(false);
+                markOnboardingSeen();
+              }}
+              onSignUp={() => {
+                setShowGuestOnboarding(false);
+                setShowAuthModal(true);
+              }}
+              votesUsed={guestProgress.votesUsed}
+              maxVotes={guestProgress.maxVotes}
+            />
+          )}
+        </Suspense>
+
+        <Suspense fallback={null}>
+          {showUserTutorial && (
+            <UserTutorialModal
+              isOpen={showUserTutorial}
+              onClose={() => setShowUserTutorial(false)}
             />
           )}
         </Suspense>

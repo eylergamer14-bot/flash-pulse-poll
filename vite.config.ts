@@ -15,4 +15,33 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'ui-vendor': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-tabs'],
+          // Heavy features
+          'mapbox': ['mapbox-gl'],
+          'charts': ['recharts'],
+          // Admin panel (lazy loaded)
+          'admin': [
+            './src/components/admin/AdminPanel.tsx',
+            './src/components/admin/RayoAdminDashboard.tsx'
+          ]
+        }
+      }
+    },
+    chunkSizeWarningLimit: 1000,
+    // Optimize for mobile
+    target: 'es2015',
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: mode === 'production',
+        drop_debugger: mode === 'production'
+      }
+    }
+  }
 }));

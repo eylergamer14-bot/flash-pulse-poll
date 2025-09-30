@@ -1,5 +1,6 @@
 // Service Worker for Push Notifications
-const CACHE_NAME = 'flashpolls-v1';
+const CACHE_NAME = 'flashpolls-v2';
+const RUNTIME_CACHE = 'flashpolls-runtime-v2';
 const STATIC_CACHE = [
   '/',
   '/manifest.json',
@@ -10,9 +11,10 @@ const STATIC_CACHE = [
 self.addEventListener('install', (event) => {
   console.log('Service Worker installing');
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_CACHE);
-    })
+    Promise.all([
+      caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_CACHE)),
+      caches.open(RUNTIME_CACHE)
+    ])
   );
   self.skipWaiting();
 });
@@ -24,7 +26,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE) {
             return caches.delete(cacheName);
           }
         })
@@ -168,30 +170,85 @@ async function syncVotes() {
   }
 }
 
-// Handle fetch events (basic caching strategy)
+// Handle fetch events (intelligent caching strategy)
 self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  
   // Only cache GET requests
-  if (event.request.method !== 'GET') {
+  if (request.method !== 'GET') {
     return;
   }
 
   // Skip caching for Supabase API calls
-  if (event.request.url.includes('supabase.co')) {
+  if (url.href.includes('supabase.co')) {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      // Return cached version or fetch from network
-      return response || fetch(event.request).catch(() => {
-        // Fallback for offline
-        if (event.request.destination === 'document') {
-          return caches.match('/');
-        }
-      });
-    })
-  );
+  // Network-first for API, cache-first for static assets
+  if (url.pathname.startsWith('/api/') || url.pathname.includes('rpc')) {
+    event.respondWith(networkFirstStrategy(request));
+  } else {
+    event.respondWith(cacheFirstStrategy(request));
+  }
 });
+
+// Network-first strategy with 3s timeout
+async function networkFirstStrategy(request) {
+  try {
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Network timeout')), 3000)
+    );
+    
+    const response = await Promise.race([fetch(request), timeoutPromise]);
+    
+    // Cache successful responses
+    if (response.ok) {
+      const cache = await caches.open(RUNTIME_CACHE);
+      cache.put(request, response.clone());
+    }
+    
+    return response;
+  } catch (error) {
+    // Fallback to cache
+    const cachedResponse = await caches.match(request);
+    return cachedResponse || new Response('Offline', { status: 503 });
+  }
+}
+
+// Cache-first with background refresh
+async function cacheFirstStrategy(request) {
+  const cachedResponse = await caches.match(request);
+  
+  if (cachedResponse) {
+    // Refresh cache in background
+    fetch(request).then(response => {
+      if (response.ok) {
+        caches.open(CACHE_NAME).then(cache => cache.put(request, response));
+      }
+    }).catch(() => {});
+    
+    return cachedResponse;
+  }
+  
+  // No cache - fetch from network
+  try {
+    const response = await fetch(request);
+    
+    if (response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
+    
+    return response;
+  } catch (error) {
+    // Fallback for offline documents
+    if (request.destination === 'document') {
+      return caches.match('/');
+    }
+    throw error;
+  }
+}
 
 // Handle message events from the main thread
 self.addEventListener('message', (event) => {

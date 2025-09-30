@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { haptics } from '@/utils/haptics';
 import { 
   Heart, 
   MessageCircle, 
@@ -113,7 +114,12 @@ export function VersusCard({
                 ? 'border-r-2 border-primary' 
                 : 'border-r border-border'
             }`}
-            onClick={() => !hasVoted && !showResults && (user || poll.is_global) && handleVote(option1.id)}
+            onClick={() => {
+              if (!hasVoted && !showResults && (user || poll.is_global)) {
+                haptics.vote();
+                handleVote(option1.id);
+              }
+            }}
           >
             {/* Background Image */}
             {option1.image_url && (
@@ -163,7 +169,12 @@ export function VersusCard({
                 ? 'border-l-2 border-accent' 
                 : ''
             }`}
-            onClick={() => !hasVoted && !showResults && (user || poll.is_global) && handleVote(option2.id)}
+            onClick={() => {
+              if (!hasVoted && !showResults && (user || poll.is_global)) {
+                haptics.vote();
+                handleVote(option2.id);
+              }
+            }}
           >
             {/* Background Image */}
             {option2.image_url && (
@@ -251,7 +262,10 @@ export function VersusCard({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onLike}
+                onClick={() => {
+                  haptics.like();
+                  onLike();
+                }}
                 className={`${
                   poll.user_like 
                     ? 'text-red-500 hover:text-red-600' 

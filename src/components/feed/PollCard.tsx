@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { haptics } from '@/utils/haptics';
 import { 
   Heart, 
   MessageCircle, 
@@ -164,7 +165,12 @@ export function PollCard({
                 className={`vote-option ${isSelected ? 'selected' : ''} ${
                   hasVoted || showResults ? 'results' : ''
                 } ${isDisabled ? 'cursor-not-allowed opacity-60' : ''}`}
-                onClick={() => !isDisabled && handleVote(option.id)}
+                onClick={() => {
+                  if (!isDisabled) {
+                    haptics.vote();
+                    handleVote(option.id);
+                  }
+                }}
               >
                 {showPercentage && (
                   <div
@@ -209,7 +215,10 @@ export function PollCard({
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleLike}
+              onClick={() => {
+                haptics.like();
+                handleLike();
+              }}
               className={`min-h-[2.25rem] px-2 sm:px-3 ${
                 poll.user_like 
                   ? 'text-red-500 hover:text-red-600' 

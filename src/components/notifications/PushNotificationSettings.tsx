@@ -154,6 +154,7 @@ export const PushNotificationSettings: React.FC = () => {
                 Cuando alguien vote en tus encuestas
               </p>
             </div>
+            {isSubscribed && <Switch defaultChecked />}
           </div>
           
           <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
@@ -166,6 +167,7 @@ export const PushNotificationSettings: React.FC = () => {
                 Nuevos comentarios en tus encuestas
               </p>
             </div>
+            {isSubscribed && <Switch defaultChecked />}
           </div>
           
           <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
@@ -178,8 +180,31 @@ export const PushNotificationSettings: React.FC = () => {
                 Cuando alguien dé like a tus encuestas
               </p>
             </div>
+            {isSubscribed && <Switch defaultChecked />}
+          </div>
+
+          <div className="flex items-center space-x-4 p-3 rounded-lg bg-muted/20">
+            <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center shrink-0">
+              <Bell className="w-5 h-5 text-purple-500" />
+            </div>
+            <div className="flex-1">
+              <p className="font-medium text-sm">Encuestas globales</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Nueva encuesta global del día
+              </p>
+            </div>
+            {isSubscribed && <Switch defaultChecked />}
           </div>
         </div>
+
+        {/* Granular Settings Hint */}
+        {isSubscribed && (
+          <div className="bg-muted/30 rounded-lg p-3 mt-4 border border-border/20">
+            <p className="text-xs text-muted-foreground">
+              💡 <strong>Tip:</strong> Personaliza qué notificaciones recibir con los toggles de arriba
+            </p>
+          </div>
+        )}
       </div>
 
       <Separator />

@@ -33,6 +33,9 @@ export const useReports = () => {
         .insert({
           reporter_id: user.id,
           reported_user_id: reportData.reportedUserId,
+          ...(reportData.contentType === 'poll' && { poll_id: reportData.contentId }),
+          ...(reportData.contentType === 'comment' && { comment_id: reportData.contentId }),
+          ...(reportData.contentType === 'profile' && { profile_id: reportData.contentId }),
           content_type: reportData.contentType,
           content_id: reportData.contentId,
           report_reason: reportData.reason,

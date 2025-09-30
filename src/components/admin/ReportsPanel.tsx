@@ -42,12 +42,10 @@ export function ReportsPanel() {
         .from('content_reports')
         .select(`
           *,
-          polls:content_id (title, description),
-          comments:content_id (content),
-          reported_user:reported_user_id (
-            username,
-            email
-          )
+          poll:polls!poll_id (id, title, description, user_id),
+          comment:comments!comment_id (id, content, user_id, poll_id),
+          profile:profiles!profile_id (user_id, username, email, display_name),
+          reported_user:profiles!reported_user_id (username, email)
         `)
         .order('created_at', { ascending: false });
 
@@ -62,7 +60,7 @@ export function ReportsPanel() {
         return;
       }
 
-      // Enriquecer datos con historial de bans
+      // Enriquecer datos con historial de bans usando los nuevos JOINs
       const enrichedReports = await Promise.all(
         (data || []).map(async (report: any) => {
           let banCount = 0;
@@ -76,9 +74,9 @@ export function ReportsPanel() {
 
           return {
             ...report,
-            poll_title: report.content_type === 'poll' ? report.polls?.title : undefined,
-            poll_description: report.content_type === 'poll' ? report.polls?.description : undefined,
-            comment_content: report.content_type === 'comment' ? report.comments?.content : undefined,
+            poll_title: report.content_type === 'poll' ? report.poll?.title : undefined,
+            poll_description: report.content_type === 'poll' ? report.poll?.description : undefined,
+            comment_content: report.content_type === 'comment' ? report.comment?.content : undefined,
             reported_username: report.reported_user?.username,
             reported_user_email: report.reported_user?.email,
             reported_user_ban_count: banCount

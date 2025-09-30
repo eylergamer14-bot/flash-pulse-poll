@@ -442,12 +442,15 @@ export type Database = {
       }
       content_reports: {
         Row: {
+          comment_id: string | null
           content_id: string
           content_type: string
           created_at: string
           id: string
           moderator_id: string | null
           moderator_notes: string | null
+          poll_id: string | null
+          profile_id: string | null
           report_description: string | null
           report_reason: string
           reported_user_id: string | null
@@ -456,12 +459,15 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          comment_id?: string | null
           content_id: string
           content_type: string
           created_at?: string
           id?: string
           moderator_id?: string | null
           moderator_notes?: string | null
+          poll_id?: string | null
+          profile_id?: string | null
           report_description?: string | null
           report_reason: string
           reported_user_id?: string | null
@@ -470,12 +476,15 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          comment_id?: string | null
           content_id?: string
           content_type?: string
           created_at?: string
           id?: string
           moderator_id?: string | null
           moderator_notes?: string | null
+          poll_id?: string | null
+          profile_id?: string | null
           report_description?: string | null
           report_reason?: string
           reported_user_id?: string | null
@@ -483,7 +492,29 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       conversations: {
         Row: {

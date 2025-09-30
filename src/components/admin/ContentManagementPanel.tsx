@@ -17,9 +17,9 @@ export const ContentManagementPanel = () => {
   const { polls, comments, stats, loading, fetchPolls, fetchComments, togglePollStatus, deletePoll, deleteComment } = useContentManagement();
   
   const [pollFilters, setPollFilters] = useState({
-    category: '',
-    type: '',
-    status: '',
+    category: 'all',
+    type: 'all',
+    status: 'all',
     search: ''
   });
 
@@ -79,12 +79,12 @@ export const ContentManagementPanel = () => {
                   />
                 </div>
                 
-                <Select value={pollFilters.category} onValueChange={(value) => handlePollFilterChange('category', value)}>
+                <Select value={pollFilters.category} onValueChange={(value) => handlePollFilterChange('category', value === 'all' ? '' : value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Todas las categorías" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todas</SelectItem>
+                    <SelectItem value="all">Todas</SelectItem>
                     <SelectItem value="general">General</SelectItem>
                     <SelectItem value="tech">Tecnología</SelectItem>
                     <SelectItem value="sports">Deportes</SelectItem>
@@ -93,23 +93,23 @@ export const ContentManagementPanel = () => {
                   </SelectContent>
                 </Select>
 
-                <Select value={pollFilters.type} onValueChange={(value) => handlePollFilterChange('type', value)}>
+                <Select value={pollFilters.type} onValueChange={(value) => handlePollFilterChange('type', value === 'all' ? '' : value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Todos los tipos" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos</SelectItem>
+                    <SelectItem value="all">Todos</SelectItem>
                     <SelectItem value="poll">Encuesta</SelectItem>
                     <SelectItem value="versus">Versus</SelectItem>
                   </SelectContent>
                 </Select>
 
-                <Select value={pollFilters.status} onValueChange={(value) => handlePollFilterChange('status', value)}>
+                <Select value={pollFilters.status} onValueChange={(value) => handlePollFilterChange('status', value === 'all' ? '' : value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos</SelectItem>
+                    <SelectItem value="all">Todos</SelectItem>
                     <SelectItem value="active">Activos</SelectItem>
                     <SelectItem value="inactive">Inactivos</SelectItem>
                   </SelectContent>

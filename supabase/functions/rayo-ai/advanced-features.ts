@@ -73,27 +73,17 @@ export async function analyzeTrends(apiKey: string, data: any) {
 }
 
 export async function optimizeTiming(apiKey: string, data: any) {
-  const systemPrompt = `Eres Rayo ⚡, especialista en optimización temporal para máximo engagement.
+  const systemPrompt = `Eres Rayo ⚡. Recomienda el mejor horario para publicar.
 
-  ALGORITMO DE TIMING PERFECTO:
-  - Análisis de patrones de actividad por región
-  - Horarios prime para cada demografía
-  - Días óptimos según tipo de contenido
-  - Factores estacionales y culturales
-  - Competencia y saturación de contenido
-  
-  FORMATO JSON:
-  {
-    "optimal_time": "YYYY-MM-DD HH:mm",
-    "timezone_recommendations": {"mexico": "HH:mm", "colombia": "HH:mm"},
-    "day_analysis": "por qué este día es perfecto",
-    "hour_reasoning": "por qué esta hora maximiza engagement",
-    "alternative_times": ["time1", "time2", "time3"],
-    "avoid_times": ["cuando NO publicar"],
-    "engagement_boost": "% de mejora esperada",
-    "competition_level": "low|medium|high",
-    "audience_activity": "peak activity insights"
-  }`;
+FORMATO JSON REQUERIDO:
+{
+  "optimal_time": "YYYY-MM-DD HH:mm",
+  "timezone_recommendations": {"mexico": "HH:mm", "colombia": "HH:mm"},
+  "day_analysis": "por qué este día",
+  "hour_reasoning": "por qué esta hora",
+  "alternative_times": ["time1", "time2", "time3"],
+  "engagement_boost": "% esperado"
+}`;
 
   const userPrompt = `Optimiza el timing para: 
   Contenido: ${data.content}
@@ -113,7 +103,7 @@ export async function optimizeTiming(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 1500,
+          maxOutputTokens: 3000,
           responseMimeType: "application/json"
         }
       }),

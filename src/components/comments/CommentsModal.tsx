@@ -58,12 +58,12 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
           <MessageCircle className="w-4 h-4 mr-1" />
-          {commentsCount > 0 && <span>{commentsCount}</span>}
+          {comments.length > 0 && <span>{comments.length}</span>}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col" aria-describedby="comments-description">
         <DialogHeader>
-          <DialogTitle>Comentarios ({commentsCount})</DialogTitle>
+          <DialogTitle>Comentarios ({comments.length})</DialogTitle>
         </DialogHeader>
         <div id="comments-description" className="sr-only">
           Sección de comentarios para interactuar con otros usuarios sobre esta encuesta

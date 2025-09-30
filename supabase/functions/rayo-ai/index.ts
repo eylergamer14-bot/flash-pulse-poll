@@ -59,7 +59,10 @@ async function callGeminiAPI(systemPrompt: string, userPrompt: string, config: {
     throw new Error('Invalid Gemini response structure');
   }
 
-  return result.candidates[0].content.parts[0].text;
+  return {
+    text: result.candidates[0].content.parts[0].text,
+    tokensUsed: result.usageMetadata?.totalTokenCount || 0
+  };
 }
 
 serve(async (req) => {
@@ -72,50 +75,71 @@ serve(async (req) => {
 
     console.log(`🚀 Rayo AI Request - Type: ${type}, User: ${userId}`);
     let result;
+    let tokensUsed = 0;
     const startTime = Date.now();
 
     // Enhanced request routing
     switch (type) {
       case 'global_question':
-        result = await generateGlobalQuestion(data);
+        const globalResult = await generateGlobalQuestion(data);
+        result = globalResult.data;
+        tokensUsed = globalResult.tokensUsed;
         break;
       case 'poll_suggestion':
-        result = await generatePollSuggestion(data);
+        const pollResult = await generatePollSuggestion(data);
+        result = pollResult.data;
+        tokensUsed = pollResult.tokensUsed;
         break;
       case 'post_vote_insight':
-        result = await generatePostVoteInsight(data);
+        const insightResult = await generatePostVoteInsight(data);
+        result = insightResult.data;
+        tokensUsed = insightResult.tokensUsed;
         break;
       case 'moderation':
-        result = await moderateContent(data);
+        const moderationResult = await moderateContent(data);
+        result = moderationResult.data;
+        tokensUsed = moderationResult.tokensUsed;
         break;
       case 'share_enhancement':
-        result = await enhanceShareText(data);
+        const shareResult = await enhanceShareText(data);
+        result = shareResult.data;
+        tokensUsed = shareResult.tokensUsed;
         break;
       // Advanced features using Gemini
       case 'trend_analysis':
         const geminiApiKey1 = Deno.env.get('GOOGLE_AI_API_KEY');
         if (!geminiApiKey1) throw new Error('Google AI API key not configured for advanced features');
-        result = await analyzeTrends(geminiApiKey1, data);
+        const trendResult = await analyzeTrends(geminiApiKey1, data);
+        result = trendResult.data;
+        tokensUsed = trendResult.tokensUsed;
         break;
       case 'timing_optimization':
         const geminiApiKey2 = Deno.env.get('GOOGLE_AI_API_KEY');
         if (!geminiApiKey2) throw new Error('Google AI API key not configured for advanced features');
-        result = await optimizeTiming(geminiApiKey2, data);
+        const timingResult = await optimizeTiming(geminiApiKey2, data);
+        result = timingResult.data;
+        tokensUsed = timingResult.tokensUsed;
         break;
       case 'audience_analysis':
         const geminiApiKey3 = Deno.env.get('GOOGLE_AI_API_KEY');
         if (!geminiApiKey3) throw new Error('Google AI API key not configured for advanced features');
-        result = await analyzeAudience(geminiApiKey3, data);
+        const audienceResult = await analyzeAudience(geminiApiKey3, data);
+        result = audienceResult.data;
+        tokensUsed = audienceResult.tokensUsed;
         break;
       case 'popularity_prediction':
         const geminiApiKey4 = Deno.env.get('GOOGLE_AI_API_KEY');
         if (!geminiApiKey4) throw new Error('Google AI API key not configured for advanced features');
-        result = await predictPopularity(geminiApiKey4, data);
+        const popularityResult = await predictPopularity(geminiApiKey4, data);
+        result = popularityResult.data;
+        tokensUsed = popularityResult.tokensUsed;
         break;
       case 'content_optimization':
         const geminiApiKey5 = Deno.env.get('GOOGLE_AI_API_KEY');
         if (!geminiApiKey5) throw new Error('Google AI API key not configured for advanced features');
-        result = await optimizeContent(geminiApiKey5, data);
+        const contentResult = await optimizeContent(geminiApiKey5, data);
+        result = contentResult.data;
+        tokensUsed = contentResult.tokensUsed;
         break;
       default:
         throw new Error(`Invalid request type: ${type}`);
@@ -124,7 +148,7 @@ serve(async (req) => {
     const processingTime = Date.now() - startTime;
 
     // Log the AI request
-    await logAIRequest(userId, type, data, result, processingTime, true);
+    await logAIRequest(userId, type, data, result, processingTime, true, tokensUsed);
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -134,7 +158,7 @@ serve(async (req) => {
     
     // Log the error
     const { userId, type, data } = await req.json().catch(() => ({}));
-    await logAIRequest(userId, type, data, null, 0, false, error instanceof Error ? error.message : 'Unknown error');
+    await logAIRequest(userId, type, data, null, 0, false, 0, error instanceof Error ? error.message : 'Unknown error');
 
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }), {
       status: 500,
@@ -172,21 +196,24 @@ FORMATO JSON ESTRICTO:
 
     const userPrompt = data.topic || 'Genera una pregunta global del día súper viral sobre tendencias actuales que genere máximo engagement';
     
-    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+    const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.7,
       maxOutputTokens: 600
     });
     
-    return JSON.parse(content);
+    return { data: JSON.parse(content), tokensUsed };
   } catch (error) {
     console.error('Error in generateGlobalQuestion:', error);
     return { 
-      title: "¿Cuál es tu preferencia del momento?",
-      description: "Comparte tu opinión en esta pregunta global",
-      options: ["Opción A 🔥", "Opción B ⚡", "Opción C 🚀", "Opción D 💫"],
-      category: "general",
-      engagement_score: 75,
-      reasoning: "Pregunta generada por defecto debido a error en API"
+      data: {
+        title: "¿Cuál es tu preferencia del momento?",
+        description: "Comparte tu opinión en esta pregunta global",
+        options: ["Opción A 🔥", "Opción B ⚡", "Opción C 🚀", "Opción D 💫"],
+        category: "general",
+        engagement_score: 75,
+        reasoning: "Pregunta generada por defecto debido a error en API"
+      },
+      tokensUsed: 0
     };
   }
 }
@@ -238,12 +265,12 @@ Contexto:
 - Objetivo: ${data.goal || 'Máximo engagement'}
 - Audiencia: ${data.targetAudience || 'General hispanohablante'}`;
     
-    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+    const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.8,
       maxOutputTokens: 800
     });
     
-    return JSON.parse(content);
+    return { data: JSON.parse(content), tokensUsed };
   } catch (error) {
     console.error('Error in generatePollSuggestion:', error);
     
@@ -271,16 +298,19 @@ Contexto:
     }
     
     return {
-      title: contextualTitle,
-      description: `Encuesta sobre ${userIdea}`,
-      options: contextualOptions,
-      hashtags: contextualHashtags,
-      category: "general",
-      target_audience: "Audiencia general",
-      viral_potential: "75",
-      best_time_to_post: "Entre 7-9 PM",
-      psychology_triggers: ["curiosidad", "decisión"],
-      optimization_tips: `Encuesta generada automáticamente sobre ${userIdea}`
+      data: {
+        title: contextualTitle,
+        description: `Encuesta sobre ${userIdea}`,
+        options: contextualOptions,
+        hashtags: contextualHashtags,
+        category: "general",
+        target_audience: "Audiencia general",
+        viral_potential: "75",
+        best_time_to_post: "Entre 7-9 PM",
+        psychology_triggers: ["curiosidad", "decisión"],
+        optimization_tips: `Encuesta generada automáticamente sobre ${userIdea}`
+      },
+      tokensUsed: 0
     };
   }
 }
@@ -336,16 +366,17 @@ User voted: "${userVote || 'Voto no especificado'}"
 Results: ${JSON.stringify(cleanResults)}
 Demographics: ${JSON.stringify(demographics || {})}`;
     
-    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+    const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.7,
       maxOutputTokens: 200
     });
     
-    return { insight: content };
+    return { data: { insight: content }, tokensUsed };
   } catch (error) {
     console.error('Error in generatePostVoteInsight:', error);
     return { 
-      insight: '⚡ ¡Tu voto cuenta! Rayo está analizando los patrones de votación para traerte insights únicos.' 
+      data: { insight: '⚡ ¡Tu voto cuenta! Rayo está analizando los patrones de votación para traerte insights únicos.' },
+      tokensUsed: 0
     };
   }
 }
@@ -371,18 +402,21 @@ Título: "${data.title}"
 Descripción: "${data.description || ''}"
 Opciones: ${JSON.stringify(data.options || [])}`;
     
-    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+    const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.3,
       maxOutputTokens: 200
     });
     
-    return JSON.parse(content);
+    return { data: JSON.parse(content), tokensUsed };
   } catch (error) {
     console.error('Error in moderateContent:', error);
     return {
-      approved: true,
-      reason: "",
-      suggestions: "Contenido aprobado por defecto debido a error en moderación"
+      data: {
+        approved: true,
+        reason: "",
+        suggestions: "Contenido aprobado por defecto debido a error en moderación"
+      },
+      tokensUsed: 0
     };
   }
 }
@@ -408,17 +442,20 @@ Responde en formato JSON:
 "${data.pollTitle}"
 Plataforma: ${data.platform || 'general'}`;
     
-    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+    const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.8,
       maxOutputTokens: 150
     });
     
-    return JSON.parse(content);
+    return { data: JSON.parse(content), tokensUsed };
   } catch (error) {
     console.error('Error in enhanceShareText:', error);
     return {
-      text: `🔥 ¡Vota en esta encuesta interesante! ${data.pollTitle || 'Encuesta'} #FlashPolls`,
-      hashtags: ["#FlashPolls", "#Encuesta", "#Vota"]
+      data: {
+        text: `🔥 ¡Vota en esta encuesta interesante! ${data.pollTitle || 'Encuesta'} #FlashPolls`,
+        hashtags: ["#FlashPolls", "#Encuesta", "#Vota"]
+      },
+      tokensUsed: 0
     };
   }
 }
@@ -431,6 +468,7 @@ async function logAIRequest(
   outputData: any,
   processingTime: number,
   success: boolean,
+  tokensUsed: number = 0,
   errorMessage?: string
 ) {
   try {
@@ -441,6 +479,7 @@ async function logAIRequest(
       output_data: outputData,
       processing_time_ms: processingTime,
       success,
+      tokens_used: tokensUsed,
       error_message: errorMessage,
     });
   } catch (error) {

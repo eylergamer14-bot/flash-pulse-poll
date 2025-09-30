@@ -52,6 +52,7 @@ export async function analyzeTrends(apiKey: string, data: any) {
   }
 
   const result = await response.json();
+  const tokensUsed = result.usageMetadata?.totalTokenCount || 0;
   console.log('📊 Gemini Response (analyzeTrends):', JSON.stringify(result, null, 2));
   
   // Validación robusta
@@ -64,7 +65,10 @@ export async function analyzeTrends(apiKey: string, data: any) {
   console.log('📝 Raw text to parse:', rawText);
 
   try {
-    return JSON.parse(rawText);
+    return {
+      data: JSON.parse(rawText),
+      tokensUsed: tokensUsed
+    };
   } catch (error) {
     console.error('❌ JSON Parse Error:', error);
     console.error('Raw text that failed to parse:', rawText);
@@ -152,6 +156,7 @@ export async function optimizeTiming(apiKey: string, data: any) {
   }
 
   const result = await response.json();
+  const tokensUsed = result.usageMetadata?.totalTokenCount || 0;
   console.log('⏰ Gemini Response (optimizeTiming):', JSON.stringify(result, null, 2));
   
   // Validación robusta
@@ -164,7 +169,10 @@ export async function optimizeTiming(apiKey: string, data: any) {
   console.log('📝 Raw text to parse:', rawText);
 
   try {
-    return JSON.parse(rawText);
+    return {
+      data: JSON.parse(rawText),
+      tokensUsed: tokensUsed
+    };
   } catch (error) {
     console.error('❌ JSON Parse Error:', error);
     console.error('Raw text that failed to parse:', rawText);
@@ -224,6 +232,7 @@ export async function analyzeAudience(apiKey: string, data: any) {
   }
 
   const result = await response.json();
+  const tokensUsed = result.usageMetadata?.totalTokenCount || 0;
   console.log('👥 Gemini Response (analyzeAudience):', JSON.stringify(result, null, 2));
   
   // Validación robusta
@@ -236,7 +245,10 @@ export async function analyzeAudience(apiKey: string, data: any) {
   console.log('📝 Raw text to parse:', rawText);
 
   try {
-    return JSON.parse(rawText);
+    return {
+      data: JSON.parse(rawText),
+      tokensUsed: tokensUsed
+    };
   } catch (error) {
     console.error('❌ JSON Parse Error:', error);
     console.error('Raw text that failed to parse:', rawText);
@@ -309,6 +321,7 @@ export async function predictPopularity(apiKey: string, data: any) {
   }
 
   const result = await response.json();
+  const tokensUsed = result.usageMetadata?.totalTokenCount || 0;
   console.log('🔮 Gemini Response (predictPopularity):', JSON.stringify(result, null, 2));
   
   // Validación robusta
@@ -321,7 +334,10 @@ export async function predictPopularity(apiKey: string, data: any) {
   console.log('📝 Raw text to parse:', rawText);
 
   try {
-    return JSON.parse(rawText);
+    return {
+      data: JSON.parse(rawText),
+      tokensUsed: tokensUsed
+    };
   } catch (error) {
     console.error('❌ JSON Parse Error:', error);
     console.error('Raw text that failed to parse:', rawText);
@@ -395,6 +411,7 @@ export async function optimizeContent(apiKey: string, data: any) {
   }
 
   const result = await response.json();
+  const tokensUsed = result.usageMetadata?.totalTokenCount || 0;
   console.log('✨ Gemini Response (optimizeContent):', JSON.stringify(result, null, 2));
   
   // Validación robusta
@@ -407,7 +424,10 @@ export async function optimizeContent(apiKey: string, data: any) {
   console.log('📝 Raw text to parse:', rawText);
 
   try {
-    return JSON.parse(rawText);
+    return {
+      data: JSON.parse(rawText),
+      tokensUsed: tokensUsed
+    };
   } catch (error) {
     console.error('❌ JSON Parse Error:', error);
     console.error('Raw text that failed to parse:', rawText);

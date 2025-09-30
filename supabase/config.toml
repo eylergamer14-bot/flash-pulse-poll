@@ -17,3 +17,12 @@ verify_jwt = false
 
 [functions.wompi-payments]
 verify_jwt = true
+
+[functions.cleanup-cache]
+verify_jwt = false
+
+# Cron job: Cleanup expired cache daily at 2 AM
+# Schedule format: minute hour day month weekday
+# "0 2 * * *" = Every day at 2:00 AM
+[edge_runtime.scheduled_functions]
+"0 2 * * *" = ["cleanup-cache"]

@@ -19,6 +19,85 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 );
 
+// Cache durations (in days)
+const CACHE_DURATIONS: Record<string, number> = {
+  'poll_suggestion': 7,
+  'moderation': 30,
+  'share_enhancement': 14,
+  'post_vote_insight': 3,
+  'trend_analysis': 1,
+  'timing_optimization': 7,
+  'audience_analysis': 3,
+  'popularity_prediction': 3,
+  'content_optimization': 7,
+  // global_question is not cached (always fresh)
+};
+
+// Generate hash for cache key
+async function generateInputHash(data: any): Promise<string> {
+  const jsonString = JSON.stringify(data);
+  const encoder = new TextEncoder();
+  const data_array = encoder.encode(jsonString);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data_array);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// Check cache for existing response
+async function checkCache(requestType: string, inputData: any) {
+  if (!CACHE_DURATIONS[requestType]) return null; // Don't cache
+  
+  const inputHash = await generateInputHash(inputData);
+  
+  const { data, error } = await supabase
+    .from('rayo_ai_cache')
+    .select('*')
+    .eq('request_type', requestType)
+    .eq('input_hash', inputHash)
+    .gt('expires_at', new Date().toISOString())
+    .single();
+  
+  if (error || !data) return null;
+  
+  // Update hit count and last used
+  await supabase
+    .from('rayo_ai_cache')
+    .update({ 
+      hit_count: data.hit_count + 1,
+      last_used_at: new Date().toISOString()
+    })
+    .eq('id', data.id);
+  
+  return data;
+}
+
+// Save response to cache
+async function saveToCache(
+  requestType: string, 
+  inputData: any, 
+  outputData: any, 
+  tokensSaved: number
+) {
+  const cacheDuration = CACHE_DURATIONS[requestType];
+  if (!cacheDuration) return; // Don't cache
+  
+  const inputHash = await generateInputHash(inputData);
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + cacheDuration);
+  
+  await supabase
+    .from('rayo_ai_cache')
+    .insert({
+      request_type: requestType,
+      input_hash: inputHash,
+      input_data: inputData,
+      output_data: outputData,
+      tokens_saved: tokensSaved,
+      expires_at: expiresAt.toISOString()
+    });
+}
+
 // Helper function for calling Google Gemini API
 async function callGeminiAPI(systemPrompt: string, userPrompt: string, config: { temperature?: number; maxOutputTokens?: number } = {}) {
   const googleApiKey = Deno.env.get('GOOGLE_AI_API_KEY');
@@ -77,6 +156,33 @@ serve(async (req) => {
     let result;
     let tokensUsed = 0;
     const startTime = Date.now();
+
+    // Check cache first
+    const cachedResponse = await checkCache(type, data);
+    if (cachedResponse) {
+      console.log(`✅ Cache HIT for ${type} - Tokens saved: ${cachedResponse.tokens_saved}`);
+      
+      const processingTime = Date.now() - startTime;
+      await logAIRequest(
+        userId,
+        type,
+        data,
+        cachedResponse.output_data,
+        processingTime,
+        true,
+        0, // No new tokens used
+        undefined
+      );
+
+      return new Response(
+        JSON.stringify({ 
+          ...cachedResponse.output_data,
+          cached: true,
+          tokens_saved: cachedResponse.tokens_saved 
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Enhanced request routing
     switch (type) {
@@ -150,6 +256,9 @@ serve(async (req) => {
     // Log the AI request
     await logAIRequest(userId, type, data, result, processingTime, true, tokensUsed);
 
+    // Save to cache
+    await saveToCache(type, data, result, tokensUsed);
+
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
@@ -198,7 +307,7 @@ FORMATO JSON ESTRICTO:
     
     const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.7,
-      maxOutputTokens: 600
+      maxOutputTokens: 400
     });
     
     return { data: JSON.parse(content), tokensUsed };
@@ -267,7 +376,7 @@ Contexto:
     
     const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.8,
-      maxOutputTokens: 800
+      maxOutputTokens: 500
     });
     
     return { data: JSON.parse(content), tokensUsed };
@@ -404,7 +513,7 @@ Opciones: ${JSON.stringify(data.options || [])}`;
     
     const { text: content, tokensUsed } = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.3,
-      maxOutputTokens: 200
+      maxOutputTokens: 150
     });
     
     return { data: JSON.parse(content), tokensUsed };

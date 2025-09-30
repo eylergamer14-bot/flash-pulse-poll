@@ -1183,6 +1183,45 @@ export type Database = {
         }
         Relationships: []
       }
+      rayo_ai_cache: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          hit_count: number | null
+          id: string
+          input_data: Json
+          input_hash: string
+          last_used_at: string | null
+          output_data: Json
+          request_type: string
+          tokens_saved: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at: string
+          hit_count?: number | null
+          id?: string
+          input_data: Json
+          input_hash: string
+          last_used_at?: string | null
+          output_data: Json
+          request_type: string
+          tokens_saved?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          hit_count?: number | null
+          id?: string
+          input_data?: Json
+          input_hash?: string
+          last_used_at?: string | null
+          output_data?: Json
+          request_type?: string
+          tokens_saved?: number | null
+        }
+        Relationships: []
+      }
       rayo_ai_logs: {
         Row: {
           created_at: string

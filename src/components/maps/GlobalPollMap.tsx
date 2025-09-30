@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { PollOptionsPanel } from './PollOptionsPanel';
 import { MapStatsPanel } from './MapStatsPanel';
 import { RegionDetailsModal } from './RegionDetailsModal';
-import { useChoroplethData } from '@/hooks/useChoroplethData';
-import { usePollOptionStats } from '@/hooks/usePollOptionStats';
+import { useMapData } from '@/hooks/useMapData';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -19,41 +18,28 @@ interface GlobalPollMapProps {
 // Electoral-style colors (red, blue, green, yellow, purple, cyan)
 const OPTION_COLORS = ['#E53935', '#1E88E5', '#43A047', '#FDD835', '#8E24AA', '#00ACC1'];
 
-export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
+export const GlobalPollMap = ({ pollId: explicitPollId }: GlobalPollMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   
-  // ✅ Force initial viewMode to 'world' to show global data first
   const [viewMode, setViewMode] = useState<'world' | 'us'>('world');
-  
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<{ code: string; isUsState: boolean } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
 
+  // Use centralized map data hook
+  const { 
+    status, 
+    pollId, 
+    pollOptions = [], 
+    choroplethData, 
+    error, 
+    worldFeatures, 
+    usFeatures 
+  } = useMapData(explicitPollId, viewMode);
+
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
-  const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
-  const { data: pollOptions = [], isLoading: optionsLoading } = usePollOptionStats(pollId);
-
-  // 🔍 DEBUG: Log only when pollId changes
-  useEffect(() => {
-    console.log('🗺️ GlobalPollMap pollId changed:', { pollId, hasPollId: !!pollId });
-  }, [pollId]);
-
-  // 🔍 DEBUG: Monitor hook states
-  useEffect(() => {
-    console.log('🗺️ GlobalPollMap hook states:', {
-      pollId,
-      dataLoading,
-      optionsLoading,
-      tokenLoading,
-      error: error?.message || null,
-      pollOptionsCount: pollOptions?.length || 0,
-      choroplethDataExists: !!choroplethData,
-      worldFeatures: choroplethData?.world?.features?.length || 0,
-      usFeatures: choroplethData?.us?.features?.length || 0
-    });
-  }, [pollId, dataLoading, optionsLoading, tokenLoading, error, pollOptions, choroplethData]);
 
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);
@@ -114,7 +100,10 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Add choropleth layers
   const addChoroplethLayers = useCallback(() => {
     if (!map.current || !choroplethData) return;
-    if (!pollOptions.length) return; // ✅ Prevent Mapbox error when no options
+    if (!pollOptions.length) return;
+    if (import.meta.env.DEV) {
+      console.log('🗺️ Adding choropleth layers for viewMode:', viewMode);
+    }
 
     const currentData = viewMode === 'world' 
       ? choroplethData.world 
@@ -198,7 +187,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         0.8
       ]);
     }
-  }, [choroplethData, viewMode, hoveredRegion, generateColorExpression, pollOptions]);
+  }, [choroplethData, viewMode, hoveredRegion, generateColorExpression, pollOptions, pollId]);
 
   // Render choropleth layers
   useEffect(() => {
@@ -356,8 +345,32 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     }
   };
 
-  // Error states
-  if (error) {
+  // Mapbox token error
+  if (!isMapboxConfigured && !tokenLoading) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          El token de Mapbox no está configurado. Contacta al administrador.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  // No poll available
+  if (status === 'no-poll') {
+    return (
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          No hay encuesta global activa en este momento. Por favor, crea o selecciona una encuesta.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  // Error state
+  if (status === 'error' && error) {
     return (
       <Alert variant="destructive">
         <AlertCircle className="h-4 w-4" />
@@ -368,32 +381,8 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     );
   }
 
-  if (!isMapboxConfigured && !tokenLoading) {
-    return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          El token de Mapbox no está configurado. Contacta al administrador.
-        </AlertDescription>
-      </Alert>
-    );
-  }
-
-  if (!pollId) {
-    return (
-      <Alert>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          Esperando encuesta global del día... Si este mensaje persiste, puede que no haya una encuesta global activa.
-        </AlertDescription>
-      </Alert>
-    );
-  }
-
-  const worldFeatures = choroplethData?.world?.features?.length || 0;
-  const usFeatures = choroplethData?.us?.features?.length || 0;
   const hasData = worldFeatures > 0 || usFeatures > 0;
-  const isLoading = tokenLoading || dataLoading || optionsLoading;
+  const isLoading = status === 'loading' || tokenLoading;
 
   return (
     <div className="space-y-4">
@@ -430,7 +419,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
                 El token de Mapbox no está configurado. Contacta al administrador.
               </AlertDescription>
             </Alert>
-          ) : dataLoading ? (
+          ) : isLoading ? (
             <div className="h-[600px] w-full rounded-lg border border-border flex items-center justify-center bg-accent/10">
               <div className="text-center space-y-2">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
@@ -452,21 +441,23 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
           )}
         </div>
 
-        {/* Side panels - Always visible, pass loading states correctly */}
-        <div className="space-y-4" role="complementary" aria-busy={isLoading}>
-          <PollOptionsPanel 
-            pollOptions={pollOptions}
-            getOptionColor={getOptionColor}
-            isLoading={optionsLoading}
-          />
-          <MapStatsPanel 
-            data={viewMode === 'world' ? choroplethData?.world : choroplethData?.us}
-            viewMode={viewMode}
-            optionStats={pollOptions}
-            getOptionColor={getOptionColor}
-            isLoading={dataLoading}
-          />
-        </div>
+        {/* Side panels - only render when ready */}
+        {status === 'ready' && (
+          <div className="space-y-4" role="complementary">
+            <PollOptionsPanel 
+              pollOptions={pollOptions}
+              getOptionColor={getOptionColor}
+              isLoading={false}
+            />
+            <MapStatsPanel 
+              data={viewMode === 'world' ? choroplethData?.world : choroplethData?.us}
+              viewMode={viewMode}
+              optionStats={pollOptions}
+              getOptionColor={getOptionColor}
+              isLoading={false}
+            />
+          </div>
+        )}
       </div>
 
       {/* Region Details Modal */}

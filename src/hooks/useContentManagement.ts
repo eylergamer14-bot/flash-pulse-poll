@@ -49,7 +49,7 @@ export const useContentManagement = () => {
         .from('polls')
         .select(`
           id, title, type, category, votes_count, is_active, created_at, user_id,
-          profiles:user_id(username, display_name)
+          creator:profiles!user_id(username, display_name)
         `)
         .eq('is_global', false)
         .order('created_at', { ascending: false })
@@ -83,8 +83,8 @@ export const useContentManagement = () => {
         is_active: poll.is_active,
         created_at: poll.created_at,
         user_id: poll.user_id,
-        username: poll.profiles?.username || 'Unknown',
-        display_name: poll.profiles?.display_name
+        username: poll.creator?.username || 'Unknown',
+        display_name: poll.creator?.display_name
       }));
 
       setPolls(formattedPolls);
@@ -107,8 +107,8 @@ export const useContentManagement = () => {
         .from('comments')
         .select(`
           id, content, created_at, user_id, poll_id, likes_count,
-          profiles:user_id(username, display_name),
-          polls:poll_id(title)
+          author:profiles!user_id(username, display_name),
+          poll:polls!poll_id(title)
         `)
         .order('created_at', { ascending: false })
         .limit(100);
@@ -131,9 +131,9 @@ export const useContentManagement = () => {
         user_id: comment.user_id,
         poll_id: comment.poll_id,
         likes_count: comment.likes_count,
-        username: comment.profiles?.username || 'Unknown',
-        display_name: comment.profiles?.display_name,
-        poll_title: comment.polls?.title || 'Unknown Poll'
+        username: comment.author?.username || 'Unknown',
+        display_name: comment.author?.display_name,
+        poll_title: comment.poll?.title || 'Unknown Poll'
       }));
 
       setComments(formattedComments);

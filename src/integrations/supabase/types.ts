@@ -2034,6 +2034,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      audit_poll_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          actual_comments: number
+          difference: number
+          expected_comments: number
+          poll_id: string
+          poll_title: string
+        }[]
+      }
       award_points_and_achievements: {
         Args: {
           action_type: string

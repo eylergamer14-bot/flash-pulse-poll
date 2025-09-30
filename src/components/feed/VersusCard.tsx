@@ -17,6 +17,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CommentsModal } from '@/components/comments/CommentsModal';
 import { ShareModal } from '@/components/share/ShareModal';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface VersusCardProps {
   poll: PollContent;
@@ -35,11 +36,12 @@ export function VersusCard({
   onShare,
   showResults = false 
 }: VersusCardProps) {
+  const { user } = useAuth();
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
   );
   
-  const hasVoted = selectedOption !== null;
+  const hasVoted = selectedOption !== null || poll.user_vote !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   
   const handleVote = (optionId: string) => {
@@ -91,20 +93,27 @@ export function VersusCard({
       </div>
 
       <CardContent className="p-0">
+        {/* Guest restriction message */}
+        {!user && !poll.is_global && (
+          <div className="text-sm text-muted-foreground text-center py-3 bg-muted/50">
+            🔒 Regístrate para votar en esta encuesta
+          </div>
+        )}
+
         {/* Versus Battle */}
         <div className="grid grid-cols-2 min-h-[160px]">
           {/* Option 1 */}
           <div
-            className={`relative cursor-pointer transition-all duration-300 overflow-hidden ${
-              !hasVoted && !showResults 
-                ? 'hover:shadow-md' 
-                : ''
+            className={`relative transition-all duration-300 overflow-hidden ${
+              (!hasVoted && !showResults && (user || poll.is_global))
+                ? 'cursor-pointer hover:shadow-md' 
+                : 'cursor-not-allowed'
             } ${
               selectedOption === option1.id 
                 ? 'border-r-2 border-primary' 
                 : 'border-r border-border'
             }`}
-            onClick={() => !hasVoted && !showResults && handleVote(option1.id)}
+            onClick={() => !hasVoted && !showResults && (user || poll.is_global) && handleVote(option1.id)}
           >
             {/* Background Image */}
             {option1.image_url && (
@@ -145,16 +154,16 @@ export function VersusCard({
 
           {/* Option 2 */}
           <div
-            className={`relative cursor-pointer transition-all duration-300 overflow-hidden ${
-              !hasVoted && !showResults 
-                ? 'hover:shadow-md' 
-                : ''
+            className={`relative transition-all duration-300 overflow-hidden ${
+              (!hasVoted && !showResults && (user || poll.is_global))
+                ? 'cursor-pointer hover:shadow-md' 
+                : 'cursor-not-allowed'
             } ${
               selectedOption === option2.id 
                 ? 'border-l-2 border-accent' 
                 : ''
             }`}
-            onClick={() => !hasVoted && !showResults && handleVote(option2.id)}
+            onClick={() => !hasVoted && !showResults && (user || poll.is_global) && handleVote(option2.id)}
           >
             {/* Background Image */}
             {option2.image_url && (

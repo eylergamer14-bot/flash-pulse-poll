@@ -18,6 +18,7 @@ import { CommentsModal } from '@/components/comments/CommentsModal';
 import { ShareModal } from '@/components/share/ShareModal';
 import { ReportButton } from '@/components/feed/ReportButton';
 import { usePollAnalytics } from '@/hooks/usePollAnalytics';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface PollCardProps {
   poll: PollContent;
@@ -36,6 +37,7 @@ export function PollCard({
   onShare,
   showResults = false 
 }: PollCardProps) {
+  const { user } = useAuth();
   const [selectedOption, setSelectedOption] = useState<string | null>(
     poll.user_vote?.option_id || null
   );
@@ -44,7 +46,7 @@ export function PollCard({
   
   const { trackView, trackVote, trackLike, trackShare } = usePollAnalytics();
   
-  const hasVoted = selectedOption !== null;
+  const hasVoted = selectedOption !== null || poll.user_vote !== null;
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
   
   const handleVote = (optionId: string) => {
@@ -141,20 +143,28 @@ export function PollCard({
           )}
         </div>
 
+        {/* Guest restriction message */}
+        {!user && !poll.is_global && (
+          <div className="text-sm text-muted-foreground text-center py-2 mb-4 bg-muted/50 rounded-lg">
+            🔒 Regístrate para votar en esta encuesta
+          </div>
+        )}
+
         {/* Options */}
         <div className="space-y-3 mb-4">
           {poll.options.map((option) => {
             const percentage = getVotePercentage(option.votes_count);
             const isSelected = selectedOption === option.id;
             const showPercentage = hasVoted || showResults;
+            const isDisabled = hasVoted || showResults || (!user && !poll.is_global);
 
             return (
               <div
                 key={option.id}
                 className={`vote-option ${isSelected ? 'selected' : ''} ${
                   hasVoted || showResults ? 'results' : ''
-                }`}
-                onClick={() => !hasVoted && !showResults && handleVote(option.id)}
+                } ${isDisabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                onClick={() => !isDisabled && handleVote(option.id)}
               >
                 {showPercentage && (
                   <div

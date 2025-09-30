@@ -209,6 +209,22 @@ export function usePolls() {
     let limitCheck: any = null;
     
     try {
+      // Get current poll
+      const currentPoll = polls.find(p => p.id === pollId) || 
+                         (globalDaily?.id === pollId ? globalDaily : null);
+      
+      // Restrict guests to global polls only
+      if (!user && currentPoll && !currentPoll.is_global) {
+        toast.error('Como invitado, solo puedes votar en la pregunta global del día. ¡Regístrate para votar sin límites!');
+        return;
+      }
+      
+      // Prevent duplicate voting
+      if (currentPoll?.user_vote) {
+        toast.error('Ya votaste en esta encuesta');
+        return;
+      }
+      
       const deviceId = localStorage.getItem('guest_device_id') || 
         `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       

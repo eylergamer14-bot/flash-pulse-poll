@@ -9,6 +9,13 @@ interface PollOptionsPanelProps {
 }
 
 export const PollOptionsPanel = ({ pollOptions, getOptionColor, isLoading }: PollOptionsPanelProps) => {
+  // 🔍 DEBUG LOG
+  console.log('📊 PollOptionsPanel received:', {
+    pollOptions,
+    pollOptionsLength: pollOptions?.length,
+    isLoading
+  });
+
   // Loading state with skeleton
   if (isLoading) {
     return (

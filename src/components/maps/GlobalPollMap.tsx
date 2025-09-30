@@ -38,6 +38,21 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
   const { data: pollOptions = [], isLoading: optionsLoading } = usePollOptionStats(pollId);
 
+  // 🔍 DEBUG LOGS
+  console.log('🗺️ GlobalPollMap Debug:', {
+    pollId,
+    viewMode,
+    pollOptions,
+    pollOptionsLength: pollOptions?.length,
+    choroplethData,
+    worldFeatures: choroplethData?.world?.features?.length || 0,
+    usFeatures: choroplethData?.us?.features?.length || 0,
+    isMapboxConfigured,
+    tokenLoading,
+    dataLoading,
+    optionsLoading
+  });
+
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);
     return OPTION_COLORS[index % OPTION_COLORS.length];
@@ -372,6 +387,16 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const usFeatures = choroplethData?.us?.features?.length || 0;
   const hasData = worldFeatures > 0 || usFeatures > 0;
   const isLoading = tokenLoading || dataLoading || optionsLoading;
+
+  // 🔍 DEBUG: Rendering state
+  console.log('🎨 Rendering GlobalPollMap:', {
+    worldFeatures,
+    usFeatures,
+    hasData,
+    isLoading,
+    pollOptionsForPanel: pollOptions,
+    currentViewData: viewMode === 'world' ? choroplethData?.world : choroplethData?.us
+  });
 
   return (
     <div className="space-y-4">

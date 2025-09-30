@@ -330,6 +330,13 @@ function HomeContent() {
       </Card>
     </div>;
   const renderMap = () => {
+    // 🔍 DEBUG: Check if globalDaily has data
+    console.log('🗺️ renderMap called with:', { 
+      globalDaily, 
+      globalDailyId: globalDaily?.id,
+      hasGlobalDaily: !!globalDaily 
+    });
+    
     return (
       <div className="space-y-6">
         <div className="flex items-center space-x-2">

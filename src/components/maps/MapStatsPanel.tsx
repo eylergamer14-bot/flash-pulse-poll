@@ -44,15 +44,6 @@ const useCountUp = (end: number, duration: number = 1000) => {
 };
 
 export const MapStatsPanel = ({ data, viewMode, optionStats, getOptionColor, isLoading }: MapStatsPanelProps) => {
-  // 🔍 DEBUG LOG
-  console.log('🗺️ MapStatsPanel received:', {
-    data,
-    viewMode,
-    featuresLength: data?.features?.length,
-    optionStats,
-    isLoading
-  });
-
   // ✅ ALL HOOKS FIRST - no exceptions!
   const features = useMemo(() => data?.features || [], [data]);
   

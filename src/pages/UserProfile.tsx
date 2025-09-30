@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { UserProfileSkeleton } from '@/components/ui/skeletons';
 import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users, Crown } from 'lucide-react';
 import { useProVerification } from '@/hooks/useProVerification';
@@ -24,7 +25,7 @@ import { toast } from 'sonner';
 export default function UserProfile() {
   const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const isMobile = useIsMobile();
   const { isProVerified, verificationText, verificationBadgeVariant } = useProVerification();
   const [activeTab, setActiveTab] = useState("polls");
@@ -239,29 +240,64 @@ export default function UserProfile() {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {/* Follow/Unfollow Button */}
-                    <Button 
-                      variant={followStats.isFollowing ? "outline" : "default"}
-                      size="sm"
-                      onClick={toggleFollow}
-                      disabled={followLoading}
-                      className="flex items-center gap-2 w-full"
-                    >
-                      <Users className="h-3 w-3 md:h-4 md:w-4" />
-                      <span className="text-xs md:text-sm">
-                        {followLoading ? 'Cargando...' : followStats.isFollowing ? 'Siguiendo' : 'Seguir'}
-                      </span>
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div>
+                          <Button 
+                            variant={followStats.isFollowing ? "outline" : "default"}
+                            size="sm"
+                            onClick={() => {
+                              if (isGuest) {
+                                toast.error('Debes registrarte para seguir usuarios');
+                              } else {
+                                toggleFollow();
+                              }
+                            }}
+                            disabled={followLoading || isGuest}
+                            className="flex items-center gap-2 w-full"
+                          >
+                            <Users className="h-3 w-3 md:h-4 md:w-4" />
+                            <span className="text-xs md:text-sm">
+                              {followLoading ? 'Cargando...' : followStats.isFollowing ? 'Siguiendo' : 'Seguir'}
+                            </span>
+                          </Button>
+                        </div>
+                      </TooltipTrigger>
+                      {isGuest && (
+                        <TooltipContent>
+                          <p>Regístrate para seguir a otros usuarios</p>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
                     
                     {/* Message Button */}
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setShowMessages(true)}
-                      className="flex items-center gap-2 w-full"
-                    >
-                      <MessageCircle className="h-3 w-3 md:h-4 md:w-4" />
-                      <span className="text-xs md:text-sm">Mensaje</span>
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              if (isGuest) {
+                                toast.error('Debes registrarte para enviar mensajes');
+                              } else {
+                                setShowMessages(true);
+                              }
+                            }}
+                            disabled={isGuest}
+                            className="flex items-center gap-2 w-full"
+                          >
+                            <MessageCircle className="h-3 w-3 md:h-4 md:w-4" />
+                            <span className="text-xs md:text-sm">Mensaje</span>
+                          </Button>
+                        </div>
+                      </TooltipTrigger>
+                      {isGuest && (
+                        <TooltipContent>
+                          <p>Regístrate para enviar mensajes</p>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
                   </div>
                 )}
               </div>

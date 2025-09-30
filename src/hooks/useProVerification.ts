@@ -55,7 +55,7 @@ export function useProVerification() {
       verificationText,
       verificationBadgeVariant
     });
-  }, [profile, isPro, currentPlan]);
+  }, [profile, isPro]);
 
   return status;
 }

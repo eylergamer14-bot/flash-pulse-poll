@@ -88,7 +88,7 @@ export default function Settings() {
   }
 
   return (
-    <div className={`min-h-screen bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
+    <div className={`min-h-[100dvh] bg-background ${isMobile ? 'pt-16 pb-20' : ''}`}>
       {/* Header */}
       <div className={`border-b bg-card/50 backdrop-blur-sm sticky ${isMobile ? 'top-16' : 'top-0'} z-10`}>
         <div className="max-w-4xl mx-auto px-4 py-3 md:py-4">

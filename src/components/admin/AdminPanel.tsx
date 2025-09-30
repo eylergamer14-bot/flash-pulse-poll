@@ -995,7 +995,7 @@ export const AdminPanel = () => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen w-full flex bg-background">
+      <div className="min-h-[100dvh] w-full flex bg-background">
         <AdminSidebar />
         
         <div className="flex-1 flex flex-col">

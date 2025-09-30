@@ -15,7 +15,7 @@ export const LegalPage = ({ title, lastUpdated, children }: LegalPageProps) => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       {/* Header */}
       <div className="glass-nav sticky top-0 z-50">
         <div className="container mx-auto px-6 py-4">

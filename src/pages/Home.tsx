@@ -520,7 +520,7 @@ function HomeContent() {
   };
   return <>
       <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-[100dvh] flex w-full bg-background">
         {/* Header - Fixed for all screens */}
         <div className="fixed top-0 left-0 right-0 z-50">
           <DesktopTopbar activeTab={activeTab} onTabChange={setActiveTab} onSearch={handleOpenSearch} onCreateClick={handleCreateClick} onAuthClick={() => setShowAuthModal(true)} />

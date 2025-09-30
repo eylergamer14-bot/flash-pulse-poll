@@ -97,14 +97,14 @@ const Subscription = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      <div className="min-h-[100dvh] bg-gradient-to-br from-background via-background/95 to-background/90 flex items-center justify-center p-4">
+        <div className="animate-spin rounded-full h-24 w-24 md:h-32 md:w-32 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-background via-background/95 to-background/90">
       {/* Navigation Header */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/40">
         <div className="container mx-auto px-4 py-3">

@@ -196,8 +196,8 @@ export function Poll() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
-      <div className="max-w-2xl mx-auto px-4 py-8">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-background via-muted/30 to-background">
+      <div className="max-w-2xl mx-auto px-3 md:px-4 py-6 md:py-8">
         {/* Back Button */}
         <Link 
           to="/" 

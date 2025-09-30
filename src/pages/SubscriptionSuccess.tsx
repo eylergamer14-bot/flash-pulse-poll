@@ -77,7 +77,7 @@ const SubscriptionSuccess = () => {
   const config = getStatusConfig();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90 flex items-center justify-center p-4">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-background via-background/95 to-background/90 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center pb-4">
           <div className="mx-auto mb-4">

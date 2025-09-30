@@ -72,18 +72,52 @@ export async function analyzeTrends(apiKey: string, data: any) {
   }
 }
 
-export async function optimizeTiming(apiKey: string, data: any) {
-  const systemPrompt = `Eres Rayo ⚡. Recomienda el mejor horario para publicar.
+// Schema JSON estricto para optimizeTiming
+const timingResponseSchema = {
+  type: "object",
+  properties: {
+    optimal_time: {
+      type: "string",
+      description: "Formato YYYY-MM-DD HH:mm"
+    },
+    timezone_recommendations: {
+      type: "object",
+      properties: {
+        mexico: { type: "string" },
+        colombia: { type: "string" }
+      },
+      required: ["mexico", "colombia"]
+    },
+    day_analysis: {
+      type: "string",
+      description: "Explicación breve del día óptimo"
+    },
+    hour_reasoning: {
+      type: "string",
+      description: "Por qué esta hora es ideal"
+    },
+    alternative_times: {
+      type: "array",
+      items: { type: "string" },
+      description: "3 horarios alternativos en formato YYYY-MM-DD HH:mm"
+    },
+    engagement_boost: {
+      type: "string",
+      description: "Porcentaje esperado de mejora (ej: '25%')"
+    }
+  },
+  required: [
+    "optimal_time",
+    "timezone_recommendations",
+    "day_analysis",
+    "hour_reasoning",
+    "alternative_times",
+    "engagement_boost"
+  ]
+};
 
-FORMATO JSON REQUERIDO:
-{
-  "optimal_time": "YYYY-MM-DD HH:mm",
-  "timezone_recommendations": {"mexico": "HH:mm", "colombia": "HH:mm"},
-  "day_analysis": "por qué este día",
-  "hour_reasoning": "por qué esta hora",
-  "alternative_times": ["time1", "time2", "time3"],
-  "engagement_boost": "% esperado"
-}`;
+export async function optimizeTiming(apiKey: string, data: any) {
+  const systemPrompt = `Eres Rayo ⚡. Analiza y recomienda el mejor horario para publicar en Latinoamérica.`;
 
   const userPrompt = `Optimiza el timing para: 
   Contenido: ${data.content}
@@ -103,8 +137,9 @@ FORMATO JSON REQUERIDO:
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 3000,
-          responseMimeType: "application/json"
+          maxOutputTokens: 1000,
+          responseMimeType: "application/json",
+          responseSchema: timingResponseSchema
         }
       }),
     }

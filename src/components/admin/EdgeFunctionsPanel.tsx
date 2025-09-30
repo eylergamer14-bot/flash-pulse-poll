@@ -250,7 +250,7 @@ export const EdgeFunctionsPanel = () => {
           <Card>
             <CardHeader>
               <CardTitle>Análisis de Costos (Estimado)</CardTitle>
-              <CardDescription>Basado en uso de tokens de OpenAI - Últimos 30 días</CardDescription>
+              <CardDescription>Basado en uso de tokens de Google Gemini - Últimos 30 días</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -263,7 +263,7 @@ export const EdgeFunctionsPanel = () => {
                 <div className="text-center p-6 bg-muted rounded-lg">
                   <p className="text-4xl font-bold text-success">${metrics.costs.estimatedCost}</p>
                   <p className="text-sm text-muted-foreground mt-2">Costo Estimado</p>
-                  <p className="text-xs text-muted-foreground mt-1">Basado en GPT-4o-mini</p>
+                  <p className="text-xs text-muted-foreground mt-1">Basado en Gemini 2.5 Flash</p>
                 </div>
 
                 <div className="text-center p-6 bg-muted rounded-lg">
@@ -276,8 +276,8 @@ export const EdgeFunctionsPanel = () => {
               <div className="mt-6 p-4 bg-muted rounded-lg">
                 <h4 className="font-semibold mb-2">Notas sobre Costos</h4>
                 <ul className="text-sm space-y-2 list-disc list-inside text-muted-foreground">
-                  <li>Los costos son estimaciones basadas en el uso de tokens reportado por OpenAI</li>
-                  <li>Precio aproximado: $0.002 por 1,000 tokens (GPT-4o-mini promedio)</li>
+                  <li>Los costos son estimaciones basadas en el uso de tokens reportado por Google Gemini</li>
+                  <li>Precio aproximado: $0.0002 por 1,000 tokens (Gemini 2.5 Flash promedio)</li>
                   <li>Los costos reales pueden variar según el modelo utilizado en cada request</li>
                   <li>Monitorea el uso para optimizar y reducir costos innecesarios</li>
                 </ul>

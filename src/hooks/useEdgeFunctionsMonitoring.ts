@@ -115,8 +115,8 @@ export const useEdgeFunctionsMonitoring = () => {
 
       const tokensUsed = monthlyLogs?.reduce((sum, log) => sum + (log.tokens_used || 0), 0) || 0;
       
-      // Estimate cost: ~$0.002 per 1K tokens for GPT-4o-mini (average)
-      const estimatedCost = (tokensUsed / 1000) * 0.002;
+      // Estimate cost: ~$0.0002 per 1K tokens for Gemini 2.5 Flash (average)
+      const estimatedCost = (tokensUsed / 1000) * 0.0002;
 
       setMetrics({
         overview: {

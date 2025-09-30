@@ -336,7 +336,13 @@ function HomeContent() {
           <MapPin className="w-6 h-6 text-primary" />
           <h1 className="text-2xl font-bold">🗺️ Mapa de Votaciones</h1>
         </div>
-        <GlobalPollMap pollId={globalDaily?.id} />
+        <Suspense fallback={
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }>
+          <GlobalPollMap pollId={globalDaily?.id} />
+        </Suspense>
       </div>
     );
   };

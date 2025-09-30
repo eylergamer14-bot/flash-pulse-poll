@@ -29,8 +29,8 @@ export default defineConfig(({ mode }) => ({
       }
     },
     chunkSizeWarningLimit: 1000,
-    // Optimize for mobile
-    target: 'es2015',
-    minify: 'esbuild', // Using default esbuild (faster and included)
+    // Modern target for better compatibility with libraries like Mapbox
+    target: 'es2020',
+    minify: 'esbuild',
   }
 }));

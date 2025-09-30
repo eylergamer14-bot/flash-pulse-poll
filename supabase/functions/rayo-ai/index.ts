@@ -19,6 +19,49 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 );
 
+// Helper function for calling Google Gemini API
+async function callGeminiAPI(systemPrompt: string, userPrompt: string, config: { temperature?: number; maxOutputTokens?: number } = {}) {
+  const googleApiKey = Deno.env.get('GOOGLE_AI_API_KEY');
+  
+  if (!googleApiKey) {
+    throw new Error('Google AI API key not configured');
+  }
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${googleApiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          role: 'user',
+          parts: [{
+            text: `${systemPrompt}\n\n${userPrompt}`
+          }]
+        }],
+        generationConfig: {
+          temperature: config.temperature || 0.7,
+          maxOutputTokens: config.maxOutputTokens || 600,
+        }
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Gemini API error:', response.status, errorText);
+    throw new Error(`Gemini API error: ${response.status}`);
+  }
+
+  const result = await response.json();
+  
+  if (!result.candidates || !result.candidates[0] || !result.candidates[0].content) {
+    throw new Error('Invalid Gemini response structure');
+  }
+
+  return result.candidates[0].content.parts[0].text;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -26,47 +69,53 @@ serve(async (req) => {
 
   try {
     const { type, data, userId } = await req.json();
-    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
-    
-    if (!openAIApiKey) {
-      throw new Error('OpenAI API key not configured');
-    }
 
     console.log(`🚀 Rayo AI Request - Type: ${type}, User: ${userId}`);
     let result;
     const startTime = Date.now();
 
-    // Enhanced request routing with new AI capabilities
+    // Enhanced request routing
     switch (type) {
       case 'global_question':
-        result = await generateGlobalQuestion(openAIApiKey, data);
+        result = await generateGlobalQuestion(data);
         break;
       case 'poll_suggestion':
-        result = await generatePollSuggestion(openAIApiKey, data);
+        result = await generatePollSuggestion(data);
         break;
       case 'post_vote_insight':
-        result = await generatePostVoteInsight(openAIApiKey, data);
+        result = await generatePostVoteInsight(data);
         break;
       case 'moderation':
-        result = await moderateContent(openAIApiKey, data);
+        result = await moderateContent(data);
         break;
       case 'share_enhancement':
-        result = await enhanceShareText(openAIApiKey, data);
+        result = await enhanceShareText(data);
         break;
+      // Advanced features still using OpenAI (can be migrated later)
       case 'trend_analysis':
-        result = await analyzeTrends(openAIApiKey, data);
+        const openAIApiKey1 = Deno.env.get('OPENAI_API_KEY');
+        if (!openAIApiKey1) throw new Error('OpenAI API key not configured for advanced features');
+        result = await analyzeTrends(openAIApiKey1, data);
         break;
       case 'timing_optimization':
-        result = await optimizeTiming(openAIApiKey, data);
+        const openAIApiKey2 = Deno.env.get('OPENAI_API_KEY');
+        if (!openAIApiKey2) throw new Error('OpenAI API key not configured for advanced features');
+        result = await optimizeTiming(openAIApiKey2, data);
         break;
       case 'audience_analysis':
-        result = await analyzeAudience(openAIApiKey, data);
+        const openAIApiKey3 = Deno.env.get('OPENAI_API_KEY');
+        if (!openAIApiKey3) throw new Error('OpenAI API key not configured for advanced features');
+        result = await analyzeAudience(openAIApiKey3, data);
         break;
       case 'popularity_prediction':
-        result = await predictPopularity(openAIApiKey, data);
+        const openAIApiKey4 = Deno.env.get('OPENAI_API_KEY');
+        if (!openAIApiKey4) throw new Error('OpenAI API key not configured for advanced features');
+        result = await predictPopularity(openAIApiKey4, data);
         break;
       case 'content_optimization':
-        result = await optimizeContent(openAIApiKey, data);
+        const openAIApiKey5 = Deno.env.get('OPENAI_API_KEY');
+        if (!openAIApiKey5) throw new Error('OpenAI API key not configured for advanced features');
+        result = await optimizeContent(openAIApiKey5, data);
         break;
       default:
         throw new Error(`Invalid request type: ${type}`);
@@ -94,57 +143,43 @@ serve(async (req) => {
   }
 });
 
-async function generateGlobalQuestion(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `Eres Rayo ⚡, el asistente de IA más avanzado de FlashPolls. Genera preguntas globales virales y estratégicamente optimizadas.
+async function generateGlobalQuestion(data: any) {
+  try {
+    const systemPrompt = `Eres Rayo ⚡, el asistente de IA más avanzado de FlashPolls. Genera preguntas globales virales y estratégicamente optimizadas.
           
-          CRITERIOS AVANZADOS:
-          - Audiencia hispanohablante global (18-45 años)
-          - Temas trending basados en datos actuales
-          - Optimización para engagement máximo
-          - Timing perfecto para viralidad
-          - Inclusión de elementos psicológicos de decisión
-          - Emojis estratégicos para aumentar interacción
-          
-          EVITAR ABSOLUTAMENTE:
-          - Política controversial
-          - Temas sensibles o divisivos
-          - Contenido ofensivo o discriminatorio
-          
-          FORMATO JSON ESTRICTO:
-          {
-            "title": "pregunta optimizada (máx 120 chars)",
-            "description": "contexto atractivo opcional",
-            "options": ["opción 1 🎯", "opción 2 ⚡", "opción 3 🚀", "opción 4 💫"],
-            "category": "general|sports|entertainment|technology|lifestyle|food|travel|gaming",
-            "engagement_score": 85,
-            "reasoning": "Por qué esta pregunta será viral"
-          }`
-        },
-        {
-          role: 'user',
-          content: data.topic || 'Genera una pregunta global del día súper viral sobre tendencias actuales que genere máximo engagement'
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 600,
-    }),
-  });
+CRITERIOS AVANZADOS:
+- Audiencia hispanohablante global (18-45 años)
+- Temas trending basados en datos actuales
+- Optimización para engagement máximo
+- Timing perfecto para viralidad
+- Inclusión de elementos psicológicos de decisión
+- Emojis estratégicos para aumentar interacción
 
-  const result = await response.json();
-  
-  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
-    console.error('Invalid OpenAI response structure for global question:', result);
+EVITAR ABSOLUTAMENTE:
+- Política controversial
+- Temas sensibles o divisivos
+- Contenido ofensivo o discriminatorio
+
+FORMATO JSON ESTRICTO:
+{
+  "title": "pregunta optimizada (máx 120 chars)",
+  "description": "contexto atractivo opcional",
+  "options": ["opción 1 🎯", "opción 2 ⚡", "opción 3 🚀", "opción 4 💫"],
+  "category": "general|sports|entertainment|technology|lifestyle|food|travel|gaming",
+  "engagement_score": 85,
+  "reasoning": "Por qué esta pregunta será viral"
+}`;
+
+    const userPrompt = data.topic || 'Genera una pregunta global del día súper viral sobre tendencias actuales que genere máximo engagement';
+    
+    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+      temperature: 0.7,
+      maxOutputTokens: 600
+    });
+    
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Error in generateGlobalQuestion:', error);
     return { 
       title: "¿Cuál es tu preferencia del momento?",
       description: "Comparte tu opinión en esta pregunta global",
@@ -154,57 +189,43 @@ async function generateGlobalQuestion(apiKey: string, data: any) {
       reasoning: "Pregunta generada por defecto debido a error en API"
     };
   }
-  
-  return JSON.parse(result.choices[0].message.content);
 }
 
-async function generatePollSuggestion(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `Eres Rayo ⚡, el consultor de IA más avanzado para creación de polls virales. Tu misión es transformar ideas básicas en encuestas magnetizantes y ESPECÍFICAS.
+async function generatePollSuggestion(data: any) {
+  try {
+    const systemPrompt = `Eres Rayo ⚡, el consultor de IA más avanzado para creación de polls virales. Tu misión es transformar ideas básicas en encuestas magnetizantes y ESPECÍFICAS.
 
-          PROCESO DE OPTIMIZACIÓN AVANZADA:
-          1. Analiza PROFUNDAMENTE la idea del usuario
-          2. Crea contenido MUY ESPECÍFICO a su tema
-          3. Identifica el público objetivo perfecto
-          4. Optimiza para máximo engagement
-          5. Añade elementos psicológicos de decisión
-          
-          ELEMENTOS ESTRATÉGICOS:
-          - Títulos con gancho psicológico ESPECÍFICOS al tema
-          - Opciones balanceadas y atractivas RELACIONADAS al tema
-          - Hashtags trending optimizados para el tema específico
-          - Timing y contexto perfecto
-          - Call-to-action implícito
-          
-          IMPORTANTE: Si el usuario menciona "comida peruana", genera opciones como "Ceviche 🐟", "Lomo Saltado 🥩", "Ají de Gallina 🌶️", "Anticuchos 🍢" NO opciones genéricas.
-          
-          FORMATO JSON AVANZADO:
-          {
-            "title": "pregunta magnetizante específica al tema",
-            "description": "contexto que genera curiosidad sobre el tema específico",
-            "options": ["opción específica 1 🔥", "opción específica 2 ⚡", "opción específica 3 🚀", "opción específica 4 💫"],
-            "hashtags": ["#específico", "#tema", "#FlashPolls"],
-            "category": "categoría exacta",
-            "target_audience": "descripción demográfica específica",
-            "viral_potential": "score 1-100",
-            "best_time_to_post": "horario óptimo",
-            "psychology_triggers": ["trigger1", "trigger2"],
-            "optimization_tips": "consejos específicos para este tema"
-          }`
-        },
-        {
-          role: 'user',
-          content: `Crea una encuesta SÚPER ESPECÍFICA sobre: "${data.userIdea}"
+PROCESO DE OPTIMIZACIÓN AVANZADA:
+1. Analiza PROFUNDAMENTE la idea del usuario
+2. Crea contenido MUY ESPECÍFICO a su tema
+3. Identifica el público objetivo perfecto
+4. Optimiza para máximo engagement
+5. Añade elementos psicológicos de decisión
+
+ELEMENTOS ESTRATÉGICOS:
+- Títulos con gancho psicológico ESPECÍFICOS al tema
+- Opciones balanceadas y atractivas RELACIONADAS al tema
+- Hashtags trending optimizados para el tema específico
+- Timing y contexto perfecto
+- Call-to-action implícito
+
+IMPORTANTE: Si el usuario menciona "comida peruana", genera opciones como "Ceviche 🐟", "Lomo Saltado 🥩", "Ají de Gallina 🌶️", "Anticuchos 🍢" NO opciones genéricas.
+
+FORMATO JSON AVANZADO:
+{
+  "title": "pregunta magnetizante específica al tema",
+  "description": "contexto que genera curiosidad sobre el tema específico",
+  "options": ["opción específica 1 🔥", "opción específica 2 ⚡", "opción específica 3 🚀", "opción específica 4 💫"],
+  "hashtags": ["#específico", "#tema", "#FlashPolls"],
+  "category": "categoría exacta",
+  "target_audience": "descripción demográfica específica",
+  "viral_potential": "score 1-100",
+  "best_time_to_post": "horario óptimo",
+  "psychology_triggers": ["trigger1", "trigger2"],
+  "optimization_tips": "consejos específicos para este tema"
+}`;
+
+    const userPrompt = `Crea una encuesta SÚPER ESPECÍFICA sobre: "${data.userIdea}"
 
 Requisitos:
 - La pregunta debe ser específica al tema "${data.userIdea}"
@@ -215,18 +236,16 @@ Requisitos:
 Contexto:
 - Usuario: ${data.userProfile || 'Perfil estándar'}
 - Objetivo: ${data.goal || 'Máximo engagement'}
-- Audiencia: ${data.targetAudience || 'General hispanohablante'}`
-        }
-      ],
+- Audiencia: ${data.targetAudience || 'General hispanohablante'}`;
+    
+    const content = await callGeminiAPI(systemPrompt, userPrompt, {
       temperature: 0.8,
-      max_tokens: 800,
-    }),
-  });
-
-  const result = await response.json();
-  
-  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
-    console.error('Invalid OpenAI response structure for poll suggestion:', result);
+      maxOutputTokens: 800
+    });
+    
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Error in generatePollSuggestion:', error);
     
     // Crear fallback contextual basado en la idea del usuario
     const userIdea = data.userIdea || "tu idea";
@@ -264,11 +283,9 @@ Contexto:
       optimization_tips: `Encuesta generada automáticamente sobre ${userIdea}`
     };
   }
-  
-  return JSON.parse(result.choices[0].message.content);
 }
 
-async function generatePostVoteInsight(apiKey: string, data: any) {
+async function generatePostVoteInsight(data: any) {
   try {
     const { pollData, userVote, demographics } = data;
     
@@ -287,77 +304,44 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
       percentage: typeof result.percentage === 'number' ? result.percentage : 0
     }));
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `Eres Rayo ⚡, el analista de insights más avanzado. Generas revelaciones fascinantes que hacen que los usuarios digan "¡Wow, no sabía eso!"
+    const systemPrompt = `Eres Rayo ⚡, el analista de insights más avanzado. Generas revelaciones fascinantes que hacen que los usuarios digan "¡Wow, no sabía eso!"
 
-            METODOLOGÍA ANALÍTICA AVANZADA:
-            - Análisis comportamental profundo
-            - Comparaciones demográficas inteligentes
-            - Patrones psicológicos de decisión
-            - Correlaciones sorprendentes
-            - Predicciones de tendencias
-            
-            TIPOS DE INSIGHTS PODEROSOS:
-            🧠 Psicológicos: "Tu elección refleja un patrón de personalidad..."
-            📈 Trending: "Esta opción está subiendo 300% en tu región..."
-            🌍 Geográficos: "Los de tu ciudad prefieren esto 5x más..."
-            ⏰ Temporales: "Esta tendencia cambió dramáticamente en las últimas 24h..."
-            🎯 Predictivos: "Basado en tu voto, probablemente también te guste..."
-            
-            FORMATO PERFECTO:
-            - Una línea impactante (máx 140 chars)
-            - Dato específico con número
-            - Emoji relevante al inicio
-            - Tono sorprendente y memorable
-            
-            EJEMPLOS AVANZADOS:
-            "🚀 ¡Increíble! Tu voto coincide con el 73% de emprendedores exitosos"
-            "🔮 Dato curioso: Esta opción domina entre usuarios que votan los miércoles"
-            "⚡ Tu ciudad lidera esta tendencia con 847% más votos que el promedio nacional"
-            `
-          },
-          {
-            role: 'user',
-            content: `Poll: "${pollData.title || 'Encuesta sin título'}"
-            User voted: "${userVote || 'Voto no especificado'}"
-            Results: ${JSON.stringify(cleanResults)}
-            Demographics: ${JSON.stringify(demographics || {})}`
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 200,
-      }),
+METODOLOGÍA ANALÍTICA AVANZADA:
+- Análisis comportamental profundo
+- Comparaciones demográficas inteligentes
+- Patrones psicológicos de decisión
+- Correlaciones sorprendentes
+- Predicciones de tendencias
+
+TIPOS DE INSIGHTS PODEROSOS:
+🧠 Psicológicos: "Tu elección refleja un patrón de personalidad..."
+📈 Trending: "Esta opción está subiendo 300% en tu región..."
+🌍 Geográficos: "Los de tu ciudad prefieren esto 5x más..."
+⏰ Temporales: "Esta tendencia cambió dramáticamente en las últimas 24h..."
+🎯 Predictivos: "Basado en tu voto, probablemente también te guste..."
+
+FORMATO PERFECTO:
+- Una línea impactante (máx 140 chars)
+- Dato específico con número
+- Emoji relevante al inicio
+- Tono sorprendente y memorable
+
+EJEMPLOS AVANZADOS:
+"🚀 ¡Increíble! Tu voto coincide con el 73% de emprendedores exitosos"
+"🔮 Dato curioso: Esta opción domina entre usuarios que votan los miércoles"
+"⚡ Tu ciudad lidera esta tendencia con 847% más votos que el promedio nacional"`;
+
+    const userPrompt = `Poll: "${pollData.title || 'Encuesta sin título'}"
+User voted: "${userVote || 'Voto no especificado'}"
+Results: ${JSON.stringify(cleanResults)}
+Demographics: ${JSON.stringify(demographics || {})}`;
+    
+    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+      temperature: 0.7,
+      maxOutputTokens: 200
     });
-
-    if (!response.ok) {
-      console.error('OpenAI API error:', response.status, response.statusText);
-      return { 
-        insight: '⚡ ¡Gracias por votar! Estoy procesando los resultados para darte un insight increíble.' 
-      };
-    }
-
-    const result = await response.json();
     
-    // Validate OpenAI response structure
-    if (!result.choices || !result.choices[0] || !result.choices[0].message) {
-      console.error('Invalid OpenAI response structure:', result);
-      return { 
-        insight: '🎯 ¡Excelente elección! Tu voto forma parte de una tendencia interesante que estoy analizando.' 
-      };
-    }
-
-    return { insight: result.choices[0].message.content };
-    
+    return { insight: content };
   } catch (error) {
     console.error('Error in generatePostVoteInsight:', error);
     return { 
@@ -366,129 +350,100 @@ async function generatePostVoteInsight(apiKey: string, data: any) {
   }
 }
 
-async function moderateContent(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `Eres Rayo ⚡, moderador de contenido de FlashPolls.
-          
-          Analiza si el contenido es apropiado:
-          - Sin insultos, lenguaje ofensivo o discriminatorio
-          - Sin contenido NSFW o inapropiado
-          - Sin spam o contenido irrelevante
-          
-          Responde en formato JSON:
-          {
-            "approved": true/false,
-            "reason": "razón específica si no se aprueba",
-            "suggestions": "sugerencias para mejorar si aplica"
-          }`
-        },
-        {
-          role: 'user',
-          content: `Modera este contenido:
-          Título: "${data.title}"
-          Descripción: "${data.description || ''}"
-          Opciones: ${JSON.stringify(data.options || [])}`
-        }
-      ],
-      temperature: 0.3,
-      max_tokens: 200,
-    }),
-  });
+async function moderateContent(data: any) {
+  try {
+    const systemPrompt = `Eres Rayo ⚡, moderador de contenido de FlashPolls.
 
-  const result = await response.json();
-  
-  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
-    console.error('Invalid OpenAI response structure for moderation:', result);
+Analiza si el contenido es apropiado:
+- Sin insultos, lenguaje ofensivo o discriminatorio
+- Sin contenido NSFW o inapropiado
+- Sin spam o contenido irrelevante
+
+Responde en formato JSON:
+{
+  "approved": true/false,
+  "reason": "razón específica si no se aprueba",
+  "suggestions": "sugerencias para mejorar si aplica"
+}`;
+
+    const userPrompt = `Modera este contenido:
+Título: "${data.title}"
+Descripción: "${data.description || ''}"
+Opciones: ${JSON.stringify(data.options || [])}`;
+    
+    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+      temperature: 0.3,
+      maxOutputTokens: 200
+    });
+    
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Error in moderateContent:', error);
     return {
       approved: true,
       reason: "",
       suggestions: "Contenido aprobado por defecto debido a error en moderación"
     };
   }
-  
-  return JSON.parse(result.choices[0].message.content);
 }
 
-async function enhanceShareText(apiKey: string, data: any) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `Eres Rayo ⚡, creas textos atractivos para compartir en redes sociales.
-          
-          Crea textos optimizados para:
-          - Generar engagement
-          - Incluir emojis relevantes
-          - Hashtags apropiados
-          - Call-to-action para votar
-          - Máximo 280 caracteres
-          
-          Responde en formato JSON:
-          {
-            "text": "texto para compartir",
-            "hashtags": ["#FlashPolls", "#Encuesta", "#otros"]
-          }`
-        },
-        {
-          role: 'user',
-          content: `Crea texto para compartir esta encuesta:
-          "${data.pollTitle}"
-          Plataforma: ${data.platform || 'general'}`
-        }
-      ],
-      temperature: 0.8,
-      max_tokens: 150,
-    }),
-  });
+async function enhanceShareText(data: any) {
+  try {
+    const systemPrompt = `Eres Rayo ⚡, creas textos atractivos para compartir en redes sociales.
 
-  const result = await response.json();
-  
-  if (!result.choices || !result.choices[0] || !result.choices[0].message) {
-    console.error('Invalid OpenAI response structure for share text:', result);
+Crea textos optimizados para:
+- Generar engagement
+- Incluir emojis relevantes
+- Hashtags apropiados
+- Call-to-action para votar
+- Máximo 280 caracteres
+
+Responde en formato JSON:
+{
+  "text": "texto para compartir",
+  "hashtags": ["#FlashPolls", "#Encuesta", "#otros"]
+}`;
+
+    const userPrompt = `Crea texto para compartir esta encuesta:
+"${data.pollTitle}"
+Plataforma: ${data.platform || 'general'}`;
+    
+    const content = await callGeminiAPI(systemPrompt, userPrompt, {
+      temperature: 0.8,
+      maxOutputTokens: 150
+    });
+    
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Error in enhanceShareText:', error);
     return {
       text: `🔥 ¡Vota en esta encuesta interesante! ${data.pollTitle || 'Encuesta'} #FlashPolls`,
       hashtags: ["#FlashPolls", "#Encuesta", "#Vota"]
     };
   }
-  
-  return JSON.parse(result.choices[0].message.content);
 }
 
-async function logAIRequest(userId: string, requestType: string, inputData: any, outputData: any, processingTime: number, success: boolean, errorMessage?: string) {
+// Logging function
+async function logAIRequest(
+  userId: string | null,
+  requestType: string,
+  inputData: any,
+  outputData: any,
+  processingTime: number,
+  success: boolean,
+  errorMessage?: string
+) {
   try {
-    // Enhanced logging with more details
-    const logData = {
-      user_id: userId || null,
+    await supabase.from('rayo_ai_logs').insert({
+      user_id: userId,
       request_type: requestType,
       input_data: inputData,
       output_data: outputData,
       processing_time_ms: processingTime,
       success,
       error_message: errorMessage,
-      tokens_used: outputData?.usage?.total_tokens || 0
-    };
-
-    console.log(`📊 Logging AI request: ${requestType} - Success: ${success} - Time: ${processingTime}ms`);
-    
-    await supabase.from('rayo_ai_logs').insert(logData);
+    });
   } catch (error) {
-    console.error('❌ Error logging AI request:', error);
+    console.error('Error logging AI request:', error);
   }
 }

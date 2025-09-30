@@ -45,7 +45,7 @@ export function ReportsPanel() {
           *,
           polls (id, title, description, user_id),
           comments (id, content, user_id, poll_id),
-          profiles!content_reports_reported_user_id_fkey (user_id, username, display_name)
+          profiles!fk_content_reports_reported_user (user_id, username, display_name)
         `)
         .order('created_at', { ascending: false });
 

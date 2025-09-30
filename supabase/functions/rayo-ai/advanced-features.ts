@@ -139,7 +139,8 @@ export async function optimizeTiming(apiKey: string, data: any) {
           temperature: 0.7,
           maxOutputTokens: 1000,
           responseMimeType: "application/json",
-          responseSchema: timingResponseSchema
+          responseSchema: timingResponseSchema,
+          thinking_budget: 0
         }
       }),
     }

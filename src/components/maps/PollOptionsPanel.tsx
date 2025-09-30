@@ -1,17 +1,48 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 
-interface MapLegendProps {
+interface PollOptionsPanelProps {
   pollOptions: Array<{ id: string; text: string; votes: number; percentage: number }>;
   getOptionColor: (optionId: string) => string;
+  isLoading?: boolean;
 }
 
-export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
+export const PollOptionsPanel = ({ pollOptions, getOptionColor, isLoading }: PollOptionsPanelProps) => {
+  // Loading state with skeleton
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Opciones de Encuesta</CardTitle>
+          <CardDescription className="text-xs">
+            Cargando resultados globales...
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {[1, 2].map((i) => (
+            <div key={i} className="space-y-2 p-3 rounded-md bg-accent/20">
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-4 h-4 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="h-2 w-full" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Empty state
   if (pollOptions.length === 0) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Leyenda</CardTitle>
+          <CardTitle className="text-lg">Opciones de Encuesta</CardTitle>
           <CardDescription className="text-xs">
             No hay datos disponibles
           </CardDescription>
@@ -47,6 +78,7 @@ export const MapLegend = ({ pollOptions, getOptionColor }: MapLegendProps) => {
                 <div 
                   className="w-4 h-4 rounded-full shrink-0 ring-2 ring-background" 
                   style={{ backgroundColor: color }} 
+                  aria-label={`Color para ${option.text}`}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{option.text}</p>

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { MapLegend } from './MapLegend';
+import { PollOptionsPanel } from './PollOptionsPanel';
 import { MapStatsPanel } from './MapStatsPanel';
 import { RegionDetailsModal } from './RegionDetailsModal';
 import { useChoroplethData } from '@/hooks/useChoroplethData';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
-import { usePollOptionStats } from '@/hooks/usePollOptionStats';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -36,16 +35,11 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
-  const { data: pollOptionStats, isLoading: statsLoading } = usePollOptionStats(pollId);
 
-  // Extract poll options with stats
+  // Extract poll options with stats from unified data
   const pollOptions = useMemo(() => {
-    if (!pollOptionStats || pollOptionStats.length === 0) {
-      return [];
-    }
-    
-    return pollOptionStats;
-  }, [pollOptionStats]);
+    return choroplethData?.optionStats || [];
+  }, [choroplethData?.optionStats]);
 
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);
@@ -101,7 +95,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       map.current?.remove();
       map.current = null;
     };
-  }, [mapboxToken, isMapboxConfigured, viewMode]);
+  }, [mapboxToken, isMapboxConfigured]); // ✅ Removed viewMode from dependencies
 
   // Add choropleth layers
   const addChoroplethLayers = useCallback(() => {
@@ -232,6 +226,9 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         generateColorExpression() as any
       );
     }
+    
+    // Trigger map resize after view mode change
+    setTimeout(() => map.current?.resize(), 100);
   }, [viewMode, choroplethData, generateColorExpression]);
 
   // Handle hover interactions
@@ -380,6 +377,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const usFeatures = choroplethData?.us?.features?.length || 0;
   const hasData = worldFeatures > 0 || usFeatures > 0;
   const isMapReady = !tokenLoading && !dataLoading && isMapboxConfigured && !!pollId;
+  const isLoading = tokenLoading || dataLoading;
 
   return (
     <div className="space-y-4">
@@ -428,15 +426,18 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         </div>
 
         {/* Side panels - Always visible */}
-        <div className="space-y-4">
-          <MapLegend 
+        <div className="space-y-4" role="complementary" aria-busy={isLoading}>
+          <PollOptionsPanel 
             pollOptions={pollOptions}
             getOptionColor={getOptionColor}
+            isLoading={isLoading}
           />
           <MapStatsPanel 
             data={viewMode === 'world' ? choroplethData?.world : choroplethData?.us}
             viewMode={viewMode}
-            isLoading={dataLoading || statsLoading}
+            optionStats={pollOptions}
+            getOptionColor={getOptionColor}
+            isLoading={isLoading}
           />
         </div>
       </div>

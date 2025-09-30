@@ -7,6 +7,8 @@ import type { ChoroplethCollection } from '@/hooks/useChoroplethData';
 interface MapStatsPanelProps {
   data: ChoroplethCollection | undefined;
   viewMode: 'world' | 'us';
+  optionStats?: Array<{ id: string; text: string; votes: number; percentage: number }>;
+  getOptionColor: (optionId: string) => string;
   isLoading?: boolean;
 }
 
@@ -41,7 +43,7 @@ const useCountUp = (end: number, duration: number = 1000) => {
   return count;
 };
 
-export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps) => {
+export const MapStatsPanel = ({ data, viewMode, optionStats, getOptionColor, isLoading }: MapStatsPanelProps) => {
   // ✅ ALL HOOKS FIRST - no exceptions!
   const features = useMemo(() => data?.features || [], [data]);
   
@@ -59,7 +61,7 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
   const topRegions = useMemo(
     () => [...features]
       .sort((a, b) => b.properties.total_votes - a.properties.total_votes)
-      .slice(0, 5),
+      .slice(0, 10), // ✅ Changed from 5 to 10
     [features]
   );
   
@@ -77,7 +79,7 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
   // Loading state
   if (isLoading) {
     return (
-      <Card className="transition-all hover:shadow-md">
+      <Card className="transition-all hover:shadow-md" role="status" aria-busy="true">
         <CardHeader>
           <CardTitle className="text-lg">
             {viewMode === 'world' ? '🌍 Estadísticas Mundiales' : '🇺🇸 Estadísticas USA'}
@@ -90,9 +92,9 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
           </div>
           <div className="space-y-2">
             <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
+            {[...Array(10)].map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -166,13 +168,18 @@ export const MapStatsPanel = ({ data, viewMode, isLoading }: MapStatsPanelProps)
                     opacity: 0
                   }}
                 >
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                     <Badge 
                       variant="outline" 
                       className="w-6 h-6 flex items-center justify-center p-0 transition-colors hover:border-primary"
                     >
                       {index + 1}
                     </Badge>
+                    <div 
+                      className="w-3 h-3 rounded-full shrink-0" 
+                      style={{ backgroundColor: getOptionColor(props.winner_option_id) }}
+                      aria-label={`Color de ${props.winner_option_text}`}
+                    />
                     <div>
                       <p className="text-sm font-medium">{props.region_name}</p>
                       <p className="text-xs text-muted-foreground">

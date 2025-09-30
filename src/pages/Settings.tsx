@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from 'next-themes';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye, Settings2 } from 'lucide-react';
+import { ArrowLeft, Download, Trash2, Bell, Shield, User, Eye, Monitor, Sun, Moon, Palette } from 'lucide-react';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 import { exportUserData, requestAccountDeletion, getUserConsents, updateConsents } from '@/utils/legalHelpers';
 import { toast } from 'sonner';
@@ -15,6 +16,7 @@ export default function Settings() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { theme, setTheme } = useTheme();
   const [privacySettings, setPrivacySettings] = useState({
     marketingOptIn: false,
     notificationsOptIn: true,
@@ -133,6 +135,58 @@ export default function Settings() {
               <Eye className="w-4 h-4 mr-2" />
               Ver mi perfil público
             </Button>
+          </CardContent>
+        </Card>
+
+        {/* Appearance */}
+        <Card className="glass-card">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
+              <Palette className="w-4 h-4 md:w-5 md:h-5" />
+              Apariencia
+            </CardTitle>
+            <CardDescription className="text-xs md:text-sm">
+              Personaliza el tema de la aplicación
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Tema</Label>
+                <p className="text-xs text-muted-foreground">
+                  Selecciona cómo quieres que se vea la aplicación
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-2">
+                <Button
+                  variant={theme === 'system' ? 'default' : 'outline'}
+                  className="flex flex-col items-center gap-2 h-auto py-3"
+                  onClick={() => setTheme('system')}
+                >
+                  <Monitor className="w-5 h-5" />
+                  <span className="text-xs">Sistema</span>
+                </Button>
+                
+                <Button
+                  variant={theme === 'light' ? 'default' : 'outline'}
+                  className="flex flex-col items-center gap-2 h-auto py-3"
+                  onClick={() => setTheme('light')}
+                >
+                  <Sun className="w-5 h-5" />
+                  <span className="text-xs">Claro</span>
+                </Button>
+                
+                <Button
+                  variant={theme === 'dark' ? 'default' : 'outline'}
+                  className="flex flex-col items-center gap-2 h-auto py-3"
+                  onClick={() => setTheme('dark')}
+                >
+                  <Moon className="w-5 h-5" />
+                  <span className="text-xs">Oscuro</span>
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

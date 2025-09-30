@@ -10,7 +10,7 @@ import { BarChart3, Zap, Plus, X, Upload, Eye, Sparkles, Crown } from 'lucide-re
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/ui/image-upload-button';
-import { RayoSuggestionModal } from '@/components/rayo/RayoSuggestionModal';
+import { RayoStreamingChat } from '@/components/create/RayoStreamingChat';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -689,11 +689,11 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
         </div>
       </DialogContent>
       
-      {/* Rayo ⚡ Suggestion Modal */}
-      <RayoSuggestionModal
+      {/* Rayo ⚡ Streaming Chat */}
+      <RayoStreamingChat
         isOpen={showRayoModal}
         onClose={() => setShowRayoModal(false)}
-        onApplySuggestion={handleApplyRayoSuggestion}
+        onSuggestionUsed={handleApplyRayoSuggestion}
       />
     </Dialog>
   );

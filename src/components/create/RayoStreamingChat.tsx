@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,10 +29,12 @@ interface ChatMessage {
 }
 
 interface RayoStreamingChatProps {
-  onPollSuggestion?: (suggestion: any) => void;
+  isOpen: boolean;
+  onClose: () => void;
+  onSuggestionUsed?: (suggestion: any) => void;
 }
 
-export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) {
+export function RayoStreamingChat({ isOpen, onClose, onSuggestionUsed }: RayoStreamingChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -158,16 +161,17 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
   };
 
   return (
-    <Card className="h-[500px] flex flex-col">
-      <CardHeader className="pb-3 flex-shrink-0">
-        <CardTitle className="flex items-center gap-2">
-          <RayoBrand variant="compact" size="sm" />
-          <span>Chat con Rayo</span>
-          {isPro && <Badge className="bg-yellow-500 text-black"><Crown className="w-3 h-3 mr-1" />Pro</Badge>}
-        </CardTitle>
-      </CardHeader>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-3xl max-h-[90vh] p-0">
+        <DialogHeader className="p-6 pb-3">
+          <DialogTitle className="flex items-center gap-2">
+            <RayoBrand variant="compact" size="sm" />
+            <span>Chat con Rayo</span>
+            {isPro && <Badge className="bg-yellow-500 text-black"><Crown className="w-3 h-3 mr-1" />Pro</Badge>}
+          </DialogTitle>
+        </DialogHeader>
 
-      <CardContent className="flex-1 flex flex-col p-0">
+        <div className="flex-1 flex flex-col h-[500px]">
         <ScrollArea className="flex-1 px-4">
           <div className="space-y-4 pb-4">
             {messages.map((message) => (
@@ -217,7 +221,8 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
                         <Button
                           size="sm"
                           onClick={() => {
-                            onPollSuggestion?.(message.suggestion);
+                            onSuggestionUsed?.(message.suggestion);
+                            onClose();
                             toast({
                               title: "✨ Sugerencia aplicada",
                               description: "La encuesta se ha agregado al formulario"
@@ -293,7 +298,8 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
             </Button>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      </DialogContent>
+    </Dialog>
   );
 }

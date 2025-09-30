@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/ui/image-upload-button';
 import { RayoStreamingChat } from '@/components/create/RayoStreamingChat';
+import { RayoAnalyticsModal } from '@/components/rayo/RayoAnalyticsModal';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -33,6 +34,7 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
   const [isLoading, setIsLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showRayoModal, setShowRayoModal] = useState(false);
+  const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
   const { toast } = useToast();
   const { isPro } = useSubscription();
   const { user } = useAuth();
@@ -299,6 +301,7 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
     
     setShowPreview(false);
     setShowRayoModal(false);
+    setShowAnalyticsModal(false);
   };
 
   const handleApplyRayoSuggestion = (suggestion: any) => {
@@ -549,16 +552,31 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
 
                 <div className="flex items-center justify-between">
                   <div className="flex gap-2">
+                    {/* Chat Streaming con Rayo ⚡ */}
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => setShowRayoModal(true)}
-                      className="flex items-center gap-2 bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700"
+                      className="flex items-center gap-2 bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200 hover:from-blue-100 hover:to-purple-100 text-blue-700"
                       disabled={!isPro}
                     >
                       <Sparkles className="w-4 h-4" />
-                      Sugerir con Rayo ⚡
+                      Chat con Rayo ⚡
+                      {isPro && <Crown className="w-3 h-3 text-yellow-500" />}
+                    </Button>
+
+                    {/* Analytics Avanzados */}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowAnalyticsModal(true)}
+                      className="flex items-center gap-2 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:from-purple-100 hover:to-pink-100 text-purple-700"
+                      disabled={!isPro}
+                    >
+                      <BarChart3 className="w-4 h-4" />
+                      Analytics ⚡
                       {isPro && <Crown className="w-3 h-3 text-yellow-500" />}
                     </Button>
                   </div>
@@ -694,6 +712,18 @@ export const CreateContentModal = ({ isOpen, onClose, onPollCreated }: CreateCon
         isOpen={showRayoModal}
         onClose={() => setShowRayoModal(false)}
         onSuggestionUsed={handleApplyRayoSuggestion}
+      />
+
+      {/* Rayo ⚡ Analytics Modal */}
+      <RayoAnalyticsModal
+        isOpen={showAnalyticsModal}
+        onClose={() => setShowAnalyticsModal(false)}
+        pollData={{
+          title: pollData.title,
+          description: pollData.description,
+          options: pollData.options.map(o => o.text).filter(t => t.trim()),
+          category: pollData.category
+        }}
       />
     </Dialog>
   );

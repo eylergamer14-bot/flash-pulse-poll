@@ -31,7 +31,9 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
 
   const handleRefresh = async () => {
     setLoading(true);
-    await onRefreshLogs(levelFilter || undefined, sourceFilter || undefined);
+    const level = levelFilter && levelFilter !== 'all' ? levelFilter : undefined;
+    const source = sourceFilter && sourceFilter !== 'all' ? sourceFilter : undefined;
+    await onRefreshLogs(level, source);
     setLoading(false);
   };
 
@@ -81,8 +83,8 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
         log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.source.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesLevel = !levelFilter || log.log_level === levelFilter;
-      const matchesSource = !sourceFilter || log.source === sourceFilter;
+      const matchesLevel = !levelFilter || levelFilter === 'all' || log.log_level === levelFilter;
+      const matchesSource = !sourceFilter || sourceFilter === 'all' || log.source === sourceFilter;
       
       return matchesSearch && matchesLevel && matchesSource;
     });
@@ -128,7 +130,7 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
                 <SelectValue placeholder="All levels" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All levels</SelectItem>
+                <SelectItem value="all">All levels</SelectItem>
                 <SelectItem value="critical">Critical</SelectItem>
                 <SelectItem value="error">Error</SelectItem>
                 <SelectItem value="warn">Warning</SelectItem>
@@ -141,8 +143,8 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
                 <SelectValue placeholder="All sources" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All sources</SelectItem>
-                {uniqueSources.map(source => (
+                <SelectItem value="all">All sources</SelectItem>
+                {uniqueSources.filter(source => source && source.trim()).map(source => (
                   <SelectItem key={source} value={source}>{source}</SelectItem>
                 ))}
               </SelectContent>

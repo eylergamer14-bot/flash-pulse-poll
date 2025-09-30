@@ -265,7 +265,7 @@ export function AdvancedLogsPanel() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
-                {uniqueSources.map((source) => (
+                {uniqueSources.filter(source => source && source.trim()).map((source) => (
                   <SelectItem key={source} value={source}>{source}</SelectItem>
                 ))}
               </SelectContent>

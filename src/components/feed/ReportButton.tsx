@@ -4,8 +4,9 @@ import { Flag } from 'lucide-react';
 import { ReportModal } from '@/components/report/ReportModal';
 
 interface ReportButtonProps {
-  contentType: 'poll' | 'comment' | 'profile';
-  contentId: string;
+  pollId?: string;
+  commentId?: string;
+  profileId?: string;
   reportedUserId?: string;
   className?: string;
   variant?: 'default' | 'ghost' | 'outline';
@@ -13,8 +14,9 @@ interface ReportButtonProps {
 }
 
 export function ReportButton({
-  contentType,
-  contentId,
+  pollId,
+  commentId,
+  profileId,
   reportedUserId,
   className = '',
   variant = 'ghost',
@@ -37,8 +39,9 @@ export function ReportButton({
       <ReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
-        contentType={contentType}
-        contentId={contentId}
+        pollId={pollId}
+        commentId={commentId}
+        profileId={profileId}
         reportedUserId={reportedUserId}
       />
     </>

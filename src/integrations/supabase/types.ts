@@ -457,8 +457,6 @@ export type Database = {
       content_reports: {
         Row: {
           comment_id: string | null
-          content_id: string
-          content_type: string
           created_at: string
           id: string
           moderator_id: string | null
@@ -474,8 +472,6 @@ export type Database = {
         }
         Insert: {
           comment_id?: string | null
-          content_id: string
-          content_type: string
           created_at?: string
           id?: string
           moderator_id?: string | null
@@ -491,8 +487,6 @@ export type Database = {
         }
         Update: {
           comment_id?: string | null
-          content_id?: string
-          content_type?: string
           created_at?: string
           id?: string
           moderator_id?: string | null

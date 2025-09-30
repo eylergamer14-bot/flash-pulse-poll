@@ -11,8 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 
 interface Report {
   id: string;
-  content_type: string;
-  content_id: string;
+  poll_id?: string;
+  comment_id?: string;
+  profile_id?: string;
   report_reason: string;
   report_description?: string;
   status: string;
@@ -42,10 +43,10 @@ export function ReportsPanel() {
         .from('content_reports')
         .select(`
           *,
-          poll:polls!poll_id (id, title, description, user_id),
-          comment:comments!comment_id (id, content, user_id, poll_id),
-          profile:profiles!profile_id (user_id, username, email, display_name),
-          reported_user:profiles!reported_user_id (username, email)
+          polls (id, title, description, user_id),
+          comments (id, content, user_id, poll_id),
+          profiles!content_reports_profile_id_fkey (user_id, username, display_name),
+          reported_user:profiles!content_reports_reported_user_id_fkey (username)
         `)
         .order('created_at', { ascending: false });
 
@@ -74,11 +75,11 @@ export function ReportsPanel() {
 
           return {
             ...report,
-            poll_title: report.content_type === 'poll' ? report.poll?.title : undefined,
-            poll_description: report.content_type === 'poll' ? report.poll?.description : undefined,
-            comment_content: report.content_type === 'comment' ? report.comment?.content : undefined,
+            poll_title: report.polls?.title,
+            poll_description: report.polls?.description,
+            comment_content: report.comments?.content,
+            profile_username: report.profiles?.username,
             reported_username: report.reported_user?.username,
-            reported_user_email: report.reported_user?.email,
             reported_user_ban_count: banCount
           };
         })
@@ -212,7 +213,7 @@ export function ReportsPanel() {
                             {report.status}
                           </Badge>
                           <Badge variant="outline">
-                            {report.content_type}
+                            {report.poll_id ? 'poll' : report.comment_id ? 'comment' : 'profile'}
                           </Badge>
                         </div>
                         <span className="text-sm text-muted-foreground">
@@ -286,14 +287,15 @@ export function ReportsPanel() {
                           >
                             ✗ Descartar
                           </Button>
-                          {report.content_id && (
+                          {(report.poll_id || report.comment_id) && (
                             <Button
                               size="sm"
                               variant="destructive"
                               onClick={async () => {
                                 if (window.confirm('¿Eliminar este contenido?')) {
-                                  const table = report.content_type === 'poll' ? 'polls' : 'comments';
-                                  await supabase.from(table).delete().eq('id', report.content_id);
+                                  const table = report.poll_id ? 'polls' : 'comments';
+                                  const contentId = report.poll_id || report.comment_id;
+                                  await supabase.from(table).delete().eq('id', contentId);
                                   updateReportStatus(report.id, 'resolved', 'Contenido eliminado');
                                 }
                               }}

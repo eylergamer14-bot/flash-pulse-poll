@@ -239,8 +239,7 @@ export function PollCard({
             </ShareModal>
             
             <ReportButton
-              contentType="poll"
-              contentId={poll.id}
+              pollId={poll.id}
               reportedUserId={poll.user_id}
               variant="ghost"
               size="sm"

@@ -4,8 +4,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
 interface ReportData {
-  contentType: 'poll' | 'comment' | 'profile';
-  contentId: string;
+  pollId?: string;
+  commentId?: string;
+  profileId?: string;
   reportedUserId?: string;
   reason: string;
   description?: string;
@@ -33,11 +34,9 @@ export const useReports = () => {
         .insert({
           reporter_id: user.id,
           reported_user_id: reportData.reportedUserId,
-          ...(reportData.contentType === 'poll' && { poll_id: reportData.contentId }),
-          ...(reportData.contentType === 'comment' && { comment_id: reportData.contentId }),
-          ...(reportData.contentType === 'profile' && { profile_id: reportData.contentId }),
-          content_type: reportData.contentType,
-          content_id: reportData.contentId,
+          poll_id: reportData.pollId || null,
+          comment_id: reportData.commentId || null,
+          profile_id: reportData.profileId || null,
           report_reason: reportData.reason,
           report_description: reportData.description
         });

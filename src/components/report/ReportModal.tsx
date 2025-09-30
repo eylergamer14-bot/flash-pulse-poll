@@ -16,8 +16,9 @@ import { Flag, AlertTriangle } from 'lucide-react';
 interface ReportModalProps {
   isOpen: boolean;
   onClose: () => void;
-  contentType: 'poll' | 'comment' | 'profile';
-  contentId: string;
+  pollId?: string;
+  commentId?: string;
+  profileId?: string;
   reportedUserId?: string;
 }
 
@@ -49,8 +50,9 @@ const reportReasons = {
 export function ReportModal({ 
   isOpen, 
   onClose, 
-  contentType, 
-  contentId, 
+  pollId,
+  commentId,
+  profileId,
   reportedUserId 
 }: ReportModalProps) {
   const [selectedReason, setSelectedReason] = useState('');
@@ -61,8 +63,9 @@ export function ReportModal({
     if (!selectedReason) return;
 
     const success = await submitReport({
-      contentType,
-      contentId,
+      pollId,
+      commentId,
+      profileId,
       reportedUserId,
       reason: selectedReason,
       description: description.trim() || undefined
@@ -79,6 +82,8 @@ export function ReportModal({
     onClose();
   };
 
+  // Determinar tipo de contenido basado en qué ID está presente
+  const contentType = pollId ? 'poll' : commentId ? 'comment' : 'profile';
   const reasons = reportReasons[contentType] || reportReasons.poll;
 
   return (

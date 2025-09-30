@@ -46,9 +46,9 @@ export const useModerationData = () => {
         .select('*', { count: 'exact', head: true })
         .eq('is_banned', true);
 
-      // Obtener actividades sospechosas recientes - usar admin_access_log en su lugar
+      // Obtener actividades sospechosas recientes de security_events
       const { data: suspiciousData, count: suspiciousCount } = await supabase
-        .from('admin_access_log')
+        .from('security_events')
         .select('*', { count: 'exact' })
         .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
         .order('created_at', { ascending: false })
@@ -64,10 +64,10 @@ export const useModerationData = () => {
       const transformedActivities = suspiciousData?.map(log => ({
         id: log.id,
         user_id: log.user_id,
-        event_type: log.action,
-        description: `${log.action} on ${log.resource}`,
+        event_type: log.event_type,
+        description: log.description,
         created_at: log.created_at,
-        severity: 'info' as const
+        severity: log.severity as 'info' | 'warning' | 'high' | 'critical'
       })) || [];
 
       setActivities(transformedActivities);

@@ -19,6 +19,14 @@ interface Report {
   created_at: string;
   reporter_id?: string;
   reported_user_id?: string;
+  // Datos del contenido reportado
+  poll_title?: string;
+  poll_description?: string;
+  comment_content?: string;
+  // Datos del usuario reportado
+  reported_username?: string;
+  reported_user_email?: string;
+  reported_user_ban_count?: number;
 }
 
 export function ReportsPanel() {
@@ -32,7 +40,15 @@ export function ReportsPanel() {
     try {
       let query = supabase
         .from('content_reports')
-        .select('*')
+        .select(`
+          *,
+          polls:content_id (title, description),
+          comments:content_id (content),
+          reported_user:reported_user_id (
+            username,
+            email
+          )
+        `)
         .order('created_at', { ascending: false });
 
       if (status && status !== 'all') {
@@ -46,7 +62,31 @@ export function ReportsPanel() {
         return;
       }
 
-      setReports(data || []);
+      // Enriquecer datos con historial de bans
+      const enrichedReports = await Promise.all(
+        (data || []).map(async (report: any) => {
+          let banCount = 0;
+          if (report.reported_user_id) {
+            const { count } = await supabase
+              .from('user_ban_history')
+              .select('*', { count: 'exact', head: true })
+              .eq('user_id', report.reported_user_id);
+            banCount = count || 0;
+          }
+
+          return {
+            ...report,
+            poll_title: report.content_type === 'poll' ? report.polls?.title : undefined,
+            poll_description: report.content_type === 'poll' ? report.polls?.description : undefined,
+            comment_content: report.content_type === 'comment' ? report.comments?.content : undefined,
+            reported_username: report.reported_user?.username,
+            reported_user_email: report.reported_user?.email,
+            reported_user_ban_count: banCount
+          };
+        })
+      );
+
+      setReports(enrichedReports);
     } catch (error) {
       console.error('Error fetching reports:', error);
     } finally {
@@ -182,31 +222,105 @@ export function ReportsPanel() {
                         </span>
                       </div>
 
-                      <div className="space-y-2 mb-4">
-                        <p className="font-medium">Motivo: {report.report_reason}</p>
-                        {report.report_description && (
-                          <p className="text-sm text-muted-foreground">
-                            {report.report_description}
-                          </p>
+                      <div className="space-y-3 mb-4">
+                        <div>
+                          <p className="font-medium text-sm text-muted-foreground">Motivo del reporte:</p>
+                          <p className="font-semibold">{report.report_reason}</p>
+                          {report.report_description && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {report.report_description}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Contenido reportado */}
+                        {report.poll_title && (
+                          <div className="p-3 bg-secondary/30 rounded-lg">
+                            <p className="font-medium text-sm text-muted-foreground mb-1">Poll reportado:</p>
+                            <p className="font-semibold">{report.poll_title}</p>
+                            {report.poll_description && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {report.poll_description}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {report.comment_content && (
+                          <div className="p-3 bg-secondary/30 rounded-lg">
+                            <p className="font-medium text-sm text-muted-foreground mb-1">Comentario reportado:</p>
+                            <p className="text-sm">{report.comment_content}</p>
+                          </div>
+                        )}
+
+                        {/* Usuario reportado */}
+                        {report.reported_username && (
+                          <div className="p-3 bg-destructive/10 rounded-lg border border-destructive/20">
+                            <p className="font-medium text-sm text-muted-foreground mb-1">Usuario reportado:</p>
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-semibold">@{report.reported_username}</p>
+                                <p className="text-xs text-muted-foreground">{report.reported_user_email}</p>
+                              </div>
+                              {report.reported_user_ban_count !== undefined && report.reported_user_ban_count > 0 && (
+                                <Badge variant="destructive">
+                                  {report.reported_user_ban_count} ban{report.reported_user_ban_count > 1 ? 's' : ''} previo{report.reported_user_ban_count > 1 ? 's' : ''}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
                         )}
                       </div>
 
                       {report.status === 'pending' && (
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 flex-wrap">
                           <Button
                             size="sm"
                             variant="default"
                             onClick={() => updateReportStatus(report.id, 'resolved')}
                           >
-                            Resolver
+                            ✓ Resolver
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => updateReportStatus(report.id, 'dismissed')}
                           >
-                            Descartar
+                            ✗ Descartar
                           </Button>
+                          {report.content_id && (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={async () => {
+                                if (window.confirm('¿Eliminar este contenido?')) {
+                                  const table = report.content_type === 'poll' ? 'polls' : 'comments';
+                                  await supabase.from(table).delete().eq('id', report.content_id);
+                                  updateReportStatus(report.id, 'resolved', 'Contenido eliminado');
+                                }
+                              }}
+                            >
+                              🗑️ Eliminar Contenido
+                            </Button>
+                          )}
+                          {report.reported_user_id && (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={async () => {
+                                if (window.confirm('¿Suspender a este usuario temporalmente?')) {
+                                  await supabase.rpc('ban_user', {
+                                    target_user_id: report.reported_user_id,
+                                    ban_duration: 'temporary',
+                                    ban_reason: `Reportado: ${report.report_reason}`
+                                  });
+                                  updateReportStatus(report.id, 'resolved', 'Usuario suspendido');
+                                }
+                              }}
+                            >
+                              🚫 Suspender Usuario
+                            </Button>
+                          )}
                         </div>
                       )}
                     </CardContent>

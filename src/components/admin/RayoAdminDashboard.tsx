@@ -1,62 +1,14 @@
-import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Zap, Users, TrendingUp, Clock, Brain, Star, AlertTriangle } from 'lucide-react';
+import { Zap, Users, Clock, Star, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-
-interface RayoAnalytics {
-  totalRequests: number;
-  successRate: number;
-  avgResponseTime: number;
-  dailyUsage: { date: string; requests: number; users: number }[];
-  requestTypes: { type: string; count: number; percentage: number }[];
-  userEngagement: { plan: string; usage: number; color: string }[];
-  topUsers: { username: string; requests: number; plan: string }[];
-  errorLog: { time: string; error: string; user: string; type: string }[];
-}
+import { useRayoAnalytics } from '@/hooks/useRayoAnalytics';
 
 export const RayoAdminDashboard = () => {
   const { user, profile } = useAuth();
-  const [analytics, setAnalytics] = useState<RayoAnalytics>({
-    totalRequests: 15847,
-    successRate: 98.2,
-    avgResponseTime: 1.8,
-    dailyUsage: [
-      { date: '2024-01-15', requests: 234, users: 89 },
-      { date: '2024-01-16', requests: 456, users: 123 },
-      { date: '2024-01-17', requests: 389, users: 98 },
-      { date: '2024-01-18', requests: 567, users: 156 },
-      { date: '2024-01-19', requests: 445, users: 134 },
-      { date: '2024-01-20', requests: 623, users: 178 },
-      { date: '2024-01-21', requests: 701, users: 203 }
-    ],
-    requestTypes: [
-      { type: 'poll_suggestion', count: 6234, percentage: 39.3 },
-      { type: 'post_vote_insight', count: 5421, percentage: 34.2 },
-      { type: 'global_question', count: 2456, percentage: 15.5 },
-      { type: 'moderation', count: 1234, percentage: 7.8 },
-      { type: 'share_enhancement', count: 502, percentage: 3.2 }
-    ],
-    userEngagement: [
-      { plan: 'Free', usage: 8234, color: '#8B5CF6' },
-      { plan: 'Pro', usage: 7613, color: '#06B6D4' }
-    ],
-    topUsers: [
-      { username: 'pollmaster2024', requests: 234, plan: 'Pro' },
-      { username: 'trendwatcher', requests: 198, plan: 'Pro' },
-      { username: 'votefan', requests: 167, plan: 'Free' },
-      { username: 'questioneer', requests: 145, plan: 'Pro' },
-      { username: 'insightseeker', requests: 134, plan: 'Free' }
-    ],
-    errorLog: [
-      { time: '10:23', error: 'Rate limit exceeded', user: 'user123', type: 'warning' },
-      { time: '09:45', error: 'OpenAI API timeout', user: 'system', type: 'error' },
-      { time: '08:12', error: 'Invalid request format', user: 'user456', type: 'warning' }
-    ]
-  });
+  const { analytics, loading } = useRayoAnalytics();
 
   if (!user || !profile?.is_admin) {
     return (
@@ -66,6 +18,20 @@ export const RayoAdminDashboard = () => {
           <p className="text-muted-foreground">
             Solo administradores pueden acceder al dashboard de Rayo ⚡
           </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loading) {
+    return (
+      <Card className="glass-card">
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-24 bg-muted rounded"></div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     );
@@ -116,7 +82,7 @@ export const RayoAdminDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Active Users</p>
-                <p className="text-2xl font-bold">2,456</p>
+                <p className="text-2xl font-bold">{analytics.activeUsers}</p>
               </div>
               <Users className="w-8 h-8 text-primary" />
             </div>

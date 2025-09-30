@@ -61,6 +61,7 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { AdvancedUsersPanel } from './AdvancedUsersPanel';
+import { ModerationPanel } from './moderation/ModerationPanel';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useAdminUsers } from '@/hooks/useAdminUsers';
@@ -651,102 +652,7 @@ export const AdminPanel = () => {
         return <AdvancedUsersPanel />;
 
       case 'moderation':
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Centro de Moderación</h2>
-              <div className="flex items-center space-x-2">
-                <Search className="w-4 h-4" />
-                <Input
-                  placeholder="Buscar usuarios..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-64"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-2">
-                    <Flag className="w-5 h-5 text-warning" />
-                    <span className="text-sm font-medium">Reportes Pendientes</span>
-                  </div>
-                  <p className="text-3xl font-bold mt-2">{moderationStats.pendingReports}</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-2">
-                    <Ban className="w-5 h-5 text-destructive" />
-                    <span className="text-sm font-medium">Usuarios Baneados</span>
-                  </div>
-                  <p className="text-3xl font-bold mt-2">{moderationStats.bannedUsers}</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-2">
-                    <AlertTriangle className="w-5 h-5 text-accent" />
-                    <span className="text-sm font-medium">Actividad Sospechosa</span>
-                  </div>
-                  <p className="text-3xl font-bold mt-2">{moderationStats.suspiciousActivity}</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Acciones de Moderación</CardTitle>
-                <CardDescription>Herramientas avanzadas para gestión de contenido</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center space-x-2"
-                    disabled={moderationLoading}
-                  >
-                    <Ban className="w-4 h-4" />
-                    <span>Ban Temporal (24h)</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center space-x-2"
-                    disabled={moderationLoading}
-                  >
-                    <UserX className="w-4 h-4" />
-                    <span>Ban Permanente</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center space-x-2"
-                    onClick={() => {
-                      handleModerationAction('review_reports');
-                      setActiveSection('reports');
-                    }}
-                    disabled={moderationLoading}
-                  >
-                    <Flag className="w-4 h-4" />
-                    <span>Revisar Reportes</span>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center space-x-2"
-                    onClick={() => handleModerationAction('export_logs')}
-                    disabled={moderationLoading}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Exportar Logs</span>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        );
+        return <ModerationPanel />;
 
       case 'reports':
         return <ReportsPanel />;

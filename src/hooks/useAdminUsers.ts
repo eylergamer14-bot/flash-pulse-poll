@@ -159,12 +159,12 @@ export function useAdminUsers() {
     }
   };
 
-  const banUser = async (userId: string, duration: 'temporary' | 'permanent') => {
+  const banUser = async (userId: string, duration: 'temporary' | 'permanent', reason?: string) => {
     try {
       const { error } = await supabase.rpc('ban_user' as any, {
         target_user_id: userId,
         ban_duration: duration,
-        ban_reason: 'Banned by admin'
+        ban_reason: reason || 'Banned by admin'
       });
 
       if (error) throw error;

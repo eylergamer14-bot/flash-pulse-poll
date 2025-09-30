@@ -78,12 +78,6 @@ export const useMessages = (conversationId?: string) => {
     pollId?: string,
     imageUrl?: string
   ) => {
-    console.log('=== SEND MESSAGE HOOK ===');
-    console.log('user:', user);
-    console.log('recipientId:', recipientId);
-    console.log('content:', content);
-    console.log('type:', type);
-    
     // Enhanced validation
     if (!user) {
       console.error('User not authenticated in sendMessage');
@@ -113,14 +107,6 @@ export const useMessages = (conversationId?: string) => {
     }
 
     try {
-      console.log('Calling RPC send_message with validated params:', {
-        recipient_id: recipientId,
-        message_content: content.trim(),
-        msg_type: type,
-        poll_ref_id: pollId,
-        image_ref_url: imageUrl,
-      });
-      
       const { data, error } = await supabase.rpc('send_message', {
         recipient_id: recipientId,
         message_content: content.trim(),
@@ -128,8 +114,6 @@ export const useMessages = (conversationId?: string) => {
         poll_ref_id: pollId,
         image_ref_url: imageUrl,
       });
-
-      console.log('RPC response:', { data, error });
 
       if (error) {
         console.error('RPC error details:', {
@@ -154,13 +138,8 @@ export const useMessages = (conversationId?: string) => {
         
         throw new Error(errorMessage);
       }
-
-      console.log('Message sent successfully, message ID:', data);
       
       // The real-time subscription will handle adding the new message
-      // No need to refresh here as it will be added via real-time
-      console.log('Message will appear via real-time subscription');
-
       return data;
     } catch (err) {
       console.error('Error in sendMessage:', err);

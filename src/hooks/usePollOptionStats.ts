@@ -14,8 +14,6 @@ export const usePollOptionStats = (pollId?: string) => {
     queryFn: async () => {
       if (!pollId) return [];
 
-      console.log('📊 Fetching poll option stats for:', pollId);
-
       // Get all options for this poll
       const { data: options, error: optionsError } = await supabase
         .from('poll_options')
@@ -54,8 +52,6 @@ export const usePollOptionStats = (pollId?: string) => {
         votes: voteCounts.get(option.id) || 0,
         percentage: totalVotes > 0 ? ((voteCounts.get(option.id) || 0) / totalVotes) * 100 : 0
       })) || [];
-
-      console.log('📊 Poll option stats:', stats);
 
       return stats;
     },

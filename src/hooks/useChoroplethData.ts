@@ -73,8 +73,6 @@ export const useChoroplethData = (pollId?: string) => {
     queryFn: async () => {
       if (!pollId) return null;
 
-      console.log('🗺️ Fetching choropleth data for poll:', pollId);
-
       const { data, error } = await supabase
         .rpc('fn_poll_choropleth_geojson', { p_poll_id: pollId });
 
@@ -90,12 +88,6 @@ export const useChoroplethData = (pollId?: string) => {
         ...rawData,
         optionStats
       };
-      
-      console.log('🗺️ Choropleth data received:', {
-        worldFeatures: typedData?.world?.features?.length || 0,
-        usFeatures: typedData?.us?.features?.length || 0,
-        optionStats: optionStats.length
-      });
 
       return typedData;
     },

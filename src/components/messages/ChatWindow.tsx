@@ -89,21 +89,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('=== DEBUGGING MESSAGE SEND ===');
-    console.log('messageText:', messageText.trim());
-    console.log('sending:', sending);
-    console.log('user:', user);
-    console.log('recipientId:', recipientId);
-    console.log('conversationId:', conversationId);
-    console.log('messages length:', messages.length);
-    
     // Basic validation
     if (!messageText.trim() || sending || !user) {
-      console.log('Returning early due to validation:', {
-        hasText: !!messageText.trim(),
-        sending,
-        hasUser: !!user
-      });
       return;
     }
 
@@ -112,11 +99,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       (messages[0]?.sender_id === user.id ? messages[0]?.recipient_id : messages[0]?.sender_id) : 
       null);
 
-    console.log('targetRecipientId calculated:', targetRecipientId);
-
     // Validate recipient ID exists
     if (!targetRecipientId) {
-      console.log('No targetRecipientId found, cannot send message');
       toast({
         title: 'Error',
         description: 'No se puede determinar el destinatario del mensaje.',
@@ -138,7 +122,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
     // Validate that user is not trying to send to themselves
     if (targetRecipientId === user.id) {
-      console.log('User trying to send message to themselves');
       toast({
         title: 'Error',
         description: 'No puedes enviarte un mensaje a ti mismo.',
@@ -149,15 +132,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
     try {
       setSending(true);
-      console.log('Calling sendMessage with validated params:', {
-        recipientId: targetRecipientId,
-        content: messageText.trim(),
-        userAuthenticated: !!user,
-        userID: user.id
-      });
       
       const result = await sendMessage(targetRecipientId, messageText.trim());
-      console.log('sendMessage result:', result);
       
       // Clear message input on success
       setMessageText('');
@@ -168,7 +144,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       // If this was a new conversation and we got a result, trigger conversation creation callback
       if (!conversationId && result && onConversationCreated) {
         // Note: The onConversationCreated should be called by useMessages hook after refetch
-        console.log('New conversation should be created, waiting for refetch...');
       }
       
     } catch (error) {

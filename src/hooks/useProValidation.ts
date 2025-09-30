@@ -1,5 +1,6 @@
 import { useSubscription } from './useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 export interface ProValidationResult {
@@ -11,6 +12,7 @@ export interface ProValidationResult {
 export function useProValidation() {
   const { user } = useAuth();
   const { isPro, hasFeature, currentPlan } = useSubscription();
+  const navigate = useNavigate();
 
   const validateProAccess = (feature?: string): ProValidationResult => {
     if (!user) {
@@ -37,9 +39,7 @@ export function useProValidation() {
           description: 'Actualiza tu plan para acceder a todas las funciones premium',
           action: {
             label: 'Ver Planes',
-            onClick: () => {
-              window.location.href = '/subscription';
-            }
+            onClick: () => navigate('/subscription')
           }
         });
       }

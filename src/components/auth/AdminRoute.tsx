@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertCircle, Shield, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ interface AdminRouteProps {
 
 export const AdminRoute = ({ children }: AdminRouteProps) => {
   const { user, isAdmin, loading, checkAdminStatus } = useAuth();
+  const navigate = useNavigate();
   const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export const AdminRoute = ({ children }: AdminRouteProps) => {
           <p className="text-muted-foreground mb-4">
             Necesitas iniciar sesión para acceder al panel de administración
           </p>
-          <Button onClick={() => window.location.href = '/'}>
+          <Button onClick={() => navigate('/')}>
             Ir al Inicio
           </Button>
         </Card>
@@ -60,7 +62,7 @@ export const AdminRoute = ({ children }: AdminRouteProps) => {
           <p className="text-muted-foreground mb-4">
             No tienes permisos de administrador para acceder a esta sección
           </p>
-          <Button onClick={() => window.location.href = '/'}>
+          <Button onClick={() => navigate('/')}>
             Volver al Inicio
           </Button>
         </Card>

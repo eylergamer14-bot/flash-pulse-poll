@@ -508,10 +508,10 @@ function HomeContent() {
       case 'notifications':
         return renderNotifications();
       case 'admin':
-        // Redirect to dedicated admin route instead of rendering inline
+        // Redirect to dedicated admin route
         if (isAdmin) {
-          window.location.href = '/admin';
-          return renderFeed(); // Show feed while redirecting
+          navigate('/admin');
+          return renderFeed();
         }
         return renderFeed();
       default:

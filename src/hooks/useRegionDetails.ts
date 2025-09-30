@@ -27,8 +27,6 @@ export const useRegionDetails = (
     queryFn: async () => {
       if (!pollId || !regionCode) return null;
 
-      console.log('🔍 Fetching region details:', { pollId, regionCode, isUsState });
-
       const { data, error } = await supabase
         .rpc('fn_poll_region_details', {
           p_poll_id: pollId,
@@ -37,11 +35,10 @@ export const useRegionDetails = (
         });
 
       if (error) {
-        console.error('🔍 Error fetching region details:', error);
+        console.error('Error fetching region details:', error);
         throw error;
       }
 
-      console.log('🔍 Region details received:', data);
       return data as unknown as RegionDetails;
     },
     enabled: !!pollId && !!regionCode,

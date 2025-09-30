@@ -55,12 +55,9 @@ export const useConversations = () => {
       }
 
       if (!conversationsData) {
-        console.log('No conversations found');
         setConversations([]);
         return;
       }
-
-      console.log(`Found ${conversationsData.length} conversations`);
 
       // Process each conversation
       const processedConversations = await Promise.all(
@@ -143,7 +140,6 @@ export const useConversations = () => {
         })
       );
 
-      console.log(`Successfully processed ${processedConversations.length} conversations`);
       setConversations(processedConversations);
     } catch (err) {
       console.error('Error fetching conversations:', err);

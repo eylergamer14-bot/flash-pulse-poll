@@ -65,15 +65,6 @@ export const MapStatsPanel = ({ data, viewMode, optionStats, getOptionColor, isL
     [features]
   );
   
-  useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.log('📊 MapStatsPanel data:', { 
-        hasData: !!data, 
-        featuresCount: features.length,
-        viewMode 
-      });
-    }
-  }, [data, features.length, viewMode]);
   
   // ✅ NOW conditional returns are safe
   // Loading state

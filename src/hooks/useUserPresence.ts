@@ -156,8 +156,6 @@ export const useUserPresence = () => {
       return; // All IDs are cached
     }
     
-    console.log(`🔍 Fetching presence for ${uncachedIds.length} users (cached: ${userIds.length - uncachedIds.length})`);
-    
     // Add to cache
     uncachedIds.forEach(id => cachedUserIds.current.add(id));
     lastFetchTime.current = now;

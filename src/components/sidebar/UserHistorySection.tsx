@@ -14,9 +14,6 @@ export function UserHistorySection({ onShowHistory }: UserHistorySectionProps) {
   const { history, loading } = useUserHistory();
   const { user, isGuest } = useAuth();
 
-  // Debug logging
-  console.log('UserHistorySection - isGuest:', isGuest, 'user:', user);
-
   // Multiple security checks to ensure guest users see nothing
   if (isGuest || !user) {
     return null;

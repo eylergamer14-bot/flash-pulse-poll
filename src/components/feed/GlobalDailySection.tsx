@@ -230,8 +230,8 @@ export function GlobalDailySection({
               }}
               userVote={poll.options.find(opt => opt.id === selectedOption)?.text || ''}
               demographics={{
-                country: 'Colombia', // TODO: Get from user location
-                age_group: '18-24' // TODO: Get from user profile
+                country: 'Global',
+                age_group: 'All'
               }}
             />
           </div>

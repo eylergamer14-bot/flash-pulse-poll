@@ -7,8 +7,6 @@ export const usePublicMapboxToken = () => {
 
   const fetchMapboxToken = async () => {
     try {
-      console.log('🗺️ Fetching Mapbox token for user...');
-      
       const { data, error } = await supabase
         .from('app_settings')
         .select('setting_value')
@@ -21,11 +19,6 @@ export const usePublicMapboxToken = () => {
       } else {
         const rawToken = data?.setting_value;
         const token = typeof rawToken === 'string' ? rawToken : '';
-        console.log('🗺️ Mapbox token fetched successfully:', {
-          tokenExists: Boolean(token),
-          tokenLength: token?.length || 0,
-          tokenPreview: token ? `${token.substring(0, 10)}...` : 'No token'
-        });
         setMapboxToken(token);
       }
     } catch (error) {

@@ -45,7 +45,6 @@ export function usePolls() {
       };
     } catch (error) {
       // Silent fail - location is optional
-      console.log('Optional location capture failed:', error);
       return null;
     }
   };

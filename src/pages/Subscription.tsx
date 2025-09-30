@@ -56,7 +56,7 @@ const Subscription = () => {
       const { payment_url } = response.data;
       
       if (payment_url) {
-        // Redirect to Wompi payment page
+        // Redirect to external Wompi payment page
         window.location.href = payment_url;
       } else {
         throw new Error("No se pudo crear el enlace de pago");

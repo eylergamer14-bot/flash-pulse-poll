@@ -81,7 +81,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       );
 
       map.current.on('load', () => {
-        console.log('🗺️ Map loaded successfully');
+        // Map loaded successfully
       });
 
     } catch (error) {
@@ -299,8 +299,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         const props = e.features[0].properties;
         const regionCode = props?.region_code;
         const isUsState = viewMode === 'us';
-        
-        console.log('🗺️ Region clicked:', { regionCode, isUsState });
         
         setSelectedRegion({ code: regionCode, isUsState });
         setModalOpen(true);

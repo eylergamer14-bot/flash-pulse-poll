@@ -39,6 +39,7 @@ export async function analyzeTrends(apiKey: string, data: any) {
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 1000,
+          responseMimeType: "application/json"
         }
       }),
     }
@@ -51,7 +52,24 @@ export async function analyzeTrends(apiKey: string, data: any) {
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  console.log('📊 Gemini Response (analyzeTrends):', JSON.stringify(result, null, 2));
+  
+  // Validación robusta
+  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
+    console.error('❌ Invalid response structure:', result);
+    throw new Error('Invalid response from Gemini API');
+  }
+
+  const rawText = result.candidates[0].content.parts[0].text;
+  console.log('📝 Raw text to parse:', rawText);
+
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('❌ JSON Parse Error:', error);
+    console.error('Raw text that failed to parse:', rawText);
+    throw new Error('Failed to parse Gemini response as JSON');
+  }
 }
 
 export async function optimizeTiming(apiKey: string, data: any) {
@@ -96,6 +114,7 @@ export async function optimizeTiming(apiKey: string, data: any) {
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 600,
+          responseMimeType: "application/json"
         }
       }),
     }
@@ -108,7 +127,24 @@ export async function optimizeTiming(apiKey: string, data: any) {
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  console.log('⏰ Gemini Response (optimizeTiming):', JSON.stringify(result, null, 2));
+  
+  // Validación robusta
+  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
+    console.error('❌ Invalid response structure:', result);
+    throw new Error('Invalid response from Gemini API');
+  }
+
+  const rawText = result.candidates[0].content.parts[0].text;
+  console.log('📝 Raw text to parse:', rawText);
+
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('❌ JSON Parse Error:', error);
+    console.error('Raw text that failed to parse:', rawText);
+    throw new Error('Failed to parse Gemini response as JSON');
+  }
 }
 
 export async function analyzeAudience(apiKey: string, data: any) {
@@ -150,6 +186,7 @@ export async function analyzeAudience(apiKey: string, data: any) {
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 800,
+          responseMimeType: "application/json"
         }
       }),
     }
@@ -162,7 +199,24 @@ export async function analyzeAudience(apiKey: string, data: any) {
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  console.log('👥 Gemini Response (analyzeAudience):', JSON.stringify(result, null, 2));
+  
+  // Validación robusta
+  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
+    console.error('❌ Invalid response structure:', result);
+    throw new Error('Invalid response from Gemini API');
+  }
+
+  const rawText = result.candidates[0].content.parts[0].text;
+  console.log('📝 Raw text to parse:', rawText);
+
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('❌ JSON Parse Error:', error);
+    console.error('Raw text that failed to parse:', rawText);
+    throw new Error('Failed to parse Gemini response as JSON');
+  }
 }
 
 export async function predictPopularity(apiKey: string, data: any) {
@@ -217,6 +271,7 @@ export async function predictPopularity(apiKey: string, data: any) {
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 700,
+          responseMimeType: "application/json"
         }
       }),
     }
@@ -229,7 +284,24 @@ export async function predictPopularity(apiKey: string, data: any) {
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  console.log('🔮 Gemini Response (predictPopularity):', JSON.stringify(result, null, 2));
+  
+  // Validación robusta
+  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
+    console.error('❌ Invalid response structure:', result);
+    throw new Error('Invalid response from Gemini API');
+  }
+
+  const rawText = result.candidates[0].content.parts[0].text;
+  console.log('📝 Raw text to parse:', rawText);
+
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('❌ JSON Parse Error:', error);
+    console.error('Raw text that failed to parse:', rawText);
+    throw new Error('Failed to parse Gemini response as JSON');
+  }
 }
 
 export async function optimizeContent(apiKey: string, data: any) {
@@ -285,6 +357,7 @@ export async function optimizeContent(apiKey: string, data: any) {
         generationConfig: {
           temperature: 0.8,
           maxOutputTokens: 900,
+          responseMimeType: "application/json"
         }
       }),
     }
@@ -297,5 +370,22 @@ export async function optimizeContent(apiKey: string, data: any) {
   }
 
   const result = await response.json();
-  return JSON.parse(result.candidates[0].content.parts[0].text);
+  console.log('✨ Gemini Response (optimizeContent):', JSON.stringify(result, null, 2));
+  
+  // Validación robusta
+  if (!result.candidates?.[0]?.content?.parts?.[0]?.text) {
+    console.error('❌ Invalid response structure:', result);
+    throw new Error('Invalid response from Gemini API');
+  }
+
+  const rawText = result.candidates[0].content.parts[0].text;
+  console.log('📝 Raw text to parse:', rawText);
+
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('❌ JSON Parse Error:', error);
+    console.error('Raw text that failed to parse:', rawText);
+    throw new Error('Failed to parse Gemini response as JSON');
+  }
 }

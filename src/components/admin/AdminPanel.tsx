@@ -24,6 +24,10 @@ import { PerformanceDashboard } from './PerformanceDashboard';
 import { ReportsPanel } from './ReportsPanel';
 import BackupsPanel from './BackupsPanel';
 import { CampaignsPanel } from './CampaignsPanel';
+import { ContentManagementPanel } from './ContentManagementPanel';
+import { ConversionDashboard } from './ConversionDashboard';
+import { EdgeFunctionsPanel } from './EdgeFunctionsPanel';
+import { GeographicalAnalytics } from './GeographicalAnalytics';
 import { 
   Shield, 
   Users, 
@@ -50,7 +54,10 @@ import {
   Monitor,
   MessageSquare,
   Database,
-  Bell
+  Bell,
+  MapPin,
+  Zap,
+  Package
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { AdvancedUsersPanel } from './AdvancedUsersPanel';
@@ -227,8 +234,11 @@ export const AdminPanel = () => {
     {
       group: "Análisis",
       items: [
+        { id: "rayo-ai", label: "Rayo AI", icon: Activity },
         { id: "user-metrics", label: "Métricas Usuarios", icon: Users },
         { id: "analytics", label: "Analytics", icon: BarChart3 },
+        { id: "conversion", label: "Conversión", icon: TrendingUp },
+        { id: "geographical", label: "Geográfico", icon: MapPin },
         { id: "reports", label: "Reportes", icon: FileText },
         { id: "monitoring", label: "Monitoreo", icon: Monitor },
         { id: "audit", label: "Auditoría", icon: Shield },
@@ -247,6 +257,7 @@ export const AdminPanel = () => {
     {
       group: "Contenido",
       items: [
+        { id: "content", label: "Gestión Contenido", icon: Package },
         { id: "global-poll", label: "Poll Global", icon: Globe },
         { id: "campaigns", label: "Comunicaciones", icon: MessageSquare },
       ]
@@ -254,6 +265,7 @@ export const AdminPanel = () => {
     {
       group: "Sistema",
       items: [
+        { id: "edge-functions", label: "Edge Functions", icon: Zap },
         { id: "notifications", label: "Notificaciones", icon: Bell },
         { id: "backups", label: "Backups", icon: Database },
         { id: "settings", label: "Configuración", icon: Settings },
@@ -617,8 +629,23 @@ export const AdminPanel = () => {
           </div>
         );
 
+      case 'rayo-ai':
+        return <RayoAdminDashboard />;
+
       case 'user-metrics':
         return <UserMetricsDashboard />;
+
+      case 'conversion':
+        return <ConversionDashboard />;
+
+      case 'geographical':
+        return <GeographicalAnalytics />;
+
+      case 'content':
+        return <ContentManagementPanel />;
+
+      case 'edge-functions':
+        return <EdgeFunctionsPanel />;
 
       case 'users':
         return <AdvancedUsersPanel />;

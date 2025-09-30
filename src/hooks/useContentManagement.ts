@@ -49,7 +49,7 @@ export const useContentManagement = () => {
         .from('polls')
         .select(`
           id, title, type, category, votes_count, is_active, created_at, user_id,
-          creator:profiles!user_id(username, display_name)
+          creator:profiles!fk_polls_user(username, display_name)
         `)
         .eq('is_global', false)
         .order('created_at', { ascending: false })
@@ -107,8 +107,8 @@ export const useContentManagement = () => {
         .from('comments')
         .select(`
           id, content, created_at, user_id, poll_id, likes_count,
-          author:profiles!user_id(username, display_name),
-          poll:polls!poll_id(title)
+          author:profiles!fk_comments_user(username, display_name),
+          poll:polls!fk_comments_poll(title)
         `)
         .order('created_at', { ascending: false })
         .limit(100);

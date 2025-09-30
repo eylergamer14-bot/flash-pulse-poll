@@ -1,0 +1,1 @@
+SELECT recalculate_poll_counts();

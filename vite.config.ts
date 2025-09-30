@@ -25,23 +25,12 @@ export default defineConfig(({ mode }) => ({
           // Heavy features
           'mapbox': ['mapbox-gl'],
           'charts': ['recharts'],
-          // Admin panel (lazy loaded)
-          'admin': [
-            './src/components/admin/AdminPanel.tsx',
-            './src/components/admin/RayoAdminDashboard.tsx'
-          ]
         }
       }
     },
     chunkSizeWarningLimit: 1000,
     // Optimize for mobile
     target: 'es2015',
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: mode === 'production',
-        drop_debugger: mode === 'production'
-      }
-    }
+    minify: 'esbuild', // Using default esbuild (faster and included)
   }
 }));

@@ -73,12 +73,20 @@ export const useChoroplethData = (pollId?: string) => {
       const typedData = data as unknown as ChoroplethData;
       
       if (import.meta.env.DEV) {
+        const worldCount = typedData?.world?.features?.length || 0;
+        const usCount = typedData?.us?.features?.length || 0;
+        
         console.log('🗺️ useChoroplethData: Final choropleth data:', { 
-          worldFeatures: typedData?.world?.features?.length || 0,
-          usFeatures: typedData?.us?.features?.length || 0,
+          worldFeatures: worldCount,
+          usFeatures: usCount,
           sampleWorldFeature: typedData?.world?.features?.[0]?.properties,
           sampleUsFeature: typedData?.us?.features?.[0]?.properties
         });
+        
+        // Log when no data is returned
+        if (worldCount === 0 && usCount === 0) {
+          console.log(`🗺️ No choropleth data for pollId ${pollId}`);
+        }
       }
       
       return typedData;

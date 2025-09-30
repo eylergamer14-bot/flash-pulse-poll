@@ -47,6 +47,14 @@ export const PollOptionsPanel = ({ pollOptions, getOptionColor, isLoading }: Pol
             No hay datos disponibles
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-lg mb-2">⚠️</p>
+            <p className="text-sm text-muted-foreground">
+              No hay datos aún para esta encuesta.
+            </p>
+          </div>
+        </CardContent>
       </Card>
     );
   }

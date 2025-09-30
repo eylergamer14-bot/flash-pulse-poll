@@ -137,8 +137,18 @@ export const useMapData = (explicitPollId?: string, viewMode?: 'world' | 'us'): 
         usFeatures,
         error: error?.message || null
       });
+      
+      // Log when fetching data for a specific pollId
+      if (pollId && (optionsLoading || dataLoading)) {
+        console.log('🗺️ Fetching map data for pollId:', pollId);
+      }
+      
+      // Log when no data is returned
+      if (pollId && !optionsLoading && !dataLoading && status === 'no-poll') {
+        console.log(`🗺️ No data for pollId ${pollId}`);
+      }
     }
-  }, [status, pollId, pollIdStatus, pollOptions, worldFeatures, usFeatures, error]);
+  }, [status, pollId, pollIdStatus, pollOptions, worldFeatures, usFeatures, error, optionsLoading, dataLoading]);
 
   // Refetch function
   const refetch = () => {

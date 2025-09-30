@@ -97,12 +97,17 @@ export const MapStatsPanel = ({ data, viewMode, optionStats, getOptionColor, isL
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Estadísticas</CardTitle>
+          <CardTitle className="text-lg">
+            {viewMode === 'world' ? '🌍 Estadísticas Mundiales' : '🇺🇸 Estadísticas USA'}
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Sin datos para esta encuesta en este modo
-          </p>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-lg mb-2">⚠️</p>
+            <p className="text-sm text-muted-foreground">
+              No hay datos aún para esta encuesta.
+            </p>
+          </div>
         </CardContent>
       </Card>
     );

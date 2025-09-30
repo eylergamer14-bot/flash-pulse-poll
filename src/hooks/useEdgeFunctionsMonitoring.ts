@@ -107,7 +107,7 @@ export const useEdgeFunctionsMonitoring = () => {
         errorRate: Math.round((performanceByType[type].errors / performanceByType[type].totalCalls) * 100)
       }));
 
-      // Calculate costs (OpenAI tokens)
+      // Calculate costs (Gemini tokens)
       const { data: monthlyLogs } = await supabase
         .from('rayo_ai_logs')
         .select('tokens_used')

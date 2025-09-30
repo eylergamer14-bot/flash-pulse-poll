@@ -91,31 +91,31 @@ serve(async (req) => {
       case 'share_enhancement':
         result = await enhanceShareText(data);
         break;
-      // Advanced features still using OpenAI (can be migrated later)
+      // Advanced features using Gemini
       case 'trend_analysis':
-        const openAIApiKey1 = Deno.env.get('OPENAI_API_KEY');
-        if (!openAIApiKey1) throw new Error('OpenAI API key not configured for advanced features');
-        result = await analyzeTrends(openAIApiKey1, data);
+        const geminiApiKey1 = Deno.env.get('GOOGLE_AI_API_KEY');
+        if (!geminiApiKey1) throw new Error('Google AI API key not configured for advanced features');
+        result = await analyzeTrends(geminiApiKey1, data);
         break;
       case 'timing_optimization':
-        const openAIApiKey2 = Deno.env.get('OPENAI_API_KEY');
-        if (!openAIApiKey2) throw new Error('OpenAI API key not configured for advanced features');
-        result = await optimizeTiming(openAIApiKey2, data);
+        const geminiApiKey2 = Deno.env.get('GOOGLE_AI_API_KEY');
+        if (!geminiApiKey2) throw new Error('Google AI API key not configured for advanced features');
+        result = await optimizeTiming(geminiApiKey2, data);
         break;
       case 'audience_analysis':
-        const openAIApiKey3 = Deno.env.get('OPENAI_API_KEY');
-        if (!openAIApiKey3) throw new Error('OpenAI API key not configured for advanced features');
-        result = await analyzeAudience(openAIApiKey3, data);
+        const geminiApiKey3 = Deno.env.get('GOOGLE_AI_API_KEY');
+        if (!geminiApiKey3) throw new Error('Google AI API key not configured for advanced features');
+        result = await analyzeAudience(geminiApiKey3, data);
         break;
       case 'popularity_prediction':
-        const openAIApiKey4 = Deno.env.get('OPENAI_API_KEY');
-        if (!openAIApiKey4) throw new Error('OpenAI API key not configured for advanced features');
-        result = await predictPopularity(openAIApiKey4, data);
+        const geminiApiKey4 = Deno.env.get('GOOGLE_AI_API_KEY');
+        if (!geminiApiKey4) throw new Error('Google AI API key not configured for advanced features');
+        result = await predictPopularity(geminiApiKey4, data);
         break;
       case 'content_optimization':
-        const openAIApiKey5 = Deno.env.get('OPENAI_API_KEY');
-        if (!openAIApiKey5) throw new Error('OpenAI API key not configured for advanced features');
-        result = await optimizeContent(openAIApiKey5, data);
+        const geminiApiKey5 = Deno.env.get('GOOGLE_AI_API_KEY');
+        if (!geminiApiKey5) throw new Error('Google AI API key not configured for advanced features');
+        result = await optimizeContent(geminiApiKey5, data);
         break;
       default:
         throw new Error(`Invalid request type: ${type}`);

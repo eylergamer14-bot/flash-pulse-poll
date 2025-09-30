@@ -92,22 +92,38 @@ Formato de respuesta JSON:
             if (done) break;
 
             buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
 
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) continue;
+            // Regex para extraer objetos JSON completos
+            const jsonRegex = /\{(?:[^{}]|(?:\{[^{}]*\}))*\}/g;
+            let match;
+            let lastIndex = 0;
 
+            while ((match = jsonRegex.exec(buffer)) !== null) {
               try {
-                const json = JSON.parse(trimmed);
+                const json = JSON.parse(match[0]);
                 const content = json.candidates?.[0]?.content?.parts?.[0]?.text;
+                
                 if (content) {
+                  console.log('✅ Token received from Gemini');
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ token: content })}\n\n`));
                 }
+                
+                lastIndex = match.index + match[0].length;
               } catch (e) {
-                console.error('Parse error:', e);
+                // Ignorar errores de objetos JSON mal formados
+                console.error('JSON parse error (ignorando):', e);
               }
+            }
+
+            // Mantener solo la parte no procesada del buffer
+            if (lastIndex > 0) {
+              buffer = buffer.slice(lastIndex);
+            }
+            
+            // Si el buffer es muy grande sin matches, limpiarlo para evitar memory leaks
+            if (buffer.length > 5000) {
+              console.warn('Buffer muy grande, limpiando...');
+              buffer = buffer.slice(-1000);
             }
           }
 

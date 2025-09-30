@@ -26,10 +26,22 @@ export interface Message {
 }
 
 export const useMessages = (conversationId?: string) => {
+  const { user, isGuest } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user } = useAuth();
+
+  // Return empty state immediately for guest users
+  if (isGuest) {
+    return {
+      messages: [],
+      loading: false,
+      error: null,
+      sendMessage: async () => {},
+      loadMoreMessages: async () => {},
+      refetch: async () => {}
+    };
+  }
 
   const fetchMessages = async () => {
     if (!conversationId || !user) return;

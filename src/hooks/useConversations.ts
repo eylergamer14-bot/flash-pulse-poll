@@ -28,11 +28,23 @@ export interface Conversation {
 }
 
 export const useConversations = () => {
+  const { user, isGuest } = useAuth();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user } = useAuth();
   const fetchingRef = useRef(false);
+
+  // Return empty state immediately for guest users
+  if (isGuest) {
+    return {
+      conversations: [],
+      loading: false,
+      error: null,
+      refetch: async () => {},
+      getUnreadCount: () => 0,
+      markAsRead: async () => {}
+    };
+  }
 
   const fetchConversations = useRef(async () => {
     if (!user || fetchingRef.current) return;

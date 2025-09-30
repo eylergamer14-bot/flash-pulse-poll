@@ -6,6 +6,7 @@ import { ConversationsList } from './ConversationsList';
 import { ChatWindow } from './ChatWindow';
 import { useConversations } from '@/hooks/useConversations';
 import { usePresence } from '@/contexts/PresenceContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface MessagesModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
   initialConversationId,
   initialRecipientId,
 }) => {
+  const { isGuest } = useAuth();
   const [selectedConversationId, setSelectedConversationId] = useState<string | undefined>(
     initialConversationId
   );
@@ -88,12 +90,28 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
             }
           </DialogTitle>
           <DialogDescription id="messages-modal-description">
-            Visualiza y administra tus conversaciones, envía mensajes y mantente conectado
+            {isGuest 
+              ? 'Debes registrarte para usar la función de mensajería' 
+              : 'Visualiza y administra tus conversaciones, envía mensajes y mantente conectado'
+            }
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden">
-          {selectedConversationId || recipientId ? (
+          {isGuest ? (
+            <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-4">
+              <MessageCircle className="h-16 w-16 text-muted-foreground" />
+              <div>
+                <h3 className="text-lg font-semibold mb-2">Mensajería no disponible</h3>
+                <p className="text-muted-foreground">
+                  Debes crear una cuenta para poder enviar y recibir mensajes con otros usuarios.
+                </p>
+              </div>
+              <Button onClick={onClose} variant="default">
+                Entendido
+              </Button>
+            </div>
+          ) : selectedConversationId || recipientId ? (
             <ChatWindow 
               conversationId={selectedConversationId}
               recipientId={recipientId}

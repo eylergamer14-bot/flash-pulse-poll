@@ -122,7 +122,7 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
                 className="pl-9"
               />
             </div>
-            <Select value={levelFilter} onValueChange={setLevelFilter}>
+            <Select value={levelFilter || undefined} onValueChange={setLevelFilter}>
               <SelectTrigger className="w-full sm:w-40">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="All levels" />
@@ -136,7 +136,7 @@ export function SystemLogs({ logs, onRefreshLogs }: SystemLogsProps) {
                 <SelectItem value="debug">Debug</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={sourceFilter} onValueChange={setSourceFilter}>
+            <Select value={sourceFilter || undefined} onValueChange={setSourceFilter}>
               <SelectTrigger className="w-full sm:w-40">
                 <SelectValue placeholder="All sources" />
               </SelectTrigger>

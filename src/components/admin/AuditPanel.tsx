@@ -193,7 +193,7 @@ export function AuditPanel() {
 
           {/* Filters */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Select value={actionFilter} onValueChange={setActionFilter}>
+            <Select value={actionFilter || undefined} onValueChange={setActionFilter}>
               <SelectTrigger>
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Tipo de acción" />
@@ -208,7 +208,7 @@ export function AuditPanel() {
               </SelectContent>
             </Select>
 
-            <Select value={riskFilter} onValueChange={setRiskFilter}>
+            <Select value={riskFilter || undefined} onValueChange={setRiskFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="Nivel de riesgo" />
               </SelectTrigger>

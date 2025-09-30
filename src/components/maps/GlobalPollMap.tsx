@@ -5,6 +5,7 @@ import { PollOptionsPanel } from './PollOptionsPanel';
 import { MapStatsPanel } from './MapStatsPanel';
 import { RegionDetailsModal } from './RegionDetailsModal';
 import { useChoroplethData } from '@/hooks/useChoroplethData';
+import { usePollOptionStats } from '@/hooks/usePollOptionStats';
 import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -35,11 +36,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
 
   const { mapboxToken, isMapboxConfigured, loading: tokenLoading } = useMapboxToken();
   const { data: choroplethData, isLoading: dataLoading, error } = useChoroplethData(pollId);
-
-  // Extract poll options with stats from unified data
-  const pollOptions = useMemo(() => {
-    return choroplethData?.optionStats || [];
-  }, [choroplethData?.optionStats]);
+  const { data: pollOptions = [], isLoading: optionsLoading } = usePollOptionStats(pollId);
 
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);
@@ -374,8 +371,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   const worldFeatures = choroplethData?.world?.features?.length || 0;
   const usFeatures = choroplethData?.us?.features?.length || 0;
   const hasData = worldFeatures > 0 || usFeatures > 0;
-  const isMapReady = !tokenLoading && !dataLoading && isMapboxConfigured && !!pollId;
-  const isLoading = tokenLoading || dataLoading;
+  const isLoading = tokenLoading || dataLoading || optionsLoading;
 
   return (
     <div className="space-y-4">
@@ -403,18 +399,15 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         {/* Map canvas - conditional rendering */}
         <div className="lg:col-span-3">
-          {!isMapReady || !hasData ? (
-            <div className="space-y-4">
-              {!hasData && !dataLoading && (
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
-                    No hay datos geográficos disponibles para esta encuesta.
-                  </AlertDescription>
-                </Alert>
-              )}
-              <Skeleton className="h-[600px] w-full rounded-lg" />
-            </div>
+          {!isMapboxConfigured || tokenLoading ? (
+            <Skeleton className="h-[600px] w-full rounded-lg" />
+          ) : !hasData && !dataLoading ? (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                No hay datos geográficos disponibles para esta encuesta.
+              </AlertDescription>
+            </Alert>
           ) : (
             <div 
               ref={mapContainer} 

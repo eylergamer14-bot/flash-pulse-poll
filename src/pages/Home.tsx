@@ -586,13 +586,7 @@ function HomeContent() {
                   ? 'max-h-[calc(100vh-var(--header-height)-5rem)] pb-4' 
                   : 'max-h-[calc(100vh-var(--header-height))]'
               } overflow-y-auto px-4 py-6`}>
-                <Suspense fallback={
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  </div>
-                }>
-                  {renderMainContent()}
-                </Suspense>
+                {renderMainContent()}
                 
                 {/* Legal Footer - positioned at bottom of main content */}
                 <LegalFooter className="hidden lg:block mt-8" variant="minimal" />

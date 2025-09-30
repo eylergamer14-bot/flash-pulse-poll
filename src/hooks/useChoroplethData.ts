@@ -33,39 +33,7 @@ export interface PollOptionStat {
 export interface ChoroplethData {
   world: ChoroplethCollection;
   us: ChoroplethCollection;
-  optionStats: PollOptionStat[];
 }
-
-const calculateOptionStats = (data: { world: ChoroplethCollection; us: ChoroplethCollection }): PollOptionStat[] => {
-  const voteCounts = new Map<string, { votes: number; text: string }>();
-  let totalVotes = 0;
-  
-  // Sum votes from all regions (world + US)
-  const allFeatures = [...(data.world?.features || []), ...(data.us?.features || [])];
-  
-  allFeatures.forEach(feature => {
-    const winnerId = feature.properties.winner_option_id;
-    const winnerText = feature.properties.winner_option_text;
-    const votes = feature.properties.winner_votes || 0;
-    
-    const current = voteCounts.get(winnerId) || { votes: 0, text: winnerText };
-    voteCounts.set(winnerId, { 
-      votes: current.votes + votes, 
-      text: winnerText 
-    });
-    totalVotes += votes;
-  });
-  
-  // Convert to array with percentages
-  return Array.from(voteCounts.entries())
-    .map(([id, { votes, text }]) => ({
-      id,
-      text,
-      votes,
-      percentage: totalVotes > 0 ? (votes / totalVotes) * 100 : 0
-    }))
-    .sort((a, b) => b.votes - a.votes);
-};
 
 export const useChoroplethData = (pollId?: string) => {
   return useQuery({
@@ -81,14 +49,7 @@ export const useChoroplethData = (pollId?: string) => {
         throw error;
       }
 
-      const rawData = data as unknown as { world: ChoroplethCollection; us: ChoroplethCollection };
-      const optionStats = calculateOptionStats(rawData);
-      
-      const typedData: ChoroplethData = {
-        ...rawData,
-        optionStats
-      };
-
+      const typedData = data as unknown as ChoroplethData;
       return typedData;
     },
     enabled: !!pollId,

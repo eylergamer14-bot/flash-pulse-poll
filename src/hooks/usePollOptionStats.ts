@@ -12,8 +12,15 @@ export const usePollOptionStats = (pollId?: string) => {
   return useQuery({
     queryKey: ['poll-option-stats', pollId],
     queryFn: async () => {
-      if (!pollId) return [];
+      console.log('📊 usePollOptionStats queryFn START:', { pollId, enabled: !!pollId });
+      
+      if (!pollId) {
+        console.log('📊 usePollOptionStats: No pollId provided, returning empty array');
+        return [];
+      }
 
+      console.log('📊 usePollOptionStats: Fetching options for poll:', pollId);
+      
       // Get all options for this poll
       const { data: options, error: optionsError } = await supabase
         .from('poll_options')
@@ -26,6 +33,13 @@ export const usePollOptionStats = (pollId?: string) => {
         throw optionsError;
       }
 
+      console.log('📊 usePollOptionStats: Options fetched successfully:', { 
+        count: options?.length || 0, 
+        options: options?.map(o => ({ id: o.id, text: o.text })) 
+      });
+
+      console.log('📊 usePollOptionStats: Fetching votes for poll:', pollId);
+
       // Get vote counts for each option
       const { data: votes, error: votesError } = await supabase
         .from('votes')
@@ -36,6 +50,11 @@ export const usePollOptionStats = (pollId?: string) => {
         console.error('📊 Error fetching votes:', votesError);
         throw votesError;
       }
+
+      console.log('📊 usePollOptionStats: Votes fetched successfully:', { 
+        count: votes?.length || 0,
+        sampleVotes: votes?.slice(0, 3) 
+      });
 
       // Calculate statistics
       const totalVotes = votes?.length || 0;
@@ -52,6 +71,12 @@ export const usePollOptionStats = (pollId?: string) => {
         votes: voteCounts.get(option.id) || 0,
         percentage: totalVotes > 0 ? ((voteCounts.get(option.id) || 0) / totalVotes) * 100 : 0
       })) || [];
+
+      console.log('📊 usePollOptionStats: Final stats calculated:', { 
+        totalVotes, 
+        statsCount: stats.length,
+        stats: stats.map(s => ({ id: s.id, text: s.text, votes: s.votes, percentage: s.percentage }))
+      });
 
       return stats;
     },

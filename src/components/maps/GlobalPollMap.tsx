@@ -40,6 +40,21 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     console.log('🗺️ GlobalPollMap pollId changed:', { pollId, hasPollId: !!pollId });
   }, [pollId]);
 
+  // 🔍 DEBUG: Monitor hook states
+  useEffect(() => {
+    console.log('🗺️ GlobalPollMap hook states:', {
+      pollId,
+      dataLoading,
+      optionsLoading,
+      tokenLoading,
+      error: error?.message || null,
+      pollOptionsCount: pollOptions?.length || 0,
+      choroplethDataExists: !!choroplethData,
+      worldFeatures: choroplethData?.world?.features?.length || 0,
+      usFeatures: choroplethData?.us?.features?.length || 0
+    });
+  }, [pollId, dataLoading, optionsLoading, tokenLoading, error, pollOptions, choroplethData]);
+
   const getOptionColor = useCallback((optionId: string) => {
     const index = pollOptions.findIndex(opt => opt.id === optionId);
     return OPTION_COLORS[index % OPTION_COLORS.length];

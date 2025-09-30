@@ -39,7 +39,14 @@ export const useChoroplethData = (pollId?: string) => {
   return useQuery({
     queryKey: ['choropleth', pollId],
     queryFn: async () => {
-      if (!pollId) return null;
+      console.log('🗺️ useChoroplethData queryFn START:', { pollId, enabled: !!pollId });
+      
+      if (!pollId) {
+        console.log('🗺️ useChoroplethData: No pollId provided, returning null');
+        return null;
+      }
+
+      console.log('🗺️ useChoroplethData: Calling RPC fn_poll_choropleth_geojson with pollId:', pollId);
 
       const { data, error } = await supabase
         .rpc('fn_poll_choropleth_geojson', { p_poll_id: pollId });
@@ -49,7 +56,21 @@ export const useChoroplethData = (pollId?: string) => {
         throw error;
       }
 
+      console.log('🗺️ useChoroplethData: RPC call successful, processing data:', { 
+        hasData: !!data,
+        dataType: typeof data,
+        dataKeys: data ? Object.keys(data) : null
+      });
+
       const typedData = data as unknown as ChoroplethData;
+      
+      console.log('🗺️ useChoroplethData: Final choropleth data:', { 
+        worldFeatures: typedData?.world?.features?.length || 0,
+        usFeatures: typedData?.us?.features?.length || 0,
+        sampleWorldFeature: typedData?.world?.features?.[0]?.properties,
+        sampleUsFeature: typedData?.us?.features?.[0]?.properties
+      });
+      
       return typedData;
     },
     enabled: !!pollId,

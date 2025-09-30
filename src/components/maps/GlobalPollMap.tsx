@@ -1,3 +1,4 @@
+// GlobalPollMap component - Displays interactive choropleth map
 import { useEffect, useRef, useState, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';

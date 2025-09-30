@@ -228,7 +228,7 @@ export function BulkActionsModal({
           <div className="space-y-4">
             <div>
               <Label htmlFor="action">Acción a realizar</Label>
-              <Select value={action} onValueChange={setAction}>
+              <Select value={action || undefined} onValueChange={setAction}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecciona una acción" />
                 </SelectTrigger>
@@ -265,7 +265,7 @@ export function BulkActionsModal({
             {action === 'role' && (
               <div>
                 <Label htmlFor="role">Rol a asignar</Label>
-                <Select value={role} onValueChange={setRole}>
+                <Select value={role || undefined} onValueChange={setRole}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecciona un rol" />
                   </SelectTrigger>

@@ -223,7 +223,7 @@ export const CampaignsPanel = () => {
                       <div>
                         <Label htmlFor="template">Plantilla</Label>
                         <Select
-                          value={campaignForm.template_id}
+                          value={campaignForm.template_id || undefined}
                           onValueChange={(value) => setCampaignForm(prev => ({ ...prev, template_id: value }))}
                         >
                           <SelectTrigger>

@@ -109,6 +109,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
   // Add choropleth layers
   const addChoroplethLayers = useCallback(() => {
     if (!map.current || !choroplethData) return;
+    if (!pollOptions.length) return; // ✅ Prevent Mapbox error when no options
 
     const currentData = viewMode === 'world' 
       ? choroplethData.world 
@@ -192,7 +193,7 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
         0.8
       ]);
     }
-  }, [choroplethData, viewMode, hoveredRegion, generateColorExpression]);
+  }, [choroplethData, viewMode, hoveredRegion, generateColorExpression, pollOptions]);
 
   // Render choropleth layers
   useEffect(() => {
@@ -211,21 +212,6 @@ export const GlobalPollMap = ({ pollId }: GlobalPollMapProps) => {
     return () => {
       map.current?.off('load', onLoad);
     };
-  }, [choroplethData, addChoroplethLayers]);
-
-  // ✅ Force re-render when choroplethData becomes available
-  useEffect(() => {
-    if (!map.current || !choroplethData || !map.current.loaded()) return;
-    
-    console.log('🔄 Choropleth data changed, forcing map update');
-    
-    // Ensure layers are added/updated
-    addChoroplethLayers();
-    
-    // Trigger map resize to ensure proper rendering
-    setTimeout(() => {
-      map.current?.resize();
-    }, 100);
   }, [choroplethData, addChoroplethLayers]);
 
   // Update map layers when viewMode changes

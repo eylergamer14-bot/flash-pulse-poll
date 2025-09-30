@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { DesktopTopbar } from '@/components/layout/DesktopTopbar';
 import { MobileNavigation } from '@/components/layout/MobileNavigation';
@@ -7,10 +7,15 @@ import { useBreakpoint } from '@/hooks/use-mobile';
 import { GlobalDailySection } from '@/components/feed/GlobalDailySection';
 import { PollCard } from '@/components/feed/PollCard';
 import { VersusCard } from '@/components/feed/VersusCard';
-import { AdminPanel } from '@/components/admin/AdminPanel';
-import { GlobalPollMap } from '@/components/maps/GlobalPollMap';
-import { UnifiedAuthModal } from '@/components/auth/UnifiedAuthModal';
-import { CreateContentModal } from '@/components/create/CreateContentModal';
+
+// Lazy load heavy components
+const AdminPanel = lazy(() => import('@/components/admin/AdminPanel').then(m => ({ default: m.AdminPanel })));
+const GlobalPollMap = lazy(() => import('@/components/maps/GlobalPollMap').then(m => ({ default: m.GlobalPollMap })));
+const UnifiedAuthModal = lazy(() => import('@/components/auth/UnifiedAuthModal').then(m => ({ default: m.UnifiedAuthModal })));
+const CreateContentModal = lazy(() => import('@/components/create/CreateContentModal').then(m => ({ default: m.CreateContentModal })));
+const SearchModal = lazy(() => import('@/components/search/SearchModal').then(m => ({ default: m.SearchModal })));
+const GuestOnboardingModal = lazy(() => import('@/components/guest/GuestOnboardingModal').then(m => ({ default: m.GuestOnboardingModal })));
+const MessagesModal = lazy(() => import('@/components/messages/MessagesModal').then(m => ({ default: m.MessagesModal })));
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { usePolls } from '@/hooks/usePolls';
@@ -35,9 +40,6 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { LegalFooter } from '@/components/legal/LegalFooter';
 import { exportUserData, requestAccountDeletion } from '@/utils/legalHelpers';
-import { SearchModal } from '@/components/search/SearchModal';
-import { GuestOnboardingModal } from '@/components/guest/GuestOnboardingModal';
-import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
 import { useNavigate } from 'react-router-dom';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { EmptyFeedState } from '@/components/feed/EmptyFeedState';
@@ -46,7 +48,7 @@ import { InfiniteScrollTrigger } from '@/components/feed/InfiniteScrollTrigger';
 import { PushNotificationSettings } from '@/components/notifications/PushNotificationSettings';
 import { MessageNotificationBadge } from '@/components/messages/MessageNotificationBadge';
 import { useMessageNotifications } from '@/hooks/useMessageNotifications';
-import { MessagesModal } from '@/components/messages/MessagesModal';
+import { GuestProgressBanner } from '@/components/guest/GuestProgressBanner';
 function HomeContent() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,6 +79,7 @@ function HomeContent() {
   const navigate = useNavigate();
   const breakpoint = useBreakpoint();
   const { pendingNotifications, clearNotifications } = useMessageNotifications();
+  
   const handleGuestContinue = () => {
     setShowAuthModal(false);
   };
@@ -614,25 +617,49 @@ function HomeContent() {
           </div>
         </div>
 
-        {/* Modals */}
-        <UnifiedAuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onGuestContinue={handleGuestContinue} />
+        {/* Modals - Lazy loaded with Suspense for better performance */}
+        <Suspense fallback={null}>
+          {showAuthModal && (
+            <UnifiedAuthModal 
+              isOpen={showAuthModal} 
+              onClose={() => setShowAuthModal(false)} 
+              onGuestContinue={handleGuestContinue} 
+            />
+          )}
+        </Suspense>
         
-        <CreateContentModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onPollCreated={refreshInfinite} />
+        <Suspense fallback={null}>
+          {showCreateModal && (
+            <CreateContentModal 
+              isOpen={showCreateModal} 
+              onClose={() => setShowCreateModal(false)} 
+              onPollCreated={refreshInfinite} 
+            />
+          )}
+        </Suspense>
 
-        <SearchModal 
-          open={showSearchModal} 
-          onClose={() => setShowSearchModal(false)} 
-          onVote={handleVote} 
-          onLike={handleLike} 
-          onComment={handleComment} 
-          onShare={handleShare} 
-          onUserSelect={(username) => navigate(`/profile/${username}`)} 
-        />
+        <Suspense fallback={null}>
+          {showSearchModal && (
+            <SearchModal 
+              open={showSearchModal} 
+              onClose={() => setShowSearchModal(false)} 
+              onVote={handleVote} 
+              onLike={handleLike} 
+              onComment={handleComment} 
+              onShare={handleShare} 
+              onUserSelect={(username) => navigate(`/profile/${username}`)} 
+            />
+          )}
+        </Suspense>
         
-        <MessagesModal
-          isOpen={showMessages}
-          onClose={() => setShowMessages(false)}
-        />
+        <Suspense fallback={null}>
+          {showMessages && (
+            <MessagesModal
+              isOpen={showMessages}
+              onClose={() => setShowMessages(false)}
+            />
+          )}
+        </Suspense>
         
         <MessageNotificationBadge
           count={pendingNotifications}

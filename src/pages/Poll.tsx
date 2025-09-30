@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,12 +22,8 @@ export function Poll() {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const { user } = useAuth();
 
-  useEffect(() => {
-    if (!pollId) return;
-    fetchPoll();
-  }, [pollId]);
-
-  const fetchPoll = async () => {
+  // Memoized fetch function
+  const fetchPoll = useCallback(async () => {
     if (!pollId) return;
 
     try {
@@ -80,9 +76,14 @@ export function Poll() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pollId, user]);
 
-  const handleVote = async (optionId: string) => {
+  useEffect(() => {
+    fetchPoll();
+  }, [fetchPoll]);
+
+  // Memoized vote handler
+  const handleVote = useCallback(async (optionId: string) => {
     if (!user || selectedOption) return;
 
     try {
@@ -117,9 +118,10 @@ export function Poll() {
         variant: "destructive"
       });
     }
-  };
+  }, [user, selectedOption, pollId, poll, fetchPoll]);
 
-  const handleLike = async () => {
+  // Memoized like handler
+  const handleLike = useCallback(async () => {
     if (!user || !poll) return;
 
     try {
@@ -159,31 +161,20 @@ export function Poll() {
         variant: "destructive"
       });
     }
-  };
+  }, [user, poll, fetchPoll]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p>Cargando encuesta...</p>
-        </div>
-      </div>
-    );
-  }
+  // Memoized calculations
+  const hasVoted = useMemo(() => selectedOption !== null, [selectedOption]);
+  const totalVotes = useMemo(
+    () => poll?.options.reduce((sum, option) => sum + option.votes_count, 0) || 0,
+    [poll?.options]
+  );
 
-  if (!poll) {
-    return <Navigate to="/404" replace />;
-  }
-
-  const hasVoted = selectedOption !== null;
-  const totalVotes = poll.options.reduce((sum, option) => sum + option.votes_count, 0);
-
-  const getVotePercentage = (votes: number) => {
+  const getVotePercentage = useCallback((votes: number) => {
     return totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-  };
+  }, [totalVotes]);
 
-  const getCategoryColor = (category: string) => {
+  const getCategoryColor = useCallback((category: string) => {
     const colors = {
       general: 'bg-blue-500/20 text-blue-700 border-blue-200',
       entertainment: 'bg-purple-500/20 text-purple-700 border-purple-200',
@@ -193,7 +184,22 @@ export function Poll() {
       politics: 'bg-red-500/20 text-red-700 border-red-200',
     };
     return colors[category as keyof typeof colors] || colors.general;
-  };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-[100dvh] bg-gradient-to-br from-background via-muted/30 to-background flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-sm text-muted-foreground">Cargando encuesta...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!poll) {
+    return <Navigate to="/404" replace />;
+  }
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-background via-muted/30 to-background">

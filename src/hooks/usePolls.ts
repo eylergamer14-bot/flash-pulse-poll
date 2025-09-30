@@ -575,7 +575,7 @@ export function usePolls() {
     return () => {
       supabase.removeChannel(pollsSubscription);
     };
-  }, [user]);
+  }, [user, patchPoll]);
 
   return {
     polls,

@@ -38,7 +38,7 @@ export async function analyzeTrends(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 1000,
+          maxOutputTokens: 2000,
           responseMimeType: "application/json"
         }
       }),
@@ -113,7 +113,7 @@ export async function optimizeTiming(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 600,
+          maxOutputTokens: 1500,
           responseMimeType: "application/json"
         }
       }),
@@ -185,7 +185,7 @@ export async function analyzeAudience(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 800,
+          maxOutputTokens: 1500,
           responseMimeType: "application/json"
         }
       }),
@@ -270,7 +270,7 @@ export async function predictPopularity(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 700,
+          maxOutputTokens: 1500,
           responseMimeType: "application/json"
         }
       }),
@@ -356,7 +356,7 @@ export async function optimizeContent(apiKey: string, data: any) {
         }],
         generationConfig: {
           temperature: 0.8,
-          maxOutputTokens: 900,
+          maxOutputTokens: 2000,
           responseMimeType: "application/json"
         }
       }),

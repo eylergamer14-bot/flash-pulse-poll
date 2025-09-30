@@ -102,12 +102,109 @@ export function useRayoAI() {
     });
   };
 
+  const generatePollSuggestionStream = async (
+    userIdea: string,
+    onToken: (token: string) => void,
+    onComplete: () => void,
+    onError?: (error: string) => void
+  ) => {
+    if (!user) {
+      toast({
+        title: "⚡ Acceso requerido",
+        description: "Inicia sesión para usar Rayo ⚡ AI",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
+      const response = await fetch(
+        `https://hcwrwxqrupnhtflndxsv.supabase.co/functions/v1/rayo-ai-streaming`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            userIdea,
+            userId: user.id
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) {
+        throw new Error('No reader available');
+      }
+
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed === 'data: [DONE]') continue;
+          if (!trimmed.startsWith('data: ')) continue;
+
+          try {
+            const json = JSON.parse(trimmed.slice(6));
+            if (json.token) {
+              onToken(json.token);
+            }
+          } catch (e) {
+            console.error('Parse error:', e);
+          }
+        }
+      }
+
+      onComplete();
+    } catch (error) {
+      console.error('Streaming error:', error);
+      
+      // Fallback: usar método tradicional
+      if (onError) {
+        onError('Usando método alternativo...');
+      }
+      
+      const fallbackResult = await generatePollSuggestion(userIdea);
+      if (fallbackResult) {
+        const text = JSON.stringify(fallbackResult, null, 2);
+        for (const char of text) {
+          onToken(char);
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        onComplete();
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     loading,
     generateGlobalQuestion,
     generatePollSuggestion,
     generatePostVoteInsight,
     moderateContent,
-    enhanceShareText
+    enhanceShareText,
+    generatePollSuggestionStream
   };
 }

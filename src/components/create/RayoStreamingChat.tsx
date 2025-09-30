@@ -7,11 +7,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { RayoBrand } from '@/components/rayo/RayoBrand';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRayoAI } from '@/hooks/useRayoAI';
+import { StreamingProgress } from '@/components/rayo/StreamingProgress';
+import { RegenerateButton } from '@/components/rayo/RegenerateButton';
 import { 
   Send, 
   Sparkles, 
   Crown, 
-  MessageCircle,
   Loader2,
   Zap
 } from 'lucide-react';
@@ -22,7 +24,7 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  suggestions?: any;
+  suggestion?: any;
 }
 
 interface RayoStreamingChatProps {
@@ -40,105 +42,72 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [streamingStage, setStreamingStage] = useState<'preparing' | 'generating' | 'complete'>('preparing');
+  const [tokensGenerated, setTokensGenerated] = useState(0);
+  const [attempts, setAttempts] = useState(0);
   const { user } = useAuth();
   const { isPro } = useSubscription();
   const { toast } = useToast();
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { generatePollSuggestionStream, loading } = useRayoAI();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const simulateTyping = async (response: string) => {
+  const handleStreamingSuggestion = async (userIdea: string) => {
+    setStreamingStage('preparing');
+    setTokensGenerated(0);
     setIsTyping(true);
     
-    // Simulate realistic typing delay
-    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+    let currentText = '';
+    const assistantMessageId = Date.now().toString();
     
-    const newMessage: ChatMessage = {
-      id: `msg_${Date.now()}`,
-      role: 'assistant',
-      content: response,
-      timestamp: new Date()
-    };
-
-    setMessages(prev => [...prev, newMessage]);
-    setIsTyping(false);
-  };
-
-  const generateResponse = async (userMessage: string): Promise<string> => {
-    // Enhanced AI responses based on context
-    const lowerMessage = userMessage.toLowerCase();
-    
-    if (lowerMessage.includes('deporte') || lowerMessage.includes('fútbol') || lowerMessage.includes('mundial')) {
-      return `🏆 ¡Excelente idea deportiva! Te sugiero:
-
-"¿Cuál será el momento más emocionante del próximo Mundial? ⚽"
-📊 Opciones: Final | Semifinales | Partidos sorpresa | Debut de promesas
-
-🎯 **Insights de Rayo:**
-- Los temas deportivos generan 340% más engagement
-- Mejor momento: Viernes 7-9 PM
-- Hashtags: #MundialPoll #DeporteViral
-
-¿Quieres que optimice algo específico?`;
-    }
-
-    if (lowerMessage.includes('comida') || lowerMessage.includes('cocina') || lowerMessage.includes('restaurant')) {
-      return `🍕 ¡Tema delicioso! Aquí tienes algo viral:
-
-"¿Cuál es tu comfort food cuando estás triste? 🥺"
-📊 Opciones: Pizza 🍕 | Helado 🍦 | Tacos 🌮 | Chocolate 🍫
-
-🎯 **Rayo Analytics:**
-- Los food polls tienen 89% de engagement
-- Mejor día: Domingo por la tarde
-- Audiencia: 18-35 años aman este tema
-
-¡Esta pregunta conecta emocionalmente!`;
-    }
-
-    if (lowerMessage.includes('tecnología') || lowerMessage.includes('ai') || lowerMessage.includes('inteligencia')) {
-      return `🤖 ¡Tema súper actual! Mira esto:
-
-"¿Cómo crees que la IA cambiará tu trabajo en 5 años? 🚀"
-📊 Opciones: Lo reemplazará | Lo mejorará | No cambiará | Nuevas oportunidades
-
-🎯 **Predicción Rayo:**
-- Score viral: 92/100
-- Genera debates intensos
-- Perfecto para LinkedIn y Twitter
-
-¿Ajusto algo para tu audiencia específica?`;
-    }
-
-    if (lowerMessage.includes('viral') || lowerMessage.includes('trending') || lowerMessage.includes('popular')) {
-      return `⚡ ¡Soy experto en viralidad! Aquí tienes la fórmula secreta:
-
-🔥 **Elementos Virales Garantizados:**
-1. Pregunta con dilema emocional
-2. Opciones controvertidas pero seguras
-3. Timing perfecto (7-9 PM)
-4. Emojis estratégicos
-5. FOMO incorporado
-
-¿Te ayudo a crear algo específico con estos elementos?`;
-    }
-
-    // Default intelligent response
-    return `⚡ Interesante idea! Déjame crear algo increíble con eso...
-
-🎯 **Análisis Rayo:**
-- Detectando oportunidades virales...
-- Optimizando para tu audiencia...
-- Calculando momento perfecto...
-
-¿Puedes darme más detalles sobre qué tipo de audiencia quieres alcanzar? Así puedo personalizar la estrategia perfecta para ti.`;
+    await generatePollSuggestionStream(
+      userIdea,
+      (token) => {
+        setStreamingStage('generating');
+        currentText += token;
+        setTokensGenerated(prev => prev + 1);
+        
+        setMessages(prev => {
+          const filtered = prev.filter(m => m.id !== assistantMessageId);
+          return [...filtered, {
+            id: assistantMessageId,
+            role: 'assistant',
+            content: currentText,
+            timestamp: new Date()
+          }];
+        });
+      },
+      () => {
+        setStreamingStage('complete');
+        setIsTyping(false);
+        
+        try {
+          const suggestion = JSON.parse(currentText);
+          setMessages(prev => {
+            const filtered = prev.filter(m => m.id !== assistantMessageId);
+            return [...filtered, {
+              id: assistantMessageId,
+              role: 'assistant',
+              content: currentText,
+              timestamp: new Date(),
+              suggestion
+            }];
+          });
+        } catch (e) {
+          console.error('Parse error:', e);
+        }
+      },
+      (error) => {
+        console.log('Fallback activado:', error);
+      }
+    );
   };
 
   const handleSendMessage = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || isTyping) return;
 
     if (!user) {
       toast({
@@ -166,17 +135,18 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const userIdea = input;
     setInput('');
+    setAttempts(prev => prev + 1);
 
-    try {
-      const response = await generateResponse(input);
-      await simulateTyping(response);
-    } catch (error) {
-      toast({
-        title: "Error en chat",
-        description: "No se pudo generar respuesta",
-        variant: "destructive"
-      });
+    await handleStreamingSuggestion(userIdea);
+  };
+
+  const handleRegenerate = () => {
+    const lastUserMessage = [...messages].reverse().find(m => m.role === 'user');
+    if (lastUserMessage) {
+      setAttempts(prev => prev + 1);
+      handleStreamingSuggestion(lastUserMessage.content);
     }
   };
 
@@ -198,7 +168,7 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
       </CardHeader>
 
       <CardContent className="flex-1 flex flex-col p-0">
-        <ScrollArea ref={scrollAreaRef} className="flex-1 px-4">
+        <ScrollArea className="flex-1 px-4">
           <div className="space-y-4 pb-4">
             {messages.map((message) => (
               <div
@@ -221,6 +191,47 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
                   <div className="whitespace-pre-wrap text-sm">
                     {message.content}
                   </div>
+                  
+                  {message.suggestion && (
+                    <div className="mt-3 p-3 bg-background/50 rounded border border-primary/20">
+                      <div className="space-y-2">
+                        <div>
+                          <h4 className="font-semibold text-sm">{message.suggestion.title}</h4>
+                          <p className="text-xs text-muted-foreground">{message.suggestion.description}</p>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          {message.suggestion.options?.map((option: string, idx: number) => (
+                            <div key={idx} className="text-xs py-1 px-2 bg-background rounded border">
+                              {option}
+                            </div>
+                          ))}
+                        </div>
+
+                        {message.suggestion.explanation && (
+                          <p className="text-xs text-muted-foreground italic">
+                            💡 {message.suggestion.explanation}
+                          </p>
+                        )}
+
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            onPollSuggestion?.(message.suggestion);
+                            toast({
+                              title: "✨ Sugerencia aplicada",
+                              description: "La encuesta se ha agregado al formulario"
+                            });
+                          }}
+                          className="w-full"
+                        >
+                          <Sparkles className="h-3 w-3 mr-2" />
+                          Usar esta encuesta
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="text-xs opacity-60 mt-1">
                     {message.timestamp.toLocaleTimeString()}
                   </div>
@@ -229,11 +240,27 @@ export function RayoStreamingChat({ onPollSuggestion }: RayoStreamingChatProps) 
             ))}
 
             {isTyping && (
-              <div className="flex justify-start">
-                <div className="bg-muted p-3 rounded-lg mr-4 flex items-center gap-2">
-                  <Loader2 className="w-3 h-3 animate-spin text-primary" />
-                  <span className="text-sm text-muted-foreground">Rayo está pensando...</span>
+              <div className="space-y-3">
+                <div className="flex justify-start">
+                  <div className="bg-muted p-3 rounded-lg mr-4 flex items-center gap-2">
+                    <Loader2 className="w-3 h-3 animate-spin text-primary" />
+                    <span className="text-sm text-muted-foreground">Rayo está pensando...</span>
+                  </div>
                 </div>
+                <StreamingProgress 
+                  stage={streamingStage} 
+                  tokensGenerated={tokensGenerated}
+                />
+              </div>
+            )}
+            
+            {messages.length > 1 && !isTyping && (
+              <div className="flex justify-center">
+                <RegenerateButton
+                  onRegenerate={handleRegenerate}
+                  disabled={loading || isTyping}
+                  attempts={attempts}
+                />
               </div>
             )}
             <div ref={messagesEndRef} />

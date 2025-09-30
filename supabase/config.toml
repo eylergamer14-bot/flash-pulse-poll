@@ -1,1 +1,16 @@
 project_id = "hcwrwxqrupnhtflndxsv"
+
+[functions.admin-actions]
+verify_jwt = true
+
+[functions.rayo-ai]
+verify_jwt = true
+
+[functions.send-message-notification]
+verify_jwt = false
+
+[functions.send-push-notification]
+verify_jwt = false
+
+[functions.wompi-payments]
+verify_jwt = true

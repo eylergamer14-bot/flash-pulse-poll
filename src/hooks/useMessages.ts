@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -31,46 +31,48 @@ export const useMessages = (conversationId?: string) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchMessages = useCallback(async () => {
+  const fetchMessages = async () => {
     // Skip fetching for guest users
     if (isGuest || !conversationId || !user) return;
 
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      
-      const { data, error } = await supabase
+      const { data, error: messagesError } = await supabase
         .from('messages')
-        .select('*')
+        .select(`
+          *,
+          sender:profiles!messages_sender_id_fkey(
+            id,
+            username,
+            full_name,
+            avatar_url
+          )
+        `)
         .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
         .limit(50);
 
-      if (error) throw error;
+      if (messagesError) {
+        console.error('Error fetching messages:', messagesError);
+        setError(messagesError.message);
+        return;
+      }
 
-      // For each message, fetch sender profile
-      const messagesWithSender = await Promise.all(
-        (data || []).map(async (msg) => {
-          const { data: senderProfile } = await supabase
-            .from('profiles')
-            .select('username, display_name, avatar_url')
-            .eq('user_id', msg.sender_id)
-            .single();
+      const typedMessages = (data || []).reverse().map((msg: any) => ({
+        ...msg,
+        sender: msg.sender
+      })) as Message[];
 
-          return {
-            ...msg,
-            sender: senderProfile || undefined,
-          };
-        })
-      );
-
-      setMessages(messagesWithSender);
-    } catch (err) {
-      console.error('Error fetching messages:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch messages');
+      setMessages(typedMessages);
+    } catch (err: any) {
+      console.error('Error in fetchMessages:', err);
+      setError(err.message || 'Failed to fetch messages');
     } finally {
       setLoading(false);
     }
-  }, [conversationId, user, isGuest]);
+  };
 
   const sendMessage = async (
     recipientId: string, 
@@ -191,12 +193,12 @@ export const useMessages = (conversationId?: string) => {
   };
 
   useEffect(() => {
-    if (conversationId && !isGuest) {
+    if (conversationId && user && !isGuest) {
       fetchMessages();
     } else {
       setMessages([]);
     }
-  }, [conversationId, isGuest, fetchMessages]);
+  }, [conversationId, user, isGuest]);
 
   // Set up real-time subscriptions for new messages
   useEffect(() => {
@@ -279,7 +281,7 @@ export const useMessages = (conversationId?: string) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId, user, isGuest]);
+  }, [conversationId, user?.id, isGuest]);
 
   return {
     messages,

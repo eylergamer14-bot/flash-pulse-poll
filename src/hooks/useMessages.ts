@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -31,7 +31,7 @@ export const useMessages = (conversationId?: string) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     // Skip fetching for guest users
     if (isGuest || !conversationId || !user) return;
 
@@ -70,7 +70,7 @@ export const useMessages = (conversationId?: string) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [conversationId, user, isGuest]);
 
   const sendMessage = async (
     recipientId: string, 
@@ -196,7 +196,7 @@ export const useMessages = (conversationId?: string) => {
     } else {
       setMessages([]);
     }
-  }, [conversationId, user, isGuest]);
+  }, [conversationId, isGuest, fetchMessages]);
 
   // Set up real-time subscriptions for new messages
   useEffect(() => {
@@ -279,7 +279,7 @@ export const useMessages = (conversationId?: string) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId, user?.id, isGuest]);
+  }, [conversationId, user, isGuest]);
 
   return {
     messages,

@@ -34,7 +34,7 @@ export const useConversations = () => {
   const [error, setError] = useState<string | null>(null);
   const fetchingRef = useRef(false);
 
-  const fetchConversations = useRef(async () => {
+  const fetchConversations = useCallback(async () => {
     // Skip fetching for guest users
     if (isGuest || !user || fetchingRef.current) return;
     if (!user || fetchingRef.current) return;
@@ -151,7 +151,7 @@ export const useConversations = () => {
       setLoading(false);
       fetchingRef.current = false;
     }
-  }).current;
+  }, [user, isGuest]);
 
   const getUnreadCount = () => {
     if (!user) return 0;
@@ -189,7 +189,7 @@ export const useConversations = () => {
     if (user && !isGuest) {
       fetchConversations();
     }
-  }, [user?.id, isGuest]);
+  }, [user, isGuest, fetchConversations]);
 
   // Set up real-time subscriptions
   useEffect(() => {
@@ -275,7 +275,7 @@ export const useConversations = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user?.id, isGuest]);
+  }, [user, isGuest]);
 
   return {
     conversations,

@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { UserProfileSkeleton } from '@/components/ui/skeletons';
-import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users, Crown } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Trophy, BarChart3, Heart, MessageCircle, Users, Crown, Camera } from 'lucide-react';
 import { useProVerification } from '@/hooks/useProVerification';
 import { MessagesModal } from '@/components/messages/MessagesModal';
 import { FollowersModal } from '@/components/profile/FollowersModal';
@@ -21,6 +21,9 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ImageUploadButton } from '@/components/ui/image-upload-button';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function UserProfile() {
   const { username } = useParams<{ username: string }>();
@@ -32,6 +35,7 @@ export default function UserProfile() {
   const [showMessages, setShowMessages] = useState(false);
   const [showFollowers, setShowFollowers] = useState(false);
   const [followersModalTab, setFollowersModalTab] = useState<'followers' | 'following'>('followers');
+  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
 
   const { 
     profile, 
@@ -81,6 +85,42 @@ export default function UserProfile() {
       </div>
     );
   }
+
+  const handleAvatarUpdate = async (url: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ avatar_url: url })
+        .eq('user_id', user?.id);
+      
+      if (error) throw error;
+      
+      toast.success('Avatar actualizado correctamente');
+      refetchProfile();
+      setIsEditingAvatar(false);
+    } catch (error) {
+      toast.error('Error al actualizar el avatar');
+      console.error(error);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ avatar_url: null })
+        .eq('user_id', user?.id);
+      
+      if (error) throw error;
+      
+      toast.success('Avatar eliminado');
+      refetchProfile();
+      setIsEditingAvatar(false);
+    } catch (error) {
+      toast.error('Error al eliminar el avatar');
+      console.error(error);
+    }
+  };
 
   const achievements = [
     {
@@ -150,16 +190,44 @@ export default function UserProfile() {
             <div className="flex flex-col md:flex-row gap-4 md:gap-6">
               {/* Avatar */}
               <div className="flex justify-center md:justify-start">
-                <Avatar className="h-20 w-20 sm:h-24 sm:w-24 ring-2 ring-primary/20">
-                  <AvatarImage 
-                    src={profile.avatar_url} 
-                    alt={profile.display_name || profile.username}
-                    loading="lazy"
-                  />
-                  <AvatarFallback className="text-xl sm:text-2xl font-bold bg-primary/10">
-                    {(profile.display_name || profile.username).charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                {isOwnProfile ? (
+                  <div className="relative group">
+                    <Avatar className="h-20 w-20 sm:h-24 sm:w-24 ring-2 ring-primary/20">
+                      <AvatarImage 
+                        src={profile.avatar_url} 
+                        alt={profile.display_name || profile.username}
+                        loading="lazy"
+                      />
+                      <AvatarFallback className="text-xl sm:text-2xl font-bold bg-primary/10">
+                        {(profile.display_name || profile.username).charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    
+                    {/* Overlay con botón de cambiar */}
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 
+                                  transition-opacity rounded-full flex items-center justify-center cursor-pointer"
+                         onClick={() => setIsEditingAvatar(true)}>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        className="text-white hover:text-white hover:bg-white/20"
+                      >
+                        <Camera className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Avatar className="h-20 w-20 sm:h-24 sm:w-24 ring-2 ring-primary/20">
+                    <AvatarImage 
+                      src={profile.avatar_url} 
+                      alt={profile.display_name || profile.username}
+                      loading="lazy"
+                    />
+                    <AvatarFallback className="text-xl sm:text-2xl font-bold bg-primary/10">
+                      {(profile.display_name || profile.username).charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
               </div>
 
               {/* Info */}
@@ -549,6 +617,28 @@ export default function UserProfile() {
         username={profile?.username || ''}
         initialTab={followersModalTab}
       />
+      
+      {/* Avatar Edit Dialog */}
+      <Dialog open={isEditingAvatar} onOpenChange={setIsEditingAvatar}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Cambiar foto de perfil</DialogTitle>
+            <DialogDescription>
+              Sube una nueva foto o elimina la actual para volver a tus iniciales
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <ImageUploadButton
+              currentImage={profile.avatar_url || undefined}
+              onImageUpload={handleAvatarUpdate}
+              onImageRemove={handleAvatarRemove}
+              placeholder="Subir nueva foto de perfil"
+              className="w-full"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

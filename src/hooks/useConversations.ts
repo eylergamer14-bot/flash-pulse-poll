@@ -34,19 +34,9 @@ export const useConversations = () => {
   const [error, setError] = useState<string | null>(null);
   const fetchingRef = useRef(false);
 
-  // Return empty state immediately for guest users
-  if (isGuest) {
-    return {
-      conversations: [],
-      loading: false,
-      error: null,
-      refetch: async () => {},
-      getUnreadCount: () => 0,
-      markAsRead: async () => {}
-    };
-  }
-
   const fetchConversations = useRef(async () => {
+    // Skip fetching for guest users
+    if (isGuest || !user || fetchingRef.current) return;
     if (!user || fetchingRef.current) return;
 
     try {
@@ -196,14 +186,14 @@ export const useConversations = () => {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && !isGuest) {
       fetchConversations();
     }
-  }, [user?.id]);
+  }, [user?.id, isGuest]);
 
   // Set up real-time subscriptions
   useEffect(() => {
-    if (!user) return;
+    if (!user || isGuest) return;
 
     const channel = supabase
       .channel('conversations-changes')
@@ -285,7 +275,7 @@ export const useConversations = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user?.id]);
+  }, [user?.id, isGuest]);
 
   return {
     conversations,

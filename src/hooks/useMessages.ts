@@ -31,20 +31,9 @@ export const useMessages = (conversationId?: string) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Return empty state immediately for guest users
-  if (isGuest) {
-    return {
-      messages: [],
-      loading: false,
-      error: null,
-      sendMessage: async () => {},
-      loadMoreMessages: async () => {},
-      refetch: async () => {}
-    };
-  }
-
   const fetchMessages = async () => {
-    if (!conversationId || !user) return;
+    // Skip fetching for guest users
+    if (isGuest || !conversationId || !user) return;
 
     try {
       setLoading(true);
@@ -90,9 +79,8 @@ export const useMessages = (conversationId?: string) => {
     pollId?: string,
     imageUrl?: string
   ) => {
-    // Enhanced validation
-    if (!user) {
-      console.error('User not authenticated in sendMessage');
+    // Guest users cannot send messages
+    if (isGuest || !user) {
       throw new Error('Debes iniciar sesión para enviar mensajes');
     }
 
@@ -166,7 +154,7 @@ export const useMessages = (conversationId?: string) => {
   };
 
   const loadMoreMessages = async () => {
-    if (!conversationId || messages.length === 0) return;
+    if (isGuest || !conversationId || messages.length === 0) return;
 
     try {
       const oldestMessage = messages[0];
@@ -203,16 +191,16 @@ export const useMessages = (conversationId?: string) => {
   };
 
   useEffect(() => {
-    if (conversationId) {
+    if (conversationId && !isGuest) {
       fetchMessages();
     } else {
       setMessages([]);
     }
-  }, [conversationId, user]);
+  }, [conversationId, user, isGuest]);
 
   // Set up real-time subscriptions for new messages
   useEffect(() => {
-    if (!conversationId || !user) return;
+    if (!conversationId || !user || isGuest) return;
 
     const channel = supabase
       .channel(`messages-${conversationId}`)
@@ -291,7 +279,7 @@ export const useMessages = (conversationId?: string) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [conversationId, user?.id]);
+  }, [conversationId, user?.id, isGuest]);
 
   return {
     messages,

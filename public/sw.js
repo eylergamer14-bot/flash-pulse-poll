@@ -1,6 +1,16 @@
 // Service Worker for Push Notifications
+// Supports both Web (PWA) and Capacitor (Native)
 const CACHE_NAME = 'flashpolls-v2';
 const RUNTIME_CACHE = 'flashpolls-runtime-v2';
+
+// Detect if running in Capacitor
+const isCapacitor = () => {
+  return self.location.protocol === 'capacitor:' || 
+         self.location.protocol === 'ionic:' ||
+         self.clients && self.clients.matchAll && 
+         self.location.href.includes('capacitor://');
+};
+
 const STATIC_CACHE = [
   '/',
   '/manifest.json',
@@ -175,6 +185,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   
+  // Skip fetch handling in Capacitor (native handles it)
+  if (isCapacitor()) {
+    return;
+  }
+  
   // Only cache GET requests
   if (request.method !== 'GET') {
     return;
@@ -182,6 +197,11 @@ self.addEventListener('fetch', (event) => {
 
   // Skip caching for Supabase API calls
   if (url.href.includes('supabase.co')) {
+    return;
+  }
+
+  // Skip capacitor:// and ionic:// protocols
+  if (url.protocol === 'capacitor:' || url.protocol === 'ionic:') {
     return;
   }
 

@@ -11,7 +11,6 @@ interface User {
   display_name?: string;
   avatar_url?: string;
   is_verified: boolean;
-  is_admin?: boolean; // Optional - no longer exposed in public_profiles for security
 }
 
 interface UserCardProps {
@@ -23,7 +22,7 @@ export function UserCard({ user, onClick }: UserCardProps) {
   // Note: We can't use useProVerification here because we don't have the user's subscription data
   // Instead, we'll rely on the database sync to keep is_verified accurate for Pro users
   // is_admin is no longer exposed in public searches for security reasons
-  const isProUser = user.is_verified && !user.is_admin; // Pro users are verified but not admins
+  const isProUser = user.is_verified;
   const verificationText = isProUser ? 'Pro' : user.is_verified ? 'Verificado' : '';
   const verificationIcon = isProUser ? Crown : CheckCircle;
   
@@ -50,9 +49,6 @@ export function UserCard({ user, onClick }: UserCardProps) {
                   className: `w-4 h-4 ${isProUser ? 'text-primary' : 'text-blue-500'}` 
                 })
               )}
-              {user.is_admin && (
-                <Shield className="w-4 h-4 text-orange-500" />
-              )}
             </div>
             <p className="text-sm text-muted-foreground">@{user.username}</p>
           </div>
@@ -63,18 +59,11 @@ export function UserCard({ user, onClick }: UserCardProps) {
               size="sm"
               className="shrink-0"
             />
-            <div className="flex flex-col gap-1">
-              {user.is_verified && (
-                <Badge variant={isProUser ? "default" : "secondary"} className="text-xs">
-                  {verificationText}
-                </Badge>
-              )}
-              {user.is_admin && (
-                <Badge variant="outline" className="text-xs">
-                  Admin
-                </Badge>
-              )}
-            </div>
+            {user.is_verified && (
+              <Badge variant={isProUser ? "default" : "secondary"} className="text-xs">
+                {verificationText}
+              </Badge>
+            )}
           </div>
         </div>
       </CardContent>

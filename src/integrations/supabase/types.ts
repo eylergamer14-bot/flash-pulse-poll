@@ -431,6 +431,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
+          {
+            foreignKeyName: "fk_comments_user"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       content_reports: {
@@ -495,6 +502,13 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
           {
+            foreignKeyName: "fk_content_reports_moderator"
+            columns: ["moderator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
             foreignKeyName: "fk_content_reports_poll"
             columns: ["poll_id"]
             isOneToOne: false
@@ -509,8 +523,29 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
           {
+            foreignKeyName: "fk_content_reports_profile"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
             foreignKeyName: "fk_content_reports_reported_user"
             columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "fk_content_reports_reported_user"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "fk_content_reports_reporter"
+            columns: ["reporter_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
@@ -519,7 +554,7 @@ export type Database = {
             foreignKeyName: "fk_content_reports_reporter"
             columns: ["reporter_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "public_profiles"
             referencedColumns: ["user_id"]
           },
         ]
@@ -883,6 +918,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
+          {
+            foreignKeyName: "notifications_related_user_id_fkey"
+            columns: ["related_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       performance_metrics: {
@@ -1068,6 +1110,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "fk_polls_user"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
             referencedColumns: ["user_id"]
           },
         ]
@@ -2056,6 +2105,98 @@ export type Database = {
       }
     }
     Views: {
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          display_name: string | null
+          followers_count: number | null
+          following_count: number | null
+          is_verified: boolean | null
+          last_login_at: string | null
+          polls_count: number | null
+          user_id: string | null
+          username: string | null
+          votes_count: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          followers_count?: number | null
+          following_count?: number | null
+          is_verified?: boolean | null
+          last_login_at?: string | null
+          polls_count?: number | null
+          user_id?: string | null
+          username?: string | null
+          votes_count?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          followers_count?: number | null
+          following_count?: number | null
+          is_verified?: boolean | null
+          last_login_at?: string | null
+          polls_count?: number | null
+          user_id?: string | null
+          username?: string | null
+          votes_count?: number | null
+        }
+        Relationships: []
+      }
+      user_subscription_view: {
+        Row: {
+          billing_cycle: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string | null
+          next_billing_date: string | null
+          plan_id: string | null
+          starts_at: string | null
+          status: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          billing_cycle?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          next_billing_date?: string | null
+          plan_id?: string | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          billing_cycle?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          next_billing_date?: string | null
+          plan_id?: string | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_poll_results_by_country: {
         Row: {
           country_code: string | null
@@ -2163,6 +2304,33 @@ export type Database = {
           },
         ]
       }
+      vote_statistics: {
+        Row: {
+          country_code: string | null
+          first_vote_at: string | null
+          last_vote_at: string | null
+          option_id: string | null
+          poll_id: string | null
+          state_code: string | null
+          vote_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       advanced_search_polls: {
@@ -2240,6 +2408,14 @@ export type Database = {
       }
       check_guest_vote_limit: {
         Args: { guest_device_id: string }
+        Returns: Json
+      }
+      check_vote_rate_limit: {
+        Args: {
+          p_device_id?: string
+          p_ip_address?: unknown
+          p_user_id?: string
+        }
         Returns: Json
       }
       cleanup_email_verification_inconsistencies: {
@@ -2488,6 +2664,15 @@ export type Database = {
         Args: { campaign_uuid: string }
         Returns: Json
       }
+      log_admin_action: {
+        Args: {
+          p_action_type: string
+          p_details?: Json
+          p_resource: string
+          p_target_id?: string
+        }
+        Returns: undefined
+      }
       log_audit_action: {
         Args: {
           p_action_type: string
@@ -2606,6 +2791,10 @@ export type Database = {
           p_unit?: string
         }
         Returns: string
+      }
+      refresh_vote_statistics: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       run_security_scan: {
         Args: { target_user_id?: string }

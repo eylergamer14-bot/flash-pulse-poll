@@ -7,7 +7,6 @@ interface UserSearchResult {
   display_name?: string;
   avatar_url?: string;
   is_verified: boolean;
-  is_admin: boolean;
 }
 
 export function useUserSearch() {
@@ -26,8 +25,8 @@ export function useUserSearch() {
 
     try {
       const { data, error: searchError } = await supabase
-        .from('profiles')
-        .select('user_id, username, display_name, avatar_url, is_verified, is_admin')
+        .from('public_profiles')
+        .select('user_id, username, display_name, avatar_url, is_verified')
         .or(`username.ilike.%${query}%,display_name.ilike.%${query}%`)
         .limit(20);
 

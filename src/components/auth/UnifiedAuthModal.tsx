@@ -88,10 +88,24 @@ export const UnifiedAuthModal = ({ isOpen, onClose, onGuestContinue }: UnifiedAu
       return;
     }
 
-    if (formData.password.length < 6) {
+    if (formData.password.length < 8) {
       toast({
-        title: "Error",
-        description: "La contraseña debe tener al menos 6 caracteres",
+        title: "Contraseña débil",
+        description: "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Basic password strength check
+    const hasUpperCase = /[A-Z]/.test(formData.password);
+    const hasNumber = /[0-9]/.test(formData.password);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(formData.password);
+    
+    if (!hasUpperCase || !hasNumber || !hasSpecialChar) {
+      toast({
+        title: "Contraseña débil",
+        description: "La contraseña debe incluir mayúsculas, números y caracteres especiales (!@#$%^&*)",
         variant: "destructive"
       });
       return;

@@ -50,7 +50,7 @@ export function useSubscription() {
 
     try {
       const { data, error } = await supabase
-        .from('user_subscriptions')
+        .from('user_subscription_view')
         .select(`
           *,
           plan:subscription_plans(*)

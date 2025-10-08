@@ -4,7 +4,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { PollContent } from '@/types/feedTypes';
 
 interface UserProfile {
-  id: string;
   user_id: string;
   username: string;
   display_name: string | null;
@@ -57,9 +56,9 @@ export const useUserProfile = (username: string | undefined) => {
     setError(null);
 
     try {
-      // Fetch user profile
+      // Fetch user profile (use profiles for authenticated user, public_profiles for public view)
       const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('*')
         .eq('username', username)
         .single();

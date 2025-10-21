@@ -97,10 +97,12 @@ export function useGlobalStats() {
           .select('*', { count: 'exact', head: true })
           .eq('is_active', true);
 
-        // Get total votes
-        const { count: votesCount } = await supabase
-          .from('votes')
-          .select('*', { count: 'exact', head: true });
+        // Get total votes from polls votes_count
+        const { data: pollsData } = await supabase
+          .from('polls')
+          .select('votes_count');
+        
+        const votesCount = pollsData?.reduce((sum, poll) => sum + (poll.votes_count || 0), 0) || 0;
 
         // Get active users (profiles with recent activity)
         const { count: usersCount } = await supabase
@@ -172,7 +174,7 @@ export function useUserHistory() {
 
         if (createdError) throw createdError;
 
-        // Get polls user has voted on
+        // Get polls user has voted on - this is user-specific so it's allowed
         const { data: votedData, error: votedError } = await supabase
           .from('votes')
           .select(`
@@ -188,7 +190,7 @@ export function useUserHistory() {
 
         if (votedError) throw votedError;
 
-        // Get total counts
+        // Get total counts - user-specific query is allowed
         const { count: totalVotesCount } = await supabase
           .from('votes')
           .select('*', { count: 'exact', head: true })

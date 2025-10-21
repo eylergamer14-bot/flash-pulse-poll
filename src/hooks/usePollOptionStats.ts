@@ -27,10 +27,10 @@ export const usePollOptionStats = (pollId?: string) => {
         console.log('📊 usePollOptionStats: Fetching options for poll:', pollId);
       }
       
-      // Get all options for this poll
+      // Get all options for this poll with vote counts
       const { data: options, error: optionsError } = await supabase
         .from('poll_options')
-        .select('id, text')
+        .select('id, text, votes_count')
         .eq('poll_id', pollId)
         .order('order_index');
 
@@ -42,43 +42,18 @@ export const usePollOptionStats = (pollId?: string) => {
       if (import.meta.env.DEV) {
         console.log('📊 usePollOptionStats: Options fetched successfully:', { 
           count: options?.length || 0, 
-          options: options?.map(o => ({ id: o.id, text: o.text })) 
-        });
-        console.log('📊 usePollOptionStats: Fetching votes for poll:', pollId);
-      }
-
-      // Get vote counts for each option
-      const { data: votes, error: votesError } = await supabase
-        .from('votes')
-        .select('option_id')
-        .eq('poll_id', pollId);
-
-      if (votesError) {
-        console.error('📊 Error fetching votes:', votesError);
-        throw votesError;
-      }
-
-      if (import.meta.env.DEV) {
-        console.log('📊 usePollOptionStats: Votes fetched successfully:', { 
-          count: votes?.length || 0,
-          sampleVotes: votes?.slice(0, 3) 
+          options: options?.map(o => ({ id: o.id, text: o.text, votes_count: o.votes_count })) 
         });
       }
 
-      // Calculate statistics
-      const totalVotes = votes?.length || 0;
-      const voteCounts = new Map<string, number>();
-
-      votes?.forEach(vote => {
-        const count = voteCounts.get(vote.option_id) || 0;
-        voteCounts.set(vote.option_id, count + 1);
-      });
+      // Calculate statistics using votes_count from poll_options
+      const totalVotes = options?.reduce((sum, opt) => sum + (opt.votes_count || 0), 0) || 0;
 
       const stats: PollOptionStat[] = options?.map(option => ({
         id: option.id,
         text: option.text,
-        votes: voteCounts.get(option.id) || 0,
-        percentage: totalVotes > 0 ? ((voteCounts.get(option.id) || 0) / totalVotes) * 100 : 0
+        votes: option.votes_count || 0,
+        percentage: totalVotes > 0 ? ((option.votes_count || 0) / totalVotes) * 100 : 0
       })) || [];
 
       if (import.meta.env.DEV) {

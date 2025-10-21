@@ -214,9 +214,22 @@ async function processWebhook(supabase: any, data: any) {
     new TextEncoder().encode(JSON.stringify(event) + Deno.env.get('WOMPI_EVENTS_SECRET'))
   );
   
+  const expectedArray = new Uint8Array(expectedSignature);
   const receivedSignature = new Uint8Array(
     signature.match(/.{1,2}/g).map((byte: string) => parseInt(byte, 16))
   );
+
+  // Compare signatures using timing-safe comparison
+  if (!crypto.timingSafeEqual(expectedArray, receivedSignature)) {
+    console.error('Invalid webhook signature - potential attack attempt');
+    return new Response(
+      JSON.stringify({ error: 'Invalid signature' }),
+      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  // Log successful webhook validation
+  console.log('Webhook signature validated successfully:', event.event);
 
   // Process different event types
   switch (event.event) {

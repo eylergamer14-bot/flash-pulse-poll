@@ -14,6 +14,61 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Input validation constants
+const MAX_INPUT_LENGTH = 1000;
+const MAX_TOPIC_LENGTH = 200;
+const ALLOWED_REQUEST_TYPES = [
+  'global_question', 'poll_suggestion', 'post_vote_insight',
+  'moderation', 'share_enhancement', 'trend_analysis',
+  'timing_optimization', 'audience_analysis', 'popularity_prediction',
+  'content_optimization'
+];
+
+// Error message sanitization
+const sanitizeError = (error: any): string => {
+  const errorMap: Record<string, string> = {
+    'PGRST': 'Database error occurred',
+    'JWT': 'Authentication error',
+    '42P01': 'Resource not found',
+    '23505': 'Duplicate entry',
+    'ECONNREFUSED': 'Service temporarily unavailable',
+  };
+  
+  if (error instanceof Error) {
+    const message = error.message;
+    for (const [key, sanitized] of Object.entries(errorMap)) {
+      if (message.includes(key)) {
+        return sanitized;
+      }
+    }
+    return 'An error occurred processing your request';
+  }
+  return 'Unknown error occurred';
+};
+
+// Input validation function
+function validateInput(input: string, maxLength: number = MAX_INPUT_LENGTH): string {
+  if (!input || typeof input !== 'string') {
+    throw new Error('Invalid input: must be a non-empty string');
+  }
+  
+  if (input.length > maxLength) {
+    throw new Error(`Input too long: maximum ${maxLength} characters allowed`);
+  }
+  
+  // Remove control characters and excessive whitespace
+  const sanitized = input
+    .replace(/[\x00-\x1F\x7F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  
+  if (sanitized.length === 0) {
+    throw new Error('Input contains no valid content');
+  }
+  
+  return sanitized;
+}
+
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
   Deno.env.get('SUPABASE_ANON_KEY') ?? ''
@@ -152,6 +207,27 @@ serve(async (req) => {
   try {
     const { type, data, userId } = await req.json();
 
+    // Validate request type
+    if (!type || !ALLOWED_REQUEST_TYPES.includes(type)) {
+      throw new Error('Invalid request type');
+    }
+
+    // Validate and sanitize inputs based on request type
+    if (data) {
+      if (data.userIdea) {
+        data.userIdea = validateInput(data.userIdea, MAX_INPUT_LENGTH);
+      }
+      if (data.topic) {
+        data.topic = validateInput(data.topic, MAX_TOPIC_LENGTH);
+      }
+      if (data.title) {
+        data.title = validateInput(data.title, 120);
+      }
+      if (data.description) {
+        data.description = validateInput(data.description, 500);
+      }
+    }
+
     console.log(`🚀 Rayo AI Request - Type: ${type}, User: ${userId}`);
     let result;
     let tokensUsed = 0;
@@ -265,12 +341,17 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in Rayo AI function:', error);
     
-    // Log the error
+    // Log the error (internal only)
     const { userId, type, data } = await req.json().catch(() => ({}));
-    await logAIRequest(userId, type, data, null, 0, false, 0, error instanceof Error ? error.message : 'Unknown error');
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    await logAIRequest(userId, type, data, null, 0, false, 0, errorMessage);
 
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }), {
-      status: 500,
+    // Return sanitized error to client
+    const sanitizedError = sanitizeError(error);
+    const statusCode = errorMessage.includes('Invalid') || errorMessage.includes('too long') ? 400 : 500;
+
+    return new Response(JSON.stringify({ error: sanitizedError }), {
+      status: statusCode,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

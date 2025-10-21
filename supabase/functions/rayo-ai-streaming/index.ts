@@ -9,6 +9,34 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Input validation
+const MAX_INPUT_LENGTH = 1000;
+
+function validateInput(input: string): string {
+  if (!input || typeof input !== 'string') {
+    throw new Error('Invalid input');
+  }
+  
+  if (input.length > MAX_INPUT_LENGTH) {
+    throw new Error('Input too long');
+  }
+  
+  return input.replace(/[\x00-\x1F\x7F]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Error sanitization
+const sanitizeError = (error: any): string => {
+  if (error instanceof Error) {
+    if (error.message.includes('Invalid') || error.message.includes('too long')) {
+      return error.message;
+    }
+    if (error.message.includes('API key')) {
+      return 'Service configuration error';
+    }
+  }
+  return 'An error occurred';
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -18,11 +46,14 @@ serve(async (req) => {
     const { userIdea, userId } = await req.json();
 
     if (!userId) {
-      return new Response(JSON.stringify({ error: 'User ID required' }), {
+      return new Response(JSON.stringify({ error: 'Authentication required' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    // Validate and sanitize input
+    const sanitizedIdea = validateInput(userIdea);
 
     if (!googleApiKey) {
       throw new Error('Google AI API key not configured');
@@ -57,7 +88,7 @@ Formato de respuesta JSON:
             {
               role: 'user',
               parts: [{
-                text: `${systemPrompt}\n\nTarea: Crea una encuesta viral sobre: ${userIdea}`
+                text: `${systemPrompt}\n\nTarea: Crea una encuesta viral sobre: ${sanitizedIdea}`
               }]
             }
           ],
@@ -147,9 +178,12 @@ Formato de respuesta JSON:
     });
   } catch (error) {
     console.error('Streaming error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
+    const sanitizedError = sanitizeError(error);
+    const statusCode = error instanceof Error && 
+      (error.message.includes('Invalid') || error.message.includes('too long')) ? 400 : 500;
+    
+    return new Response(JSON.stringify({ error: sanitizedError }), {
+      status: statusCode,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

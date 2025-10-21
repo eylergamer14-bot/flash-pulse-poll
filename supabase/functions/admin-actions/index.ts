@@ -6,6 +6,29 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Error sanitization for security
+const sanitizeError = (error: any): string => {
+  const errorMap: Record<string, string> = {
+    'PGRST301': 'Unauthorized access',
+    'PGRST116': 'Invalid request',
+    '42P01': 'Resource not found',
+    '23505': 'Operation not allowed',
+    'JWT': 'Authentication failed',
+    'relation': 'Database error',
+    'function': 'Operation unavailable',
+  };
+  
+  if (error instanceof Error) {
+    const message = error.message;
+    for (const [key, sanitized] of Object.entries(errorMap)) {
+      if (message.includes(key)) {
+        return sanitized;
+      }
+    }
+  }
+  return 'An error occurred';
+}
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -46,7 +69,7 @@ serve(async (req) => {
     if (adminCheckError || !isCurrentUserAdmin) {
       console.error('Admin check error:', adminCheckError)
       return new Response(
-        JSON.stringify({ error: 'Forbidden: Admin access required' }),
+        JSON.stringify({ error: 'Access denied' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
@@ -117,11 +140,11 @@ serve(async (req) => {
   } catch (error) {
     console.error('Admin action error:', error)
     
+    // Log detailed error internally, return sanitized error to client
+    const sanitizedError = sanitizeError(error);
+    
     return new Response(
-      JSON.stringify({ 
-        error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      }),
+      JSON.stringify({ error: sanitizedError }),
       { 
         status: 500, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 

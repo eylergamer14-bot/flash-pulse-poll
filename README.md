@@ -1,73 +1,33 @@
-# Welcome to your Lovable project
+# Flash Pulse Poll
 
-## Project info
+A fast, real-time interactive polling and live audience engagement web application. Built to create, share, and visualize instant polls with zero friction across mobile and desktop devices.
 
-**URL**: https://lovable.dev/projects/43238625-1dfe-401f-ae6c-713030588075
+## 🚀 Live Demo
+- **Production App:** [https://flash-pulse-poll.vercel.app/](https://flash-pulse-poll.vercel.app/)
 
-## How can I edit this code?
+## ✨ Key Features
+- **Instant Poll Creation:** Create and launch custom polls in seconds with an intuitive, clean interface.
+- **Real-Time Results & Visualization:** Live vote tracking and dynamic progress updates as responses come in.
+- **Frictionless Sharing:** Direct link sharing designed for quick audience participation during streams, meetings, or social media sessions.
+- **Responsive UI:** Built with accessible components and fully optimized for both mobile and desktop screens.
 
-There are several ways of editing your application.
+## 🛠️ Tech Stack
+- **Frontend Framework:** React + TypeScript
+- **Build Tool:** Vite
+- **UI & Styling:** Tailwind CSS, shadcn/ui
+- **Deployment & Hosting:** Vercel (Automated CI/CD via GitHub)
 
-**Use Lovable**
+## 💻 Local Development
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/43238625-1dfe-401f-ae6c-713030588075) and start prompting.
+To run this project locally, make sure you have Node.js and npm installed:
 
-Changes made via Lovable will be committed automatically to this repo.
+    git clone https://github.com/eylergamer14-bot/flash-pulse-poll.git
+    cd flash-pulse-poll
+    npm install
+    npm run dev
 
-**Use your preferred IDE**
+## 🤝 Contributing
+Contributions, issues, and feature requests are welcome. Feel free to open an issue or submit a pull request to improve the application.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/43238625-1dfe-401f-ae6c-713030588075) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 📄 License
+This project is open-source and available under the [MIT License](LICENSE).
